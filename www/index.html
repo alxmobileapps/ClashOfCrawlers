@@ -1616,7 +1616,7 @@ function render(){
     if(t.alive&&t.team===1&&!sees(0,t))continue; // enemy in the bushes: no tag, no HP bar (unless Radar)
     if(t.alive&&hidden(t)){const [ex,ey]=W2S(t.x,t.y);if(t.team===1){ctx.font=`${Math.max(14,T*.38)}px sans-serif`;ctx.fillText('📡',ex,ey-T*1.42);}else slashedEye(ex,ey-T*1.42);}
     if(t.alive){const [sx,sy]=W2S(t.x,t.y);const rc=roleCol(t);
-      const nm=(t.isPlayer?'YOU · '+t.def.name:t.pname?(t.team?'▼ ':'')+'👤 '+t.pname+' · '+t.def.name:(t.team?'▼ ':'')+ROLE_ICON[roleOf(t)]+' '+t.def.name)+(t.stars?' '+'★'.repeat(t.stars):'')+(!t.isPlayer&&t.air?' ✈'+t.air:'')+(t.frozenT>0?' ⏰':'');ctx.font=`900 ${Math.max(10,T*.24)}px sans-serif`;
+      const nm=(t.isPlayer?save.name:t.pname?(t.team?'▼ ':'')+'👤 '+t.pname:(t.team?'▼ ':'')+ROLE_ICON[roleOf(t)]+' '+t.def.name)+(t.stars?' '+'★'.repeat(t.stars):'')+(!t.isPlayer&&t.air?' ✈'+t.air:'')+(t.frozenT>0?' ⏰':'');ctx.font=`900 ${Math.max(10,T*.24)}px sans-serif`;
       const tw=ctx.measureText(nm).width+10,th=Math.max(14,T*.32),ty=sy-T*1.02;
       ctx.fillStyle=t.isPlayer?'#facc15':t.team?'#e11d48':'#0891b2';roundRect(sx-tw/2,ty-th/2,tw,th,th/2);ctx.fill();
       ctx.beginPath();ctx.moveTo(sx-5,ty+th/2-1);ctx.lineTo(sx+5,ty+th/2-1);ctx.lineTo(sx,ty+th/2+5);ctx.fill();
