@@ -1,0 +1,8 @@
+{
+  "appId": "com.alxmobileapps.tankcity",
+  "appName": "Clash of Crawlers",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
