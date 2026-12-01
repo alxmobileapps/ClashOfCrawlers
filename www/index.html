@@ -1869,7 +1869,7 @@ function endGame(winner,why){
     if(aiMul>1)earned=Math.round(earned*aiMul);
     save.coins+=earned;persist();
     lastEarned=earned;$('eDouble').style.display='inline-block';$('eDouble').disabled=false;$('eDouble').textContent=`📺 Watch ad · 2x coins (+${earned})`;
-    $('endMsg').innerHTML=msg+`<br><b class="coinWin">🪙 +${earned} coins</b>${mvpMe?' <b class="coinWin">🏅 MVP +100</b>':''}${aiMul>1?` <small>(${save.ai==='elite'?'Elite':'Veteran'} bonus ×${aiMul})</small>`:''}${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
+    $('endMsg').innerHTML=msg+`<br><b class="coinWin">🪙 +${earned} coins</b>${aiMul>1?` <small>(${save.ai==='elite'?'Elite':'Veteran'} bonus ×${aiMul})</small>`:''}${mvpMe?' <b class="coinWin">· 🏅 MVP +100</b>':''}${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
     $('eNext').style.display=sp&&won&&G.cfg.level<100?'inline-block':'none';
     $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
