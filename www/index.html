@@ -327,7 +327,7 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 <div class="screen" id="scrStore">
   <div class="topbar"><button class="btn gray small" data-back="scrMenu">◀ Back</button><h2>Store</h2><span class="coins" id="storeBal"></span></div>
   <div class="upwrap">
-    <button class="btn green stDaily" id="bDaily">🎁 Daily</button>
+    <button class="btn green stDaily" id="bDaily">🎁 DAILY REWARDS</button>
     <div class="section">💎 Diamonds</div><div class="stgrid" id="stDia"></div>
     <div class="section">🛡 Tank bundles</div><div class="stgrid" id="stBundle"></div>
     <div class="section">🪙 Coins</div><div class="stgrid" id="stCoin"></div>
@@ -364,7 +364,7 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 </div>
 <div class="overlay" id="dailyModal">
   <div class="pm dly">
-    <div class="pmt">DAILY REWARD</div>
+    <div class="pmt">DAILY REWARDS</div>
     <div class="dcal" id="dlyCal"></div>
     <button class="btn green" id="dlyClaim">Claim</button>
     <div class="pmt sm">DAILY MISSIONS</div>
@@ -1179,7 +1179,7 @@ const ROLE={};TANKS.forEach(t=>ROLE[t.id]=t.roleKey);
 const PRIO={def:['def','kill','base'],kill:['kill','def','base'],base:['base','kill','def']};
 const ROLE_ICON={def:'🛡',kill:'⚔',base:'💥'};
 function botUpdate(t,dt){
-  const ai=t.ai;ai.plan-=dt;ai.react-=dt;ai.bombCd=(ai.bombCd||1.5)-dt;ai.mineCd=(ai.mineCd||3)-dt;
+  const ai=t.ai;ai.plan-=dt;ai.react-=dt;ai.aimHold=(ai.aimHold||0)-dt;ai.bombCd=(ai.bombCd||1.5)-dt;ai.mineCd=(ai.mineCd||3)-dt;
   if(t.mines>0&&ai.mineCd<=0){ai.mineCd=2.5+Math.random()*3; // plant near home to guard it, or when an enemy is close
     const hx=G.revealed?BX(t.team):SPAWN[t.team][0][0],hy=G.revealed?BYt(t.team):10;
     const home=Math.hypot(t.x-hx,t.y-hy)<8,chased=G.tanks.some(o=>o.alive&&o.team!==t.team&&!hidden(o)&&Math.hypot(o.x-t.x,o.y-t.y)<3.5);
@@ -1208,8 +1208,10 @@ function botUpdate(t,dt){
       ai.lineCd=(ai.lineCd||0)-dt;
       // only worth lining up when the shot would actually get through from there (not through the base / a wall)
       const ax=ox<oy?near.x:t.x,ay=ox<oy?t.y:near.y,lc=lineClear(ax,ay,near.x,near.y,t.w.steel),clear=lc>=0&&lc<=1;
-      if(ox>=.4&&oy>=.4&&clear&&ai.lineCd<=0){const d=ox<oy?(near.x>t.x?1:3):(near.y>t.y?2:0);if(Math.min(ox,oy)<2.5&&free(d)){t.wantDir=d;ai.lineT=(ai.lineT||0)+dt;if(ai.lineT<1.5)return;ai.lineT=0;ai.lineCd=2;}}
-      else if(ox<.4||oy<.4)ai.lineT=0;}
+      if(ox>=.4&&oy>=.4&&clear&&ai.lineCd<=0&&!(ai.aimHold>0)){ // not while still aiming at someone
+        if(!(ai.lineT>0)||ai.lineDir==null)ai.lineDir=ox<oy?(near.x>t.x?1:3):(near.y>t.y?2:0); // pick the side-step once and stick to it (no zig-zag)
+        const d=ai.lineDir;if(Math.min(ox,oy)<2.5&&free(d)){t.wantDir=d;ai.lineT=(ai.lineT||0)+dt;if(ai.lineT<1.5)return;ai.lineT=0;ai.lineCd=2;ai.lineDir=null;}else{ai.lineDir=null;ai.lineT=0;ai.lineCd=1.2;}} // blocked: follow the path for a while instead of twitching
+      else if(ox<.4||oy<.4){if(ai.lineT>0)ai.lineCd=Math.max(ai.lineCd,1);ai.lineT=0;ai.lineDir=null;}} // lined up: give the shot / the path a moment before trying again
   }
   const baseTiles=tm=>{const b=G.bases[tm];return[[b.bx,b.by],[b.bx+1,b.by],[b.bx,b.by+1],[b.bx+1,b.by+1]];};
   // before the bases are revealed, "attack the base" means pushing into enemy territory
@@ -1224,11 +1226,11 @@ function botUpdate(t,dt){
     const dd=Math.hypot(o.x-t.x,o.y-t.y);
     if(dd>(o.def.stealth?3:detect)||dd>t.w.range+.5)continue;
     if(roleOf(t)==='base'&&dd>3.2)continue;
-    let dir=-1;
-    if(Math.abs(o.y-t.y)<.4)dir=o.x>t.x?1:3;else if(Math.abs(o.x-t.x)<.4)dir=o.y>t.y?2:0;
+    let dir=-1;const al=ai.tgt===o&&ai.aimHold>0?.6:.4; // keep aiming a moment at the same target (no shaking on the edge of the line)
+    if(Math.abs(o.y-t.y)<al)dir=o.x>t.x?1:3;else if(Math.abs(o.x-t.x)<al)dir=o.y>t.y?2:0;
     if(dir<0)continue;
     const lc=lineClear(t.x,t.y,o.x,o.y,t.w.steel);if(lc<0||lc>1)continue;
-    seen=true;ai.seeT=(ai.seeT||0)+dt;t.dir=dir;
+    seen=true;ai.seeT=(ai.seeT||0)+dt;t.dir=dir;ai.aimHold=.35;
     if(ai.tgt!==o||o.hp<ai.tgtHp-1){ai.tgt=o;ai.focusT=0;}ai.tgtHp=o.hp;ai.focusT=(ai.focusT||0)+dt;
     if(ai.focusT>2.5){ai.focusT=0;ai.ignoreT=1.5+Math.random();}
     if(ai.seeT>=(ai.need||.3))t.wantFire=true;
@@ -1270,14 +1272,23 @@ function botUpdate(t,dt){
     const v=tileAt(nc,nr);
     let dir;const ddx=cx-t.x,ddy=cy-t.y;
     if(Math.abs(ddx)>Math.abs(ddy))dir=ddx>0?1:3;else dir=ddy>0?2:0;
+    { // both off by a lot (corner): keep going the way we already go instead of flip-flopping
+      const hx=Math.abs(ddx)>.15?(ddx>0?1:3):-1,vy=Math.abs(ddy)>.15?(ddy>0?2:0):-1;
+      if(hx>=0&&vy>=0&&(ai.lastDir===hx||ai.lastDir===vy))dir=ai.lastDir;}
+    ai.lastDir=dir;
     const adjacent=Math.abs(ddx)+Math.abs(ddy)<1.25;
     if(adjacent&&(v===BR||(v===ST&&t.w.steel)||(v===BASE&&baseTeamAt(nc)!==t.team))){t.dir=dir;t.wantFire=true;return;}
     if(v===BASE){ai.path=[];break;}
     t.wantDir=dir;break;
   }
+  // standing around with nothing to do (no path, not shooting) -> get moving again
+  if(t.wantDir<0&&!t.wantFire){ai.idleT=(ai.idleT||0)+dt;
+    if(ai.idleT>.8){ai.idleT=0;const fr=[0,1,2,3].filter(d=>!tankBlocked(t,t.x+DX[d]*.5,t.y+DY[d]*.5));
+      if(fr.length){ai.wdir=fr[Math.floor(Math.random()*fr.length)];ai.wander=.45;}ai.path=[];ai.plan=0;ai.wp=null;}}
+  else ai.idleT=0;
   // stuck detection
   if(t.wantDir>=0){
-    if(Math.hypot(t.x-ai.lx,t.y-ai.ly)<.01){ai.stuckT+=dt;if(ai.stuckT>.6){ai.stuckT=0;ai.wander=.4+Math.random()*.4;ai.wdir=Math.floor(Math.random()*4);ai.path=[];}}
+    if(Math.hypot(t.x-ai.lx,t.y-ai.ly)<.01){ai.stuckT+=dt;if(ai.stuckT>.6){ai.stuckT=0;ai.wander=.4+Math.random()*.4;const fr=[0,1,2,3].filter(d=>d!==t.wantDir&&!tankBlocked(t,t.x+DX[d]*.5,t.y+DY[d]*.5));ai.wdir=fr.length?fr[Math.floor(Math.random()*fr.length)]:Math.floor(Math.random()*4);ai.path=[];}}
     else ai.stuckT=0;
   }
   ai.lx=t.x;ai.ly=t.y;
@@ -1998,12 +2009,12 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showScreen(b.d
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
 const dayNum=n=>{const y=Math.floor(n/10000),m=Math.floor(n/100)%100,d=n%100;return Math.round(Date.UTC(y,m-1,d)/864e5);};
 // 7-day login calendar; missing a day starts it over at Day 1
-const DAILY=[{c:100},{c:150},{d:1},{c:250},{c:300},{c:400},{d:3}];
+const DAILY=[{c:50},{c:75},{d:1},{c:100},{c:150},{c:200},{d:3}];
 // 3 missions a day from this pool; finishing all 3 gives +1 💎
 const DM_POOL=[
-  {k:'win',n:'Win 2 battles',goal:2,c:150},{k:'kill',n:'Destroy 10 enemy tanks',goal:10,c:150},{k:'pw',n:'Pick up 8 power-ups',goal:8,c:100},
-  {k:'air',n:'Call 2 airstrikes',goal:2,c:100},{k:'mine',n:'Plant 3 mines',goal:3,c:100},{k:'star',n:'Earn 6 ★ in Missions',goal:6,c:150},
-  {k:'play',n:'Play 3 battles',goal:3,c:100},{k:'ckill',n:'Destroy 3 tanks with a charged shot',goal:3,c:150}];
+  {k:'win',n:'Win 2 battles',goal:2,c:100},{k:'kill',n:'Destroy 10 enemy tanks',goal:10,c:100},{k:'pw',n:'Pick up 8 power-ups',goal:8,c:75},
+  {k:'air',n:'Call 2 airstrikes',goal:2,c:75},{k:'mine',n:'Plant 3 mines',goal:3,c:75},{k:'star',n:'Earn 6 ★ in Missions',goal:6,c:100},
+  {k:'play',n:'Play 3 battles',goal:3,c:75},{k:'ckill',n:'Destroy 3 tanks with a charged shot',goal:3,c:100}];
 function dailyState(){
   const t=today();save.daily=save.daily||{streak:0,last:0};save.dm=save.dm||{day:0,list:[]};
   if(save.dm.day!==t){const R=rng(t),pool=DM_POOL.slice(),list=[];while(list.length<3){const i=Math.floor(R()*pool.length);list.push({k:pool[i].k,p:0,done:0});pool.splice(i,1);}
