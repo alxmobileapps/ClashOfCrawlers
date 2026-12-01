@@ -41,9 +41,12 @@ In the browser the game shows a 5-second stand-in ad instead.
 - New players start with 100 coins + 5 diamonds. Free diamonds: +1 for the first ★★★ on a level, +5 every 10 levels cleared (about 155 over the whole campaign).
 - Diamonds buy coins (10💎 = 1,000🪙, bigger packs give a bonus) and unlock a tank before its level (50/80/120/200💎 by tier).
 - Real-money products (prices are placeholders; the stores show local prices):
-  dia_50 $0.99 · dia_120 $1.99 · dia_300 $4.99 · dia_700 $9.99
+  - Consumable: dia_50 $0.99 · dia_120 $1.99 · dia_300 $4.99 · dia_700 $9.99
+  - Non-consumable (tank bundles, owned forever): tanks_tier1 $2.99 (12 tanks) · tanks_tier2 $4.99 (12) · tanks_tier3 $6.99 (12) · tanks_tier4 $8.99 (11) · tanks_all $19.99 (all 47)
+  - Tip: set a lower local price for the Philippines in Play Console / App Store Connect (e.g. ₱499–₱599 for tanks_all).
 - Needs an in-app purchase plugin (e.g. RevenueCat or cordova-plugin-purchase). Set
-  `window.ccBuy = (productId, done) => { ...; done(true) }` once the plugin is set up.
+  `window.ccBuy = (productId, done) => { ...; done(true) }` once the plugin is set up, and
+  `window.ccRestore = done => done(['tanks_tier1', ...])` (owned bundle ids) for the Store's "Restore purchases" button (Apple requires it).
 
 ## Coins & upgrades
 - Missions win: 100 + 2×level + 50 per ★ (loss: 20 + level/5). Challenge: 150 win / 30 loss. A rewarded ad after any match doubles the coins.

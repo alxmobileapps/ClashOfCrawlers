@@ -220,6 +220,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 .lanWait{opacity:.85;padding:14px;text-align:center}
 .lanCode input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid #334155;background:#0b1022;color:#fff}
 .lanMaps{display:flex;flex-wrap:wrap;gap:6px}.lanNote{opacity:.7;font-size:13px;text-align:center}
+.bpics{display:flex;justify-content:center;height:44px;margin-bottom:4px}.bpics img{height:44px;width:58px;object-fit:contain;margin:0 -10px}
+#stBundle .upnote,#stBundle .stc:nth-child(5){grid-column:1/-1;text-align:center}
 </style>
 </head>
 <body>
@@ -295,6 +297,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
   <div class="upwrap">
     <button class="btn green stDaily" id="bDaily">🎁 Daily</button>
     <div class="section">💎 Diamonds</div><div class="stgrid" id="stDia"></div>
+    <div class="section">🛡 Tank bundles</div><div class="stgrid" id="stBundle"></div>
     <div class="section">🪙 Coins</div><div class="stgrid" id="stCoin"></div>
     <div class="section">🚀 Unlock tanks early</div><div class="stgrid" id="stTank"></div>
     <div class="upnote">Free 💎: +1 the first time you get ★★★ on a level · +5 every 10 levels cleared.</div>
@@ -1921,18 +1924,34 @@ const COIN_PACKS=[{d:10,c:1000},{d:45,c:5000,tag:'+10%'},{d:80,c:10000,tag:'+25%
 function buyIAP(id,onOk){ // hook for the in-app purchase plugin (see README); the browser build cannot take payments
   const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&window.ccBuy){window.ccBuy(id,ok=>{if(ok){onOk();persist();sfx('win');renderStore();}});return;}
   toast('🛒 Purchases work in the mobile app');}
+// tank bundles: one-time purchases (non-consumable) that own every tank of a price tier, or all of them
+const BUNDLES=[{id:'tanks_tier1',n:'Tier 1 Tanks',tier:3000,p:'$2.99'},{id:'tanks_tier2',n:'Tier 2 Tanks',tier:5000,p:'$4.99'},
+  {id:'tanks_tier3',n:'Tier 3 Tanks',tier:8000,p:'$6.99'},{id:'tanks_tier4',n:'Tier 4 Tanks',tier:12000,p:'$8.99'},{id:'tanks_all',n:'ALL Tanks',tier:0,p:'$19.99',tag:'BEST'}];
+const bundleTanks=b=>TANKS.filter(t=>t.price>0&&(!b.tier||t.price===b.tier));
+function grantBundle(b){save.bundles=save.bundles||[];if(!save.bundles.includes(b.id))save.bundles.push(b.id);
+  for(const t of bundleTanks(b))if(!save.owned.includes(t.id))save.owned.push(t.id);}
+function buyBundle(b){buyIAP(b.id,()=>{grantBundle(b);toast(`🛡 ${b.n} unlocked!`);});}
+function restoreBuys(){ // App Store rule: bought bundles must come back on a new phone
+  const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()&&window.ccRestore)){toast('🛒 Restore works in the mobile app');return;}
+  window.ccRestore(ids=>{let n=0;for(const b of BUNDLES)if((ids||[]).includes(b.id)){grantBundle(b);n++;}persist();renderStore();toast(n?'✅ Purchases restored':'Nothing to restore');});}
 function buyDiamonds(pk){buyIAP(pk.id,()=>{save.diamonds+=pk.d;toast(`💎 +${pk.d} diamonds`);});}
 function renderStore(){
   $('storeBal').textContent=`🪙 ${save.coins.toLocaleString()}  💎 ${save.diamonds.toLocaleString()}`;renderHome();
   const card=(ic,title,sub,btn,dis,data,tag)=>`<div class="stc">${tag?`<i class="sttag">${tag}</i>`:''}<div class="stic">${ic}</div><b>${title}</b><small>${sub}</small><button class="upbuy" ${data} ${dis?'disabled':''}>${btn}</button></div>`;
   $('stDia').innerHTML=DIA_PACKS.map((p,i)=>card('💎',`${p.d} Diamonds`,'',p.p,false,`data-dia="${i}"`,p.tag)).join('');
   $('stCoin').innerHTML=COIN_PACKS.map((p,i)=>card('🪙',`${p.c.toLocaleString()} Coins`,'',`💎 ${p.d}`,save.diamonds<p.d,`data-coin="${i}"`,p.tag)).join('');
+  $('stBundle').innerHTML=BUNDLES.map((b,i)=>{const ts=bundleTanks(b),own=ts.every(isOwned),worth=ts.reduce((a,t)=>a+diaPrice(t),0);
+    const pics=ts.slice(-3).map(t=>`<img src="${SPRITES[t.id].side}" alt="">`).join('');
+    return `<div class="stc bnd">${b.tag&&!own?`<i class="sttag">${b.tag}</i>`:''}<div class="bpics">${pics}</div><b>${b.n}</b><small>${ts.length} tanks · worth 💎${worth.toLocaleString()}</small><button class="upbuy" data-bundle="${i}" ${own?'disabled':''}>${own?'✔ Owned':b.p}</button></div>`;}).join('')
+    +`<div class="upnote"><button class="btn gray small" id="stRestore">Restore purchases</button></div>`;
+  $('stRestore').onclick=restoreBuys;
   const early=ORDER.map(id=>TBY[id]).filter(t=>!isOwned(t)&&!isUnlocked(t)).slice(0,8);
   $('stTank').innerHTML=early.length?early.map(t=>`<div class="stc tk" data-spec="${t.id}"><img src="${SPRITES[t.id].side}" alt=""><b>${t.name}</b><small>Level ${t.unlock} · or now</small><button class="upbuy" data-tank="${t.id}" ${save.diamonds<diaPrice(t)?'disabled':''}>💎 ${diaPrice(t)}</button></div>`).join(''):'<div class="upnote">Every tank is already unlocked.</div>';
 }
 $('scrStore').addEventListener('click',e=>{const sp=e.target.closest('[data-spec]');if(sp)return openTankModal(TBY[sp.dataset.spec],'view'); // tap a tank card: full specs + 💎 unlock
   const b=e.target.closest('button.upbuy');if(!b||b.disabled)return;
   if(b.dataset.dia)return buyDiamonds(DIA_PACKS[+b.dataset.dia]);
+  if(b.dataset.bundle)return buyBundle(BUNDLES[+b.dataset.bundle]);
   if(b.dataset.coin){const p=COIN_PACKS[+b.dataset.coin];if(save.diamonds<p.d)return;save.diamonds-=p.d;save.coins+=p.c;persist();sfx('pw_star');toast(`🪙 +${p.c.toLocaleString()} coins`);return renderStore();}
   if(b.dataset.tank)return openTankModal(TBY[b.dataset.tank],'view');
 });
