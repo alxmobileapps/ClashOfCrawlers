@@ -375,7 +375,7 @@ function startGame(cfg){
   // enemy HP/damage: eased in over the first 30 levels (60% -> 100%), then +0.5% per level
   const eMul=cfg.mode==='sp'?(L<30?.6+.4*(L-1)/29:1)*(1+.005*(L-1)):1;
   for(const t of tanks)if(t.team===1){t.maxHp=t.hp=Math.round(t.def.gHP*eMul);}
-  G={cfg,m,tanks,player:pl,aiDmg:AIL.dmg,botCharge:{rookie:0,veteran:.35,elite:.55}[save.ai]||0,eMul,queue:wave?wave.queue:null,waveTotal:wave?20:0,waveRefill:()=>{const q=[];for(const tp of wave.types)for(let n=0;n<tp.n;n++)q.push(tp.id);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}return q;},waveTypes:wave?wave.types:null,bullets:[],parts:[],powers:[],pwT:7,revealed:false,bases:[0,1].map(tm=>({hp:10000,max:10000,team:tm,sh:0,shMax:0,lastHit:-99,hits:[],defUntil:0,flash:0})),fort:[0,0],sight:[0,0],
+  G={cfg,m,tanks,player:pl,aiDmg:AIL.dmg,botCharge:{rookie:0,veteran:.35,elite:.55}[save.ai]||0,eMul,queue:wave?wave.queue:null,waveTotal:wave?20:0,waveRefill:()=>{const q=[];for(const tp of wave.types)for(let n=0;n<tp.n;n++)q.push(tp.id);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}return q;},waveTypes:wave?wave.types:null,bullets:[],parts:[],powers:[],pwT:5.5,revealed:false,bases:[0,1].map(tm=>({hp:10000,max:10000,team:tm,sh:0,shMax:0,lastHit:-99,hits:[],defUntil:0,flash:0})),fort:[0,0],sight:[0,0],
      shieldHit:[],beams:[],bolts:[],strikes:[],mines:[],over:false,paused:false,time:0,shake:0,dirty:1,layer:null,top:null,msgT:0,msg:''};
   input.queued=-1;pl.vel=0;
   if(cfg.mode==='sp'&&save.inv){pl.air=Math.min(capOf(pl,'calls'),save.inv.air||0);pl.mines=Math.min(capOf(pl,'mine'),save.inv.mine||0);pl.invis=Math.min(capOf(pl,'invis'),save.inv.invis||0);}
@@ -575,6 +575,7 @@ const PW=[
  {k:'shield',e:'🛡️',c:'#38bdf8',n:'SHIELD',d:'invincible for 5s'},
  {k:'repair',e:'❤️',c:'#ff4d6d',n:'REPAIR',d:'+50% HP'},
  {k:'rapid',e:'⚡',c:'#facc15',n:'RAPID FIRE',d:'2x fire rate for 8s'},
+ {k:'homefix',e:'🏠',c:'#22c55e',n:'HOME REPAIR',d:'repairs your base by 25%'},
  {k:'fort',e:'🧱',c:'#f97316',n:'FORTIFY',d:'steel walls around base for 15s'},
  {k:'air',e:'✈️',c:'#0284c7',n:'AIRSTRIKE',d:'+1 airstrike (max 3) - jets bomb every enemy on your screen'},
  {k:'mine',e:'🧨',c:'#dc2626',n:'MINE',d:'+1 mine (max 3) - plant it; enemies who drive over it explode'},
@@ -583,11 +584,11 @@ const PW=[
  {k:'invis',e:'👻',c:'#475569',n:'INVISIBLE',d:'+1 invisibility (max 3) - 3s unseen, airstrike-proof (Radar sees through it)'},
  {k:'sight',e:'📡',c:'#a855f7',n:'RADAR',d:'see every enemy on the whole map for 5s, even in bushes or invisible'},
  {k:'star',e:'⭐',c:'#f59e0b',n:'STAR',d:'+20% damage, +10% HP (up to 3)'}];
-const PW_W={shield:1,repair:1,rapid:1,speed:1,clock:1,mine:1,fort:1,air:1,invis:1,sight:1}; // all non-star power-ups equally likely
+const PW_W={homefix:1,shield:1,repair:1,rapid:1,speed:1,clock:1,mine:1,fort:1,air:1,invis:1,sight:1}; // all non-star power-ups equally likely
 function spawnPower(){
   if(G.powers.length>=6)return;
   for(let i=0;i<30;i++){const c=5+Math.floor(Math.random()*(COLS-10)),r=Math.floor(Math.random()*ROWS);if(tileAt(c,r)===E&&!G.powers.some(p=>Math.abs(p.x-c-.5)<2&&Math.abs(p.y-r-.5)<2)){
-    const others=PW.filter(q=>q.k!=='star'&&(q.k!=='fort'||G.revealed)); // no Fortify while bases are hidden
+    const others=PW.filter(q=>q.k!=='star'&&((q.k!=='fort'&&q.k!=='homefix')||G.revealed)); // no Fortify while bases are hidden
     // 20% star; the rest is weighted so strong power-ups (airstrike, invisibility) are rarer than everyday ones
     let p;if(Math.random()<.2)p=PW.find(q=>q.k==='star');else{const tot=others.reduce((a,q)=>a+PW_W[q.k],0);let r=Math.random()*tot;p=others.find(q=>(r-=PW_W[q.k])<0)||others[0];}
     G.powers.push({x:c+.5,y:r+.5,p,t:20,born:G.time});return;}}
@@ -597,6 +598,7 @@ function applyPower(t,p){
   toastGame(`${p.e} ${tn(t)} got ${p.n}`,t.team===0?'R':'L');
   if(p.k==='shield'){t.shieldT=t.bigShield=5*durMul(t);}
   else if(p.k==='repair')t.hp=Math.min(t.maxHp,t.hp+t.maxHp*.5);
+  else if(p.k==='homefix'){const bs=G.bases[t.team];bs.hp=Math.min(bs.max,bs.hp+bs.max*.25);addWave(bs.cx,bs.cy,2.2,'74,222,128');} // partial base repair: +25% of max
   else if(p.k==='rapid')t.rapidT=8*durMul(t);
   else if(p.k==='star'){if(t.stars<capOf(t,'star')){t.stars++;const add=Math.round(t.def.gHP*.1);t.maxHp+=add;t.hp+=add;}else t.hp=t.maxHp;}
   else if(p.k==='fort'){G.fort[t.team]=15;setRing(t.team,ST);} // wall is rebuilt (steel now, full brick again when it ends)
@@ -811,7 +813,7 @@ function botUpdate(t,dt){
       if(job==='base'){goals=enemyBase;break;}
     }
     if(ai.elite&&(goals===enemyBase||ai.lowHp)){ // Elite detours for a close power-up (repair first when hurt)
-      const full=k=>(k==='air'&&t.air>=capOf(t,'calls'))||(k==='invis'&&(t.invis||0)>=capOf(t,'invis'))||(k==='mine'&&t.mines>=capOf(t,'mine'))||(k==='star'&&t.stars>=capOf(t,'star'))||(k==='fort'&&!G.revealed);
+      const full=k=>(k==='air'&&t.air>=capOf(t,'calls'))||(k==='invis'&&(t.invis||0)>=capOf(t,'invis'))||(k==='mine'&&t.mines>=capOf(t,'mine'))||(k==='star'&&t.stars>=capOf(t,'star'))||(k==='fort'&&!G.revealed)||(k==='homefix'&&(!G.revealed||G.bases[t.team].hp>=G.bases[t.team].max*.9));
       const hurt=t.hp<t.maxHp*.45;ai.lowHp=hurt;
       const pw=G.powers.filter(p=>!p.taken&&!full(p.p.k)&&Math.hypot(p.x-t.x,p.y-t.y)<(hurt&&p.p.k==='repair'?12:6)).sort((a,b)=>(b.p.k==='repair'&&hurt)-(a.p.k==='repair'&&hurt)||Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];
       if(pw)goals=[[Math.floor(pw.x),Math.floor(pw.y)]];}
@@ -958,7 +960,7 @@ function update(dt){
   }
   updateBullets(dt);
   G.powers=G.powers.filter(p=>!p.taken&&(p.t-=dt)>0);
-  G.pwT-=dt;if(G.pwT<=0){G.pwT=7;spawnPower();} // one power-up every 7 seconds
+  G.pwT-=dt;if(G.pwT<=0){G.pwT=5.5;spawnPower();} // one power-up every 5.5 seconds
   // ---- 10-minute limit: warning at 1:00, countdown from 0:15, then the team with more kills wins (tie: more damage on the enemy base; still tied: draw)
   if(!G.over){const left=MATCH_T-G.time;
     if(left<=60&&!G.warn60){G.warn60=1;note('⏱️ 1 minute left!','C');sfx('siren');}
