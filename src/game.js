@@ -228,13 +228,18 @@ const cv=$('game'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,T=32;
 // Layout: map is shown rotated (your base at the bottom), camera follows the player, square view of VT x VT tiles
 let AIRB={x:0,y:0,r:28},MINEB={x:0,y:0,r:28},INVB={x:0,y:0,r:26},JR=80,VX=0,VY=0,VW=300,VT=7,camU=7,camV=19,portrait=false,JOY={x:0,y:0},FIRE={x:0,y:0,r:40};
+let SAFE_T=null;
+function safeTop(){if(SAFE_T===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);SAFE_T=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();}return SAFE_T;}
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
-  portrait=H>W;const top=portrait?64:32; // portrait: 2 scoreboard rows (score + player icons)
-  if(portrait){VW=Math.floor(Math.min(W-12,(H-top)*.58));VX=Math.floor((W-VW)/2);VY=top;
-    const cy=VY+VW+(H-VY-VW)*.55;JR=Math.min(80,W*.2);JOY={x:Math.max(JR+16,W*.26),y:cy};FIRE={x:W*.8,y:cy,r:Math.min(44,W*.11)};ringButtons(VY+VW+6,H-6,W-6);}
+  portrait=H>W;const hud=$('hud'),pb=$('pauseBtn');
+  if(portrait){ // battlefield on top (nothing covers it); scoreboard + player icons + pause just under it; controls below that
+    const top=safeTop()+4,HUDH=66;VW=Math.floor(Math.min(W-12,(H-top-HUDH)*.56));VX=Math.floor((W-VW)/2);VY=top;
+    hud.style.top=(VY+VW+4)+'px';pb.style.top=(VY+VW+6)+'px';
+    const ctop=VY+VW+HUDH+6,cy=ctop+(H-ctop)*.5;JR=Math.min(80,W*.2);JOY={x:Math.max(JR+16,W*.26),y:cy};FIRE={x:W*.8,y:cy,r:Math.min(44,W*.11)};ringButtons(ctop,H-6,W-6);}
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
+    hud.style.top='';pb.style.top='';
     VW=Math.floor(Math.min(H,W-2*Math.max(130,W*.17)));VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
     const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};FIRE.y=Math.max(H*.62,H-FIRE.r-22);ringButtons(VY,H-6,W-6,VX+VW+6);}
   setViewTiles();
