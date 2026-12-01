@@ -238,6 +238,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 .psR img{width:38px;height:38px;object-fit:contain}.psR span{display:flex;flex-direction:column;min-width:0}.psR span b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psR span small{font-size:12px;opacity:.75}
 .psR em{margin-left:auto;font-style:normal;font-weight:900;font-size:22px;white-space:nowrap}.psR em small{font-size:11px;opacity:.7;margin:0 4px 0 1px}
 @media (orientation:landscape) and (max-height:500px){#ovPause h1{font-size:26px;margin:4px}#pScore{margin:2px 10px 8px}.psR{padding:3px 4px}.psR img{width:30px;height:30px}#ovPause .btn{padding:6px 18px;margin:3px}}
+body.compact #hud{display:none!important}
 </style>
 </head>
 <body>
@@ -632,16 +633,22 @@ const cv=$('game'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,T=32;
 // Layout: map is shown rotated (your base at the bottom), camera follows the player, square view of VT x VT tiles
 let AIRB={x:0,y:0,r:28},MINEB={x:0,y:0,r:28},INVB={x:0,y:0,r:26},JR=80,VX=0,VY=0,VW=300,VT=7,camU=7,camV=19,portrait=false,JOY={x:0,y:0},FIRE={x:0,y:0,r:40};
-let SAFE_T=null;
+let SAFE_T=null,CMPL=false;
 function safeTop(){if(SAFE_T===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);SAFE_T=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();}return SAFE_T;}
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
-  portrait=H>W;const hud=$('hud'),pb=$('pauseBtn');
+  portrait=H>W;CMPL=false;const hud=$('hud'),pb=$('pauseBtn');
+  const compact=Math.min(W,H)<=460&&Math.max(W,H)<720; // split screen / small window: hide the scoreboard, give the room to the battle
+  document.body.classList.toggle('compact',compact);
   if(portrait){ // battlefield on top (nothing covers it); scoreboard + player icons + pause just under it; controls below that
-    const top=safeTop()+4,HUDH=66;VW=Math.floor(Math.min(W,(H-top-HUDH)*.6));VX=Math.floor((W-VW)/2);VY=top; // full width: no side margins
+    const top=safeTop()+4,HUDH=compact?36:66;VW=Math.floor(Math.min(W,(H-top-HUDH)*.6));VX=Math.floor((W-VW)/2);VY=top; // full width: no side margins
     hud.style.top=(VY+VW+4)+'px';pb.style.top=(VY+VW+6)+'px';
     const ctop=VY+VW+HUDH+6,cy=ctop+(H-ctop)*.5;JR=Math.min(80,W*.2);JOY={x:Math.max(JR+16,W*.26),y:cy};FIRE={x:W*.8,y:cy,r:Math.min(44,W*.11)};ringButtons(ctop,H-6,W-6);}
+  else if(compact){ // small landscape window (split screen): battlefield as big as the window, controls float over its corners
+    hud.style.top='';pb.style.top='';CMPL=true;
+    VW=Math.min(H,W);VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
+    JR=Math.min(54,W*.13);JOY={x:JR+10,y:H-JR-10};FIRE={x:W-42,y:H-42,r:Math.min(34,W*.08)};ringButtons(0,H-6,W-6);}
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
     hud.style.top='';pb.style.top='';
     VW=Math.floor(Math.min(H,W-2*Math.max(130,W*.17)));VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
@@ -1587,10 +1594,10 @@ function teamSees(o){return !hidden(o)&&G.tanks.some(t=>t.team===0&&t.alive&&Mat
 let mini=null,miniT=0;
 function drawMinimap(){
   let m,mx,my;
-  if(portrait)m=Math.max(3,Math.floor(Math.min(VW*.3/COLS,VW*.2/ROWS)));
+  if(portrait||CMPL)m=Math.max(2,Math.floor(Math.min(VW*.3/COLS,VW*.2/ROWS)));
   else{const side=W-VX-VW-10,top=2,bot=Math.min(AIRB.y-AIRB.r,INVB.y-INVB.r)-10;m=Math.max(1.5,Math.min((side-16)/ROWS,(bot-top)/COLS,6));}
   const mw=Math.round(ROWS*m),mh=Math.round(COLS*m);
-  if(portrait){mx=VX+VW-mw-6;my=VY+6;}else{mx=VX+VW+2;my=2;} // landscape: right beside the battle area, flush with the top edge
+  if(CMPL){mx=VX+6;my=VY+6;}else if(portrait){mx=VX+VW-mw-6;my=VY+6;}else{mx=VX+VW+2;my=2;} // landscape: right beside the battle area, flush with the top edge
   if(!mini||G.dirty2||miniT<=0){miniT=.3;G.dirty2=0;mini=mini||document.createElement('canvas');const cm=4;mini.width=ROWS*cm;mini.height=COLS*cm;const c=mini.getContext('2d');const th=G.m.theme;
     const col={[E]:th.g,[BR]:th.b,[ST]:'#64748b',[WA]:th.w,[BU]:th.u,[SH]:'#1e3a8a',[BASE]:'#fff'};
     for(let r=0;r<ROWS;r++)for(let x=0;x<COLS;x++){const v=G.m.g[idx(x,r)];c.fillStyle=v===BASE?TEAM_COL[x<COLS/2?0:1]:col[v];c.fillRect(r*cm,(COLS-1-x)*cm,cm,cm);}}
