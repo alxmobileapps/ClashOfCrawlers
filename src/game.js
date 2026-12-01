@@ -755,8 +755,11 @@ function botUpdate(t,dt){
     const near=foes.filter(o=>Math.hypot(o.x-t.x,o.y-t.y)<Math.min(7,t.w.range)).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];
     if(near&&roleOf(t)!=='base'||near&&Math.hypot(near.x-t.x,near.y-t.y)<3.5){
       const ox=Math.abs(near.x-t.x),oy=Math.abs(near.y-t.y);
-      if(ox>=.4&&oy>=.4){const d=ox<oy?(near.x>t.x?1:3):(near.y>t.y?2:0);if(Math.min(ox,oy)<2.5&&free(d)){t.wantDir=d;ai.lineT=(ai.lineT||0)+dt;if(ai.lineT<1.5)return;}}
-      else ai.lineT=0;}
+      ai.lineCd=(ai.lineCd||0)-dt;
+      // only worth lining up when the shot would actually get through from there (not through the base / a wall)
+      const ax=ox<oy?near.x:t.x,ay=ox<oy?t.y:near.y,lc=lineClear(ax,ay,near.x,near.y,t.w.steel),clear=lc>=0&&lc<=1;
+      if(ox>=.4&&oy>=.4&&clear&&ai.lineCd<=0){const d=ox<oy?(near.x>t.x?1:3):(near.y>t.y?2:0);if(Math.min(ox,oy)<2.5&&free(d)){t.wantDir=d;ai.lineT=(ai.lineT||0)+dt;if(ai.lineT<1.5)return;ai.lineT=0;ai.lineCd=2;}}
+      else if(ox<.4||oy<.4)ai.lineT=0;}
   }
   const baseTiles=tm=>{const b=G.bases[tm];return[[b.bx,b.by],[b.bx+1,b.by],[b.bx,b.by+1],[b.bx+1,b.by+1]];};
   // before the bases are revealed, "attack the base" means pushing into enemy territory
@@ -2006,6 +2009,6 @@ $('lanBack').onclick=()=>{lanLeave();showScreen('scrMulti');};
 $('mHost').onclick=()=>{audioInit();openLan('host');};
 $('mJoin').onclick=()=>{audioInit();openLan('join');};
 window.addEventListener('beforeunload',()=>{if(NET.role)lanLeave();});
-Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx,tankBlocked,useAir,updateStrikes});
+Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx,tankBlocked,useAir,updateStrikes,revealBases});
 
 })();
