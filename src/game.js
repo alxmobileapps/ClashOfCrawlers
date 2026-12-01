@@ -2111,6 +2111,6 @@ $('lanBack').onclick=()=>{lanLeave();showScreen('scrMulti');};
 $('mHost').onclick=()=>{audioInit();openLan('host');};
 $('mJoin').onclick=()=>{audioInit();openLan('join');};
 window.addEventListener('beforeunload',()=>{if(NET.role)lanLeave();});
-Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx,tankBlocked,useAir,updateStrikes,revealBases,save});
+Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx,tankBlocked,useAir,updateStrikes,revealBases,save,TBY,ORDER,weapon});
 
 })();
