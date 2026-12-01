@@ -43,10 +43,11 @@ In the browser the game shows a 5-second stand-in ad instead.
 - Real-money products (prices are placeholders; the stores show local prices):
   - Consumable: dia_50 $0.99 · dia_120 $1.99 · dia_300 $4.99 · dia_700 $9.99
   - Non-consumable (tank bundles, owned forever): tanks_tier1 $2.99 (12 tanks) · tanks_tier2 $4.99 (12) · tanks_tier3 $6.99 (12) · tanks_tier4 $8.99 (11) · tanks_all $19.99 (all 47)
+  - Non-consumable (⚡ Full upgrade, one per tank, maxes all 10 upgrades): fullup_<tank id> $1.99 each, e.g. fullup_t01 … fullup_t50 (50 products)
   - Tip: set a lower local price for the Philippines in Play Console / App Store Connect (e.g. ₱499–₱599 for tanks_all).
 - Needs an in-app purchase plugin (e.g. RevenueCat or cordova-plugin-purchase). Set
   `window.ccBuy = (productId, done) => { ...; done(true) }` once the plugin is set up, and
-  `window.ccRestore = done => done(['tanks_tier1', ...])` (owned bundle ids) for the Store's "Restore purchases" button (Apple requires it).
+  `window.ccRestore = done => done(['tanks_tier1', ...])` (owned bundle and fullup_ ids) for the Store's "Restore purchases" button (Apple requires it).
 
 ## Coins & upgrades
 - Missions win: 100 + 2×level + 50 per ★ (loss: 20 + level/5). Challenge: 150 win / 30 loss. A rewarded ad after any match doubles the coins.
