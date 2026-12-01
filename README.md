@@ -50,7 +50,7 @@ In the browser the game shows a 5-second stand-in ad instead.
   `window.ccRestore = done => done(['tanks_tier1', ...])` (owned bundle and fullup_ ids) for the Store's "Restore purchases" button (Apple requires it).
 
 ## Coins & upgrades
-- Missions win: 100 + 2×level + 50 per ★ (loss: 20 + level/5). Challenge: 150 win / 30 loss. A rewarded ad after any match doubles the coins.
+- Missions win: 60 + level, +10 per NEW ★ (first time only); replaying a cleared level pays half (loss: 10 + level/10). Challenge: 100 win / 20 loss. A rewarded ad after any match doubles the coins.
 - Maxing every upgrade on one tank costs about 18,700 coins.
 - Challenge (real matches): every tank gets max power-up gear (3 planes, carry 3 of each, 3 stars, +50% duration); each player's +Speed/+HP/+Power and respawn upgrades still count.
 
