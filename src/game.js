@@ -417,7 +417,7 @@ function fire(t,charge){
   const w=t.w;let ox=0,oy=0;const c=charge||0;
   if(!t.isPlayer&&t.team===1&&Math.random()<(t.ai.elite?.03:.08+.35*(1-t.ai.skill))){t.cool=w.cd*.6;return;} // bots 'miss' by hesitating; every shell leaves from the middle of the barrel
   const b={x:t.x+DX[t.dir]*.5+ox,y:t.y+DY[t.dir]*.5+oy,dir:t.dir,spd:w.bs,dmg:w.dmg,team:t.team,owner:t,range:w.range,trav:0,
-    splash:w.splash,steel:w.steel,brick:w.brick,kind:w.kind,life:0};
+    splash:w.splash,steel:w.steel,brick:w.brick,kind:w.kind,life:0,tid:t.def.id};
   if(t.team===1&&!t.isPlayer)b.dmg*=G.aiDmg*G.eMul;
   if(t.stars){b.dmg*=1+.2*t.stars;b.spd*=1+.1*t.stars;}
   if(w.kind==='flame'&&!c){b.spd*=.9+Math.random()*.2;}
@@ -648,6 +648,10 @@ function drawJets(){
   for(const s of G.strikes){if(s.t<0)continue;const p=s.t/3;
     for(const [off,lead] of [[[0,0]],[[-1.8,-.6],[1.8,-.6]],[[-3.2,-1.2],[0,0],[3.2,-1.2]]][(s.planes||3)-1]){
       const jx=(s.cx-9+18*p+lead)*T,jy=(s.cy+off)*T,L=T*2.6; // jets are 2x bigger
+      const art=FXP[s.tid||(s.u&&s.u.def.id)];
+      if(fxOk(art)){const h=L*1.15,w=h*art.naturalWidth/art.naturalHeight; // the caller tank's own plane, nose pointing the way it flies
+        ctx.save();ctx.translate(jx-T*.9,jy+T*.7);ctx.rotate(Math.PI/2);ctx.globalAlpha=.25;ctx.filter='brightness(0)';ctx.drawImage(art,-w/2,-h/2,w,h);ctx.restore(); // shadow
+        ctx.save();ctx.translate(jx,jy);ctx.rotate(Math.PI/2);ctx.drawImage(art,-w/2,-h/2,w,h);ctx.restore();continue;}
       ctx.save();ctx.fillStyle='rgba(0,0,0,.22)';ctx.translate(jx-T*.9,jy+T*.7);jetPath(L);ctx.fill();ctx.restore(); // shadow
       ctx.save();ctx.translate(jx,jy);ctx.fillStyle=s.team?'#9f1239':'#1e3a8a';jetPath(L);ctx.fill();ctx.strokeStyle='#e2e8f0';ctx.lineWidth=Math.max(1,T*.04);ctx.stroke();
       ctx.fillStyle='#7dd3fc';ctx.beginPath();ctx.ellipse(L*.18,0,L*.12,L*.05,0,0,6.3);ctx.fill();
@@ -1087,8 +1091,19 @@ function drawTank(t){
   if(t.stunT>0){ctx.strokeStyle='#bae6fd';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<6;i++){ctx.lineTo(x+(Math.random()-.5)*T,y+(Math.random()-.5)*T);}ctx.stroke();}
   if(t.slowT>0){ctx.fillStyle='rgba(132,255,58,.35)';ctx.beginPath();ctx.arc(x,y,T*.5,0,6.3);ctx.fill();}
 }
+// each tank's own shell + airstrike plane art (fx_b_tXX / fx_p_tXX); tanks without art keep the drawn look
+const FXB={},FXP={};
+for(const k in ASSETS){const m=k.match(/^fx_([bp])_(t\d\d)$/);if(m){const im=new Image();im.src=ASSETS[k];(m[1]==='b'?FXB:FXP)[m[2]]=im;}}
+const fxOk=im=>im&&im.complete&&im.naturalWidth>0;
+function drawBulletArt(b,im){ // art points up (nose at the top, flame trail below); turn it to the travel direction
+  const big=b.big||1,h=T*(b.kind==='rocket'||b.kind==='rail'?1.15:.95)*big,w=h*im.naturalWidth/im.naturalHeight;
+  ctx.save();ctx.translate(b.x*T,b.y*T);ctx.rotate(Math.atan2(DX[b.dir],-DY[b.dir]));
+  if(b.charge){ctx.shadowColor='#fbbf24';ctx.shadowBlur=18;}
+  ctx.drawImage(im,-w/2,-h*.22,w,h);ctx.restore();
+  if(b.charge&&Math.random()<.7)G.parts.push({x:b.x,y:b.y,vx:0,vy:0,life:.25,max:.25,c:'#fdba74',s:.1*b.big});}
 function drawBullet(b){
   const x=b.x*T,y=b.y*T;
+  if(b.kind!=='flame'&&fxOk(FXB[b.tid]))return drawBulletArt(b,FXB[b.tid]);
   if(b.charge){const r=T*.13*b.big;ctx.save();ctx.shadowColor='#fbbf24';ctx.shadowBlur=18;const g=ctx.createRadialGradient(x,y,0,x,y,r*1.4);g.addColorStop(0,'#fff');g.addColorStop(.45,'#fde047');g.addColorStop(1,'rgba(249,115,22,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*1.4,0,6.3);ctx.fill();ctx.restore();
     if(Math.random()<.7)G.parts.push({x:b.x,y:b.y,vx:0,vy:0,life:.25,max:.25,c:'#fdba74',s:.1*b.big});return;}
   if(b.kind==='flame'){const k=b.trav/b.range;ctx.fillStyle=`rgba(255,${Math.floor(200-150*k)},40,${.85-.6*k})`;ctx.beginPath();ctx.arc(x,y,T*(.14+.28*k),0,6.3);ctx.fill();return;}
@@ -1797,11 +1812,11 @@ function snapshot(){
   const s={t:'s',n:NET.seq++,tm:r2(G.time),
     k:G.tanks.map(t=>[r2(t.x),r2(t.y),t.dir,Math.round(t.hp),Math.round(t.maxHp),t.alive?1:0,r2(t.respawnT),t.stars,r2(t.shieldT),r2(t.bigShield),r2(t.invisT),r2(t.frozenT),r2(t.stunT),r2(t.slowT),r2(t.speedT),r2(t.revealT),
       t.kills,t.deaths,t.air,t.mines,t.invis||0,t.def.id,t.moving?1:0,r2(t.puff),r2(t.rapidT),isCharging(t)?1:0]),
-    b:G.bullets.map(b=>[b.id,r2(b.x),r2(b.y),b.dir,r2(b.spd),b.kind,r2(b.charge),r2(b.big),r2(b.trav),b.range,b.team]),
+    b:G.bullets.map(b=>[b.id,r2(b.x),r2(b.y),b.dir,r2(b.spd),b.kind,r2(b.charge),r2(b.big),r2(b.trav),b.range,b.team,b.tid]),
     p:G.powers.map(p=>[p.x,p.y,p.p.k,r2(p.t)]),
     mi:G.mines.map(m=>[m.x,m.y,m.team,r2(m.arm)]),
     bs:G.bases.map(b=>[Math.round(b.hp),b.max,b.bx,b.by,b.cx,b.cy,r2(b.flash),b.defUntil>G.time?1:0]),
-    st:G.strikes.map(x=>[r2(x.cx),r2(x.cy),r2(x.t),x.team,x.planes]),
+    st:G.strikes.map(x=>[r2(x.cx),r2(x.cy),r2(x.t),x.team,x.planes,x.u?x.u.def.id:'']),
     cut:G.cut?[G.cut.id,G.cut.kind||'',G.cut.team||0,G.cut.tank||'',G.cut.text||'',r2(G.cut.t),G.cut.dur]:null,
     si:G.sight.map(r2),fo:G.fort.map(r2),rv:G.revealed?1:0,rp:G.revealPending?1:0,sd:G.sudden?1:0,sh:r2(G.shake),fl:r2(G.flash),
     bb:G.baseBoom?[G.baseBoom.team,r2(G.baseBoom.t)]:null,
@@ -1888,7 +1903,7 @@ function applySnap(s){
     if(t.isPlayer&&!was&&alive&&NET.last)sfx('spawn');});
   // shells (moved forward locally between snapshots)
   const old=new Set(G.bullets.map(b=>b.id));
-  G.bullets=s.b.map(([id,x,y,dir,spd,kind,charge,big,trav,range,team])=>{const b={id,x:MX(x),y,dir:MD(dir),spd,kind,charge:charge||undefined,big:big||undefined,trav,range,team:TM(team),life:0};
+  G.bullets=s.b.map(([id,x,y,dir,spd,kind,charge,big,trav,range,team,tid])=>{const b={id,x:MX(x),y,dir:MD(dir),spd,kind,charge:charge||undefined,big:big||undefined,trav,range,team:TM(team),life:0,tid};
     if(!old.has(id))for(let i=0;i<3;i++)G.parts.push({x:b.x,y:b.y,vx:DX[b.dir]*2+(Math.random()-.5)*2,vy:DY[b.dir]*2+(Math.random()-.5)*2,life:.15,max:.15,c:'#fff3b0',s:.18});
     return b;});
   G.powers=s.p.map(([x,y,k,t])=>({x:MX(x),y,p:PW.find(q=>q.k===k)||PW[0],t,born:0}));
@@ -1897,7 +1912,7 @@ function applySnap(s){
     Object.assign(bs,{hp,max,bx:ct?COLS-2-bx:bx,by,cx:MX(cx),cy,flash,defUntil:def?G.time+1:0});
     if(bs.shKey!==bs.bx+','+by){bs.shKey=bs.bx+','+by;const L0=bs.bx;bs.shield=[[L0,by-3],[L0+1,by-3],[L0,by+4],[L0+1,by+4],[L0-3,by],[L0-3,by+1],[L0+4,by],[L0+4,by+1]].filter(([c,r])=>c>=0&&r>=0&&c<COLS&&r<ROWS);bs.ring=[];}
     if(TM(i)===0&&NET.last&&G.revealed&&hp<old){G.alert=.9;if(!G.over&&!(G.attackVoiceT>G.time)){G.attackVoiceT=G.time+15;playClip('attack');note('⚠️ Your base is under attack','L');}}});
-  G.strikes=s.st.map(([cx,cy,t,team,planes])=>({cx:MX(cx),cy,t,team:TM(team),planes}));
+  G.strikes=s.st.map(([cx,cy,t,team,planes,tid])=>({cx:MX(cx),cy,t,team:TM(team),planes,tid}));
   if(!s.cut)G.cut=null;
   else{const [id,kind,team,tank,text,t,dur]=s.cut;
     if(!G.cut||G.cut.id!==id){G.cut={id,kind:kind||undefined,team:TM(team),tank,text,t,dur,snap:null};input.charging=false;input.joy=null;input.tfire=false;}
