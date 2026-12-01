@@ -639,7 +639,8 @@ function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
   portrait=H>W;CMPL=false;const hud=$('hud'),pb=$('pauseBtn');
-  const compact=Math.min(W,H)<=460&&Math.max(W,H)<720; // split screen / small window: hide the scoreboard, give the room to the battle
+  // split screen / small window = not enough room for battlefield + scoreboard + controls: hide the scoreboard, give the room to the battle
+  const compact=portrait?H<W+330:(H<330||W-H<260);
   document.body.classList.toggle('compact',compact);
   if(portrait){ // battlefield on top (nothing covers it); scoreboard + player icons + pause just under it; controls below that
     const top=safeTop()+4,HUDH=compact?36:66;VW=Math.floor(Math.min(W,(H-top-HUDH)*.6));VX=Math.floor((W-VW)/2);VY=top; // full width: no side margins
@@ -664,7 +665,9 @@ function ringButtons(top,bottom,right,left){
 }
 function setViewTiles(){VT=9; // same 9x9 view for every tank (rail no longer sees further)
 const nT=VW/VT;if(nT!==T){T=nT;if(G)G.dirty=1;}}
-addEventListener('resize',resize);
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
+if(window.visualViewport)visualViewport.addEventListener('resize',resize);
+setInterval(()=>{if(innerWidth!==W||innerHeight!==H)resize();},500); // some phones don't send resize when entering split screen
 
 // ================= AUDIO =================
 let AC=null;
@@ -789,8 +792,7 @@ function startGame(cfg){
   const foeSkill=save.ai==='elite'?Math.max(.9,Math.min(1,skill*AIL.sk+AIL.add)):Math.min(1,skill*AIL.sk+AIL.add);
   for(const t of tanks)if(!t.isPlayer){
     if(t.team===1){t.ai.skill=foeSkill;if(save.ai==='elite')t.ai.elite=true;} // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
-    else{t.ai.skill=Math.max(.55,skill,foeSkill-.1); // ally keeps up with the enemy bots (a little behind them)
-      if(save.ai==='elite')t.ai.elite=true;}} // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
+    else{t.ai.skill=Math.max(.55,skill,foeSkill-.25);if(save.ai==='elite')t.ai.elite=true;}} // ally: Elite tricks on Elite, but aims clearly worse than the enemy bots // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
   // enemy HP/damage: eased in over the first 30 levels (60% -> 100%), then +0.5% per level
   const eMul=cfg.mode==='sp'?(L<30?.6+.4*(L-1)/29:1)*(1+.005*(L-1)):1;
   for(const t of tanks)if(t.team===1){t.maxHp=t.hp=Math.round(t.def.gHP*eMul);}
