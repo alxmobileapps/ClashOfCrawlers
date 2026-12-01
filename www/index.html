@@ -2174,7 +2174,7 @@ function upRow(k,l,tid,locked){const u=UPG[k],c=upCost(k,l),max=l>=u.max,can=!lo
   return `<div class="uprow"><img src="${upIcon(k,l)}" alt=""><div class="upt"><b>${u.n}</b><small>${u.fx(l)}${max?'':` → <em>${u.fx(l+1)}</em>`}</small><span class="pips">${pips}</span></div>
     <button class="upbuy" data-k="${k}"${tid?` data-t="${tid}"`:''} ${can?'':'disabled'}>${locked?'🔒':max?'MAX':'🪙 '+c.toLocaleString()}</button></div>`;}
 // ⚡ Full upgrade: one-time purchase per tank (product id fullup_<tank id>) that maxes all 10 upgrades
-const FULLUP_PRICE='$1.99';
+const FULLUP_PRICE='$0.99';
 const isMaxed=id=>Object.keys(UPG).every(k=>lvOf(id,k)>=UPG[k].max);
 function grantFullUp(id){if(!TBY[id])return;const u=save.tup[id]=save.tup[id]||{};for(const k in UPG)u[k]=UPG[k].max;
   save.fullups=save.fullups||[];if(!save.fullups.includes(id))save.fullups.push(id);}
