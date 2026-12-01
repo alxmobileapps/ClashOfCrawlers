@@ -804,7 +804,7 @@ function startGame(cfg){
     e.ai.role=cfg.mode==='sp'&&L<30?'attack':(s===0?'attack':'hunt');
     tanks.push(e);
   }
-  const AIL={rookie:{sk:.7,add:0,dmg:.75},veteran:{sk:1,add:0,dmg:1},elite:{sk:1,add:.2,dmg:1.15}}[save.ai]||{sk:.7,add:0,dmg:.75};
+  const AIL={rookie:{sk:.7,add:0,dmg:.75},veteran:{sk:1,add:.1,dmg:1.05},elite:{sk:1,add:.2,dmg:1.15}}[save.ai]||{sk:.7,add:0,dmg:.75};
   const foeSkill=save.ai==='elite'?Math.max(.9,Math.min(1,skill*AIL.sk+AIL.add)):Math.min(1,skill*AIL.sk+AIL.add);
   for(const t of tanks)if(!t.isPlayer){
     if(t.team===1){t.ai.skill=foeSkill;if(save.ai==='elite')t.ai.elite=true;} // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
@@ -1083,10 +1083,15 @@ function updateStrikes(dt){
       for(const o of tg){s.left--;
         bombFx(s.u,o);const sh=o.shieldT;o.shieldT=0;damageTank(o,o.hp+1,{owner:s.u,kind:'air'});if(o.alive)o.shieldT=sh;}}
   }
+  for(const s of G.strikes)if(s.t>=3.4)flyOut(s);
   G.strikes=G.strikes.filter(s=>s.t<3.4);
+  updateFlyout(dt);
 }
+// after the bombing the jets keep flying until they leave the map (visual only)
+function flyOut(s){(G.flyout=G.flyout||[]).push({cx:s.cx,cy:s.cy,t:s.t,team:s.team,planes:s.planes,tid:s.tid||(s.u&&s.u.def.id)});}
+function updateFlyout(dt){if(!G.flyout)return;for(const f of G.flyout)f.t+=dt;G.flyout=G.flyout.filter(f=>f.cx-13+18*f.t/3<COLS+6&&f.t<15);}
 function drawJets(){
-  for(const s of G.strikes){if(s.t<0)continue;const p=s.t/3;
+  for(const s of G.strikes.concat(G.flyout||[])){if(s.t<0)continue;const p=s.t/3;
     for(const [off,lead] of [[[0,0]],[[-1.8,-.6],[1.8,-.6]],[[-3.2,-1.2],[0,0],[3.2,-1.2]]][(s.planes||3)-1]){
       const jx=(s.cx-9+18*p+lead)*T,jy=(s.cy+off)*T,L=T*2.6; // jets are 2x bigger
       const art=FXP[s.tid||(s.u&&s.u.def.id)];
@@ -2395,7 +2400,9 @@ function applySnap(s){
     Object.assign(bs,{hp,max,bx:ct?COLS-2-bx:bx,by,cx:MX(cx),cy,flash,defUntil:def?G.time+1:0});
     if(bs.shKey!==bs.bx+','+by){bs.shKey=bs.bx+','+by;const L0=bs.bx;bs.shield=[[L0,by-3],[L0+1,by-3],[L0,by+4],[L0+1,by+4],[L0-3,by],[L0-3,by+1],[L0+4,by],[L0+4,by+1]].filter(([c,r])=>c>=0&&r>=0&&c<COLS&&r<ROWS);bs.ring=[];}
     if(TM(i)===0&&NET.last&&G.revealed&&hp<old){G.alert=.9;if(!G.over&&!(G.attackVoiceT>G.time)){G.attackVoiceT=G.time+15;playClip('attack');note('⚠️ Your base is under attack','L');}}});
-  G.strikes=s.st.map(([cx,cy,t,team,planes,tid])=>({cx:MX(cx),cy,t,team:TM(team),planes,tid}));
+  const ns=s.st.map(([cx,cy,t,team,planes,tid])=>({cx:MX(cx),cy,t,team:TM(team),planes,tid}));
+  for(const o of G.strikes)if(o.t>2.9&&!ns.some(n=>n.tid===o.tid&&n.team===o.team))flyOut(o);
+  G.strikes=ns;
   if(!s.cut)G.cut=null;
   else{const [id,kind,team,tank,text,t,dur]=s.cut;
     if(!G.cut||G.cut.id!==id){G.cut={id,kind:kind||undefined,team:TM(team),tank,text,t,dur,snap:null};input.charging=false;input.joy=null;input.tfire=false;}
@@ -2433,7 +2440,7 @@ function clientUpdate(dt){
   for(const b of G.bullets){const d=b.spd*dt;b.x+=DX[b.dir]*d;b.y+=DY[b.dir]*d;b.trav+=d;b.life+=dt;
     if(b.kind==='rocket'&&Math.random()<.6)G.parts.push({x:b.x-DX[b.dir]*.2,y:b.y-DY[b.dir]*.2,vx:0,vy:0,life:.3,max:.3,c:'#cbd5e1',s:.14});}
   G.bullets=G.bullets.filter(b=>b.trav<=b.range);
-  for(const p of G.powers)p.t-=dt;for(const m of G.mines)m.arm-=dt;for(const s of G.strikes)s.t+=dt;
+  for(const p of G.powers)p.t-=dt;for(const m of G.mines)m.arm-=dt;for(const s of G.strikes)s.t+=dt;updateFlyout(dt);
   if(G.baseBoom)G.baseBoom.t+=dt;
   G.shake=Math.max(0,G.shake-dt);
   NET.quiet=true;try{updateFx(dt);}finally{NET.quiet=false;}
