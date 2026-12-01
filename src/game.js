@@ -24,23 +24,23 @@ function persist(){try{localStorage.setItem('tankcity_v1',JSON.stringify(save));
 // weapons: shell, rail (fast, pierces), rocket (splash), flame (short range), toxic (splash + slow), shock (stun), ice (slow)
 // extras: s = breaks steel, h = stealth, x<n> = splash radius
 const RAW=[
- [1,'Falcon',750,1260,2590,'shell','kill',''],[2,'Bastion',2320,1200,430,'shell','def',''],[3,'Longshot',700,1900,750,'rail','kill',''],
- [4,'Scrapjaw',1630,1510,530,'shell','kill','s'],[5,'Dune Strike',1240,1400,1430,'shell','base',''],[6,'Skylance',990,1740,790,'rail','kill',''],
- [7,'Thundermaul',1410,1590,620,'shock','def','x1.1'],[8,'Venom Drill',1250,1590,860,'toxic','base','s x1'],[9,'Nightshade',890,1460,1790,'shell','kill','h'],
- [10,'Colossus',1800,1530,210,'shell','base','s x.7'],[11,'Copperhead',1010,1520,1420,'toxic','kill','x.8'],[12,'Tidepool',1640,1210,1420,'ice','def',''],
- [13,'Kilnback',1660,1540,400,'flame','def',''],[14,'Snowcap',1610,1350,1030,'ice','def',''],[15,'Relay',970,1270,2240,'shock','kill','x.8'],
- [16,'Hourglass',1220,1580,940,'shell','def',''],[17,'Inkjet',920,1370,2020,'toxic','kill','x.8'],[18,'Rivet King',2030,1340,440,'shell','base','s'],
- [19,'Sunspoke',1020,1660,990,'rail','kill',''],[20,'Switchback',1050,1370,1810,'shell','base',''],[21,'Glasswing',740,1450,2040,'shell','kill',''],
- [22,'Bellfounder',1700,1520,380,'rocket','base','s x1.2'],[23,'Undertow',1390,1470,1000,'ice','def',''],[24,'Jackknife',860,1520,1660,'shell','kill',''],
- [25,'Beacon',1430,1270,1550,'rail','def',''],[26,'Mothlight',790,1500,1820,'shell','kill','h'],[27,'Redoubt',2170,1290,370,'shell','def',''],
- [28,'Geode',1430,1570,650,'rocket','base','x1.3'],[29,'Stampede',1730,1380,770,'shell','base','s'],[30,'Slipstream',820,1250,2510,'shell','kill',''],
- [31,'Marigold',1280,1410,1350,'shell','def',''],[32,'Cathedral',1940,1430,300,'rocket','def','x1.2'],[33,'Pinwheel',980,1340,2000,'shell','kill',''],
- [34,'Locksmith',1290,1520,1000,'shell','base','s'],[35,'Iceblink',860,1790,850,'rail','kill',''],[36,'Kettle',1730,1350,850,'flame','def',''],
- [37,'Firecrest',970,1620,1180,'flame','kill',''],[38,'Monolith',1900,1460,270,'shell','base','s'],[39,'Atlas',1650,1440,700,'rocket','def','x1.1'],
- [40,'Needlefish',650,1680,1480,'rail','kill',''],[41,'Carousel',1370,1350,1390,'shock','kill','x.9'],[42,'Anvil',1740,1520,320,'shell','base','s x.7'],
- [43,'Kingfisher',740,1620,1540,'rail','kill',''],[44,'Moonwell',1400,1490,920,'shock','def','x1'],[45,'Rustleaf',1220,1340,1640,'toxic','base','x.8'],
- [46,'Resonator',1390,1590,640,'shock','def','x1.2'],[47,'Tortoise',2360,1220,310,'shell','def',''],[48,'Comet Tail',700,1370,2340,'rocket','base','x1'],
- [49,'Clocksmith',1390,1450,1060,'shell','kill',''],[50,'Starwarden',1620,1560,400,'shell','def','s x.8']];
+ [1,'Falcon',730,1230,2515,'shell','kill',''],[2,'Bastion',2260,1170,400,'shell','def',''],[3,'Longshot',620,1670,659,'rail','kill',''],
+ [4,'Scrapjaw',1580,1460,530,'shell','kill','s'],[5,'Dune Strike',1210,1360,1405,'shell','base',''],[6,'Skylance',880,1540,698,'rail','kill',''],
+ [7,'Thundermaul',1410,1600,616,'shock','def','x1.1'],[8,'Venom Drill',1270,1620,871,'toxic','base','s x1'],[9,'Nightshade',870,1420,1735,'shell','kill','h'],
+ [10,'Colossus',1850,1570,221,'shell','base','s x.7'],[11,'Copperhead',1040,1560,1464,'toxic','kill','x.8'],[12,'Tidepool',1590,1180,1375,'ice','def',''],
+ [13,'Kilnback',1620,1510,380,'flame','def',''],[14,'Snowcap',1570,1310,1015,'ice','def',''],[15,'Relay',980,1280,2265,'shock','kill','x.8'],
+ [16,'Hourglass',1190,1540,895,'shell','def',''],[17,'Inkjet',940,1400,2054,'toxic','kill','x.8'],[18,'Rivet King',1970,1300,425,'shell','base','s'],
+ [19,'Sunspoke',910,1470,884,'rail','kill',''],[20,'Switchback',1020,1330,1780,'shell','base',''],[21,'Glasswing',720,1410,1990,'shell','kill',''],
+ [22,'Bellfounder',1720,1540,372,'rocket','base','s x1.2'],[23,'Undertow',1350,1430,985,'ice','def',''],[24,'Jackknife',840,1480,1600,'shell','kill',''],
+ [25,'Beacon',1290,1140,1403,'rail','def',''],[26,'Mothlight',770,1460,1765,'shell','kill','h'],[27,'Redoubt',2110,1260,355,'shell','def',''],
+ [28,'Geode',1440,1580,637,'rocket','base','x1.3'],[29,'Stampede',1680,1340,740,'shell','base','s'],[30,'Slipstream',800,1220,2440,'shell','kill',''],
+ [31,'Marigold',1250,1370,1315,'shell','def',''],[32,'Cathedral',1950,1440,312,'rocket','def','x1.2'],[33,'Pinwheel',960,1310,1930,'shell','kill',''],
+ [34,'Locksmith',1250,1480,965,'shell','base','s'],[35,'Iceblink',760,1580,746,'rail','kill',''],[36,'Kettle',1690,1320,845,'flame','def',''],
+ [37,'Firecrest',950,1590,1145,'flame','kill',''],[38,'Monolith',1840,1420,260,'shell','base','s'],[39,'Atlas',1670,1460,712,'rocket','def','x1.1'],
+ [40,'Needlefish',580,1490,1313,'rail','kill',''],[41,'Carousel',1380,1360,1410,'shock','kill','x.9'],[42,'Anvil',1790,1560,339,'shell','base','s x.7'],
+ [43,'Kingfisher',660,1440,1358,'rail','kill',''],[44,'Moonwell',1410,1500,938,'shock','def','x1'],[45,'Rustleaf',1250,1370,1672,'toxic','base','x.8'],
+ [46,'Resonator',1390,1590,634,'shock','def','x1.2'],[47,'Tortoise',2290,1190,295,'shell','def',''],[48,'Comet Tail',710,1390,2386,'rocket','base','x1'],
+ [49,'Clocksmith',1350,1410,1045,'shell','kill',''],[50,'Starwarden',1650,1590,426,'shell','def','s x.8']];
 const TANKS=RAW.map(([no,name,hp,pow,spd,kind,role,ex])=>{const sp=(ex.match(/x([\d.]+)/)||[])[1];
   return{id:'t'+String(no).padStart(2,'0'),no,name,hp,pow,spd,kind,roleKey:role,steel:ex.includes('s'),stealth:ex.includes('h'),splash:sp?+sp:0};});
 const TBY={};TANKS.forEach(t=>TBY[t.id]=t);
@@ -59,7 +59,8 @@ const isUnlocked=t=>save.cleared>=t.unlock;
 const IMG={},SIDE={};
 for(const t of TANKS){const a=new Image();a.src=SPRITES[t.id].top;IMG[t.id]=a;const b=new Image();b.src=SPRITES[t.id].side;SIDE[t.id]=b;}
 
-// ---- BALANCE (owner's formula):  X = Speed + 1.5*HP + 3*Power  -> every tank starts at X = 7,500 (+/-10)
+// ---- BALANCE (owner's formula):  X = Speed + 1.5*HP + 3*Power(incl. secondary damage) + 20*shell speed  -> every tank starts at X = 7,500 (+/-10)
+//      secondary damage is 20%: rail pierce = Power x1.10 (20% to a 2nd tank, ~half the time); splash = Power x(.85 + .85*.2*min(1,radius/2)); shell speed: shell 10, heavy 11, rail 20, rocket 7.5, flame 8, shock 12, toxic 9, ice 10
 //  card stats drive the game directly, so upgrades that raise a stat raise X:
 //  speed (tiles/s) = 1.7 + cardSpeed/2590*2.2      HP = cardHP*0.755      DPS = cardPower*0.222
 //  shots/s by class: fast 3.3, normal 2, heavy 1.2, flame 8.3;  damage per shot = DPS * cooldown
@@ -545,7 +546,7 @@ const defMode=t=>G.bases[t.team].defUntil>G.time&&t.ai.defRoll; // only ~75% of 
 const roleOf=t=>defMode(t)?'def':ROLE[t.def.id];
 function explodeSplash(b,x,y){
   const R=b.splash;boom(x,y,.6+R*.5,b.kind==='toxic'?'#84ff3a':b.kind==='shock'?'#7dd3fc':null);
-  for(const o of G.tanks)if(o.alive&&o.team!==b.team){const d=Math.hypot(o.x-x,o.y-y);if(d<R+.4)damageTank(o,b.dmg*(d<.5?1:.55),b);}
+  for(const o of G.tanks)if(o.alive&&o.team!==b.team){const d=Math.hypot(o.x-x,o.y-y);if(d<R+.4)damageTank(o,b.dmg*(d<.5?1:.2),b);} /* splash: 20% to tanks around the hit */
   const c0=Math.floor(x-R),c1=Math.floor(x+R),r0=Math.floor(y-R),r1=Math.floor(y+R);
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(Math.hypot(c+.5-x,r+.5-y)>R+.2)continue;const v=tileAt(c,r);if(c<0||r<0||c>=COLS||r>=ROWS)continue;
     if(v===BR)hitBrick(c,r,1);else if(v===ST&&b.steel)hitBrick(c,r,1);}
@@ -575,7 +576,7 @@ function updateBullets(dt){
       for(const o of G.tanks){if(!o.alive||o.team===b.team)continue;
         if(Math.abs(o.x-b.x)<.45&&Math.abs(o.y-b.y)<.45){
           if(b.splash){b.dead=1;explodeSplash(b,b.x,b.y);}
-          else if(b.kind==='rail'){b.hitSet=b.hitSet||new Set();if(b.hitSet.has(o))continue;b.hitSet.add(o);damageTank(o,b.dmg,b);b.dmg*=.6;}
+          else if(b.kind==='rail'){b.hitSet=b.hitSet||new Set();if(b.hitSet.has(o))continue;b.hitSet.add(o);damageTank(o,b.dmg,b);b.dmg*=.2;} /* pierce: next tank takes 20% */
           else{damageTank(o,b.dmg,b);b.dead=1;}
           if(b.dead)break;}}
       if(b.dead)break;

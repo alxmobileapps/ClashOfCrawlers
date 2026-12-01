@@ -4,7 +4,7 @@
 - 100 single-player levels (bright themes, gets harder, unlock a new tank every 5 levels)
 - 10 multiplayer arenas: vs bots, or Wi-Fi battles with up to 4 phones (Android + iPhone/iPad together, bots fill empty seats)
 - 9x9 camera view that follows you, impenetrable shields so bases can only be hit up close, translucent minimap, works in portrait and landscape
-- 50 tanks (01 Falcon to 50 Starwarden), balanced with X = Speed + 1.5×HP + 3×Power = 7,500 (±10) for every tank (see tank_stats_balance.csv); weapons: cannon, rail, rocket, flame, toxic, shock, ice; 4 unlocked at start, 1 more every 2 levels
+- 50 tanks (01 Falcon to 50 Starwarden), balanced with X = Speed + 1.5×HP + 3×Power (incl. secondary damage) + 20×shell speed = 7,500 (±10) for every tank; secondary damage (rail pierce, splash) is 20% (see tank_stats_balance.csv); weapons: cannon, rail, rocket, flame, toxic, shock, ice; 4 unlocked at start, 1 more every 2 levels
 
 ## Files
 - `www/index.html` – the whole game (one file, ready for Capacitor)
