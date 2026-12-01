@@ -1375,9 +1375,11 @@ function endGame(winner,why){
     // pay: win 60+Level, +10 per NEW star (only the first time you earn it), replays of a cleared level pay half; loss 10+Level/10; Challenge 100 / 20
     let earned=sp?(won?60+L0+10*Math.max(0,stars-prevStars):10+Math.floor(L0/10)):(won?100:20);
     if(sp&&won&&replay)earned=Math.round(earned/2);
+    const aiMul=sp&&won?({rookie:1,veteran:1.25,elite:1.5}[save.ai]||1):1; // harder bots pay more (wins only)
+    if(aiMul>1)earned=Math.round(earned*aiMul);
     save.coins+=earned;persist();
     lastEarned=earned;$('eDouble').style.display='inline-block';$('eDouble').disabled=false;$('eDouble').textContent=`📺 Watch ad · 2x coins (+${earned})`;
-    $('endMsg').innerHTML=msg+`<br><small>Kills: ${G.player.kills} · Deaths: ${G.player.deaths}</small><br><b class="coinWin">🪙 +${earned} coins</b>${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
+    $('endMsg').innerHTML=msg+`<br><small>Kills: ${G.player.kills} · Deaths: ${G.player.deaths}</small><br><b class="coinWin">🪙 +${earned} coins</b>${aiMul>1?` <small>(${save.ai==='elite'?'Elite':'Veteran'} bonus ×${aiMul})</small>`:''}${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
     $('eNext').style.display=sp&&won&&G.cfg.level<100?'inline-block':'none';
     $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
