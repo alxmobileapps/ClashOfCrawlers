@@ -231,7 +231,7 @@ let AIRB={x:0,y:0,r:28},MINEB={x:0,y:0,r:28},INVB={x:0,y:0,r:26},JR=80,VX=0,VY=0
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
-  portrait=H>W;const top=32;
+  portrait=H>W;const top=portrait?64:32; // portrait: 2 scoreboard rows (score + player icons)
   if(portrait){VW=Math.floor(Math.min(W-12,(H-top)*.58));VX=Math.floor((W-VW)/2);VY=top;
     const cy=VY+VW+(H-VY-VW)*.55;JR=Math.min(80,W*.2);JOY={x:Math.max(JR+16,W*.26),y:cy};FIRE={x:W*.8,y:cy,r:Math.min(44,W*.11)};ringButtons(VY+VW+6,H-6,W-6);}
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
@@ -1361,7 +1361,32 @@ function updateHud(){
   const kills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
   const ml=Math.max(0,MATCH_T-G.time),clock=`${Math.floor(ml/60)}:${String(Math.floor(ml%60)).padStart(2,'0')}`;
   const mid=G.sudden?'⚡ SUDDEN DEATH':G.revealed?`${title} · ⏱${clock}`:`🎯 ${Math.max(0,10-kills(0)-kills(1))} kills / ${Math.floor(Math.max(0,REVEAL_T-G.time)/60)}:${String(Math.floor(Math.max(0,REVEAL_T-G.time)%60)).padStart(2,'0')}`;
-  $('hud').innerHTML=`<span style="color:${TEAM_COL[0]}">BLUE ${bar(0)} 💀${kills(0)}</span><span>${mid}</span><span style="color:${TEAM_COL[1]}">💀${kills(1)} ${bar(1)} RED</span>`;
+  const H=$('hud');
+  if(H._g!==G){H._g=G; // build once per battle; tank pictures are set once, only the badges change
+    H.innerHTML=`<span class="hs0" id="hs0"></span><span class="hmid" id="hmid"></span><span class="hs1" id="hs1"></span><span class="hpl hp0" id="hpl0"></span><span class="hpl hp1" id="hpl1"></span>`;
+    for(const tm of [0,1])$('hpl'+tm).innerHTML=G.tanks.map((t,i)=>t.team!==tm?'':`<i class="pc" id="pc${i}" style="border-color:${TEAM_COL[tm]}"><img src="${SPRITES[t.def.id].top}" alt=""><b id="pb${i}"></b></i>`).join('');
+    }
+  $('hs0').innerHTML=`<span style="color:${TEAM_COL[0]}">BLUE ${bar(0)} 💀${kills(0)}</span>`;$('hmid').textContent=mid;
+  $('hs1').innerHTML=`<span style="color:${TEAM_COL[1]}">💀${kills(1)} ${bar(1)} RED</span>`;
+  G.tanks.forEach((t,i)=>{const el=$('pc'+i);if(!el)return;
+    el.classList.toggle('dead',!t.alive);el.classList.toggle('me',!!t.isPlayer);
+    const img=el.firstChild;if(img.dataset.id!==t.def.id){img.src=SPRITES[t.def.id].top;img.dataset.id=t.def.id;}
+    $('pb'+i).textContent=playerBadges(t);el.title=pName(t);});
+  if($('ovPause').classList.contains('show'))renderPauseScore();
+}
+// little power-up badges next to each player's icon on the scoreboard
+function playerBadges(t){
+  if(!t.alive)return '⏳'+Math.max(1,Math.ceil(t.respawnT));
+  let b='';if(t.shieldT>0)b+='🛡️';if(t.invisT>0)b+='👻';if(t.rapidT>0)b+='⚡';if(t.speedT>0)b+='💨';if(t.frozenT>0)b+='❄️';
+  if(G.sight[t.team]>0)b+='📡';if(G.fort[t.team]>0)b+='🧱';if(t.stars)b+='⭐'.repeat(t.stars);return b;}
+const pName=t=>t.isPlayer?save.name:t.pname||'🤖 Bot';
+// pause screen: big score per team and per player
+function renderPauseScore(){
+  if(!G)return;const el=$('pScore');
+  const kills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
+  el.innerHTML=[0,1].map(tm=>{const bs=G.bases[tm];
+    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${tm?'RED':'BLUE'} <b>${kills(tm)}</b><small>${G.revealed?`Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}%`:'Base hidden'}</small></div>`+
+      G.tanks.filter(t=>t.team===tm).map(t=>`<div class="psR ${t.isPlayer?'me':''}"><img src="${SPRITES[t.def.id].top}" alt=""><span><b>${esc(pName(t))}</b><small>${esc(t.def.name)} ${playerBadges(t)}</small></span><em>${t.kills}<small>K</small> ${t.deaths}<small>D</small></em></div>`).join('')+'</div>';}).join('');
 }
 
 // ================= FLOW =================
@@ -1401,8 +1426,8 @@ function endGame(winner,why){
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
   },why==='base'?2900:1100);
 }
-function togglePause(){if(G&&G.cfg.lan&&!G.over){$('ovPause').classList.toggle('show');return;} // Wi-Fi: the battle keeps running for everyone
-  if(!G||G.over||G.cut)return;G.paused=!G.paused;$('ovPause').classList.toggle('show',G.paused);}
+function togglePause(){if(G&&G.cfg.lan&&!G.over){$('ovPause').classList.toggle('show');renderPauseScore();return;} // Wi-Fi: the battle keeps running for everyone
+  if(!G||G.over||G.cut)return;G.paused=!G.paused;$('ovPause').classList.toggle('show',G.paused);if(G.paused)renderPauseScore();}
 function quitToMenu(){G=null;$('hud').style.display='none';$('pauseBtn').style.display='none';$('ovPause').classList.remove('show');$('ovEnd').classList.remove('show');showScreen('scrMenu');}
 function toast(s){note(s,'C');}
 // notifications: one at a time per side - RIGHT = your team's news, LEFT = enemy news, centre = match info

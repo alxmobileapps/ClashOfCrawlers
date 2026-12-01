@@ -222,6 +222,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 .lanMaps{display:flex;flex-wrap:wrap;gap:6px}.lanNote{opacity:.7;font-size:13px;text-align:center}
 .bpics{display:flex;justify-content:center;height:44px;margin-bottom:4px}.bpics img{height:44px;width:58px;object-fit:contain;margin:0 -10px}
 #stBundle .upnote,#stBundle .stc:nth-child(5){grid-column:1/-1;text-align:center}
+
+#hud .hpl{display:flex;gap:4px;background:rgba(10,15,35,.55);border-radius:10px;padding:2px 6px}
+#hud .pc{position:relative;display:inline-flex;align-items:center;gap:2px;font-style:normal;border:2px solid;border-radius:9px;padding:1px 3px 1px 1px;background:#0b1022cc;min-width:28px}
+#hud .pc img{width:24px;height:24px;object-fit:contain}#hud .pc b{font-size:11px;letter-spacing:-1px;white-space:nowrap}
+#hud .pc.me{box-shadow:0 0 6px #facc15}#hud .pc.dead img{filter:grayscale(1) brightness(.5)}
+#hud .hs0,#hud .hs1,#hud .hmid{display:inline-flex}
+@media (orientation:portrait){#hud{flex-wrap:wrap;height:auto;row-gap:2px;padding-top:3px}#hud .hpl{order:5}#hud .hp0{margin-right:auto}#hud .hp1{margin-right:46px}}
+@media (orientation:landscape){#hud .hs0{order:1}#hud .hp0{order:2}#hud .hmid{order:3}#hud .hs1{order:4}#hud .hp1{order:5}}
+#pScore{display:flex;gap:14px;margin:4px 10px 14px;flex-wrap:wrap;justify-content:center;max-width:96vw}
+.psT{background:#0b1022e6;border:2px solid;border-radius:14px;padding:8px 12px;min-width:min(300px,44vw)}
+.psH{font-weight:900;font-size:20px;display:flex;align-items:baseline;gap:10px}.psH b{font-size:30px;color:#fff}.psH small{margin-left:auto;font-size:13px;opacity:.8;color:#fff}
+.psR{display:flex;align-items:center;gap:8px;padding:5px 4px;border-top:1px solid #ffffff1a}.psR.me{background:#facc1522;border-radius:8px}
+.psR img{width:38px;height:38px;object-fit:contain}.psR span{display:flex;flex-direction:column;min-width:0}.psR span b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psR span small{font-size:12px;opacity:.75}
+.psR em{margin-left:auto;font-style:normal;font-weight:900;font-size:22px;white-space:nowrap}.psR em small{font-size:11px;opacity:.7;margin:0 4px 0 1px}
+@media (orientation:landscape) and (max-height:500px){#ovPause h1{font-size:26px;margin:4px}#pScore{margin:2px 10px 8px}.psR{padding:3px 4px}.psR img{width:30px;height:30px}#ovPause .btn{padding:6px 18px;margin:3px}}
 </style>
 </head>
 <body>
@@ -367,6 +382,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 </div>
 <div class="overlay" id="ovPause">
   <h1>PAUSED</h1>
+  <div id="pScore"></div>
   <button class="btn green" id="pResume">Resume</button>
   <button class="btn blue" id="pRetry">Restart</button>
   <button class="btn gray" id="pQuit">Quit</button>
