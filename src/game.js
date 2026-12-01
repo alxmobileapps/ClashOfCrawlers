@@ -629,7 +629,8 @@ function useAir(t){
   playIncoming();toastGame(`✈️ ${tn(t)} called an airstrike`,t.team===0?'R':'L');
   // 3s warning cutscene (game paused, horizontal split, the caller's tank + INCOMING!!!), then the jets arrive
   G.cut={kind:'air',team:t.team,tank:t.def.id,t:0,dur:3,snap:null,onEnd:()=>{
-    const c=t.isPlayer?[COLS-camV,camU]:[t.x,t.y];const pl=capOf(t,'air');G.strikes.push({u:t,team:t.team,t:0,next:1.5,cx:c[0],cy:c[1],planes:pl,left:pl>=3?99:pl});sfx('jets');}};
+    const c=t.isPlayer?[COLS-camV,camU]:[t.x,t.y];const pl=capOf(t,'air');G.strikes.push({u:t,team:t.team,t:0,next:1.5,cx:c[0],cy:c[1],planes:pl,left:pl>=3?99:pl});sfx('jets');
+    if(t.alive)t.shieldT=Math.max(t.shieldT,1.5);}}; // the caller can't be hurt for 1.5s while the jets come in
   // bombs only start 1.5s after the jets arrive (next:1.5), so targets get a moment to duck into a bush
   input.charging=false;input.joy=null;input.tfire=false;
 }
