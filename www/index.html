@@ -990,7 +990,7 @@ function applyPower(t,p){
   else if(p.k==='air'){t.air=Math.min(capOf(t,'calls'),t.air+1);syncInv();}
   else if(p.k==='mine'){t.mines=Math.min(capOf(t,'mine'),t.mines+1);syncInv();}
   else if(p.k==='invis'){t.invis=Math.min(capOf(t,'invis'),(t.invis||0)+1);syncInv();}
-  else if(p.k==='clock'){for(const o of G.tanks)if(o.team!==t.team)o.frozenT=3;} // always 3s (not stretched by the duration upgrade)
+  else if(p.k==='clock'){for(const o of G.tanks)if(o.team!==t.team)o.frozenT=3*durMul(t);} // 3s base, longer with the duration upgrade
   else if(p.k==='speed')t.speedT=3*durMul(t);
   else if(p.k==='sight'){G.sight[t.team]=Math.max(G.sight[t.team],5*durMul(t));if(t.team===1)note('📡 Enemy Radar: they can see you everywhere!','C');}
 }
