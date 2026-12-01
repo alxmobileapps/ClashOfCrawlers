@@ -238,7 +238,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 .psR img{width:38px;height:38px;object-fit:contain}.psR span{display:flex;flex-direction:column;min-width:0}.psR span b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.psR span small{font-size:12px;opacity:.75}
 .psR em{margin-left:auto;font-style:normal;font-weight:900;font-size:22px;white-space:nowrap}.psR em small{font-size:11px;opacity:.7;margin:0 4px 0 1px}
 @media (orientation:landscape) and (max-height:500px){#ovPause h1{font-size:26px;margin:4px}#pScore{margin:2px 10px 8px}.psR{padding:3px 4px}.psR img{width:30px;height:30px}#ovPause .btn{padding:6px 18px;margin:3px}}
-body.compact #hud{display:none!important}
+body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 
 #ovEnd{overflow-y:auto;justify-content:safe center;padding:10px 0}
 #eScore{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:96vw;margin:0 8px 10px}
@@ -656,7 +656,7 @@ function resize(){
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
   portrait=H>W;CMPL=false;const hud=$('hud'),pb=$('pauseBtn');
   // split screen / small window = not enough room for battlefield + scoreboard + controls: hide the scoreboard, give the room to the battle
-  const compact=portrait?H<W+330:(H<330||W-H<260);
+  const compact=false; // (small-window layout switched off)
   document.body.classList.toggle('compact',compact);
   if(portrait){ // battlefield on top (nothing covers it); scoreboard + player icons + pause just under it; controls below that
     const top=safeTop()+4,HUDH=compact?36:66;VW=Math.floor(Math.min(W,(H-top-HUDH)*.6));VX=Math.floor((W-VW)/2);VY=top; // full width: no side margins
@@ -2118,6 +2118,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paus
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
+  document.body.classList.toggle('incut',!!(G&&G.cut)); // hide the scoreboard during the diagonal split-screen scenes (round start, airstrike)
   if(NET.role==='client')clientUpdate(dt);else{update(dt);if(NET.role==='host')hostTick(dt);}
   render();
   hudT-=dt;if(hudT<=0){hudT=.2;updateHud();}

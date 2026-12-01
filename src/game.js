@@ -235,7 +235,7 @@ function resize(){
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
   portrait=H>W;CMPL=false;const hud=$('hud'),pb=$('pauseBtn');
   // split screen / small window = not enough room for battlefield + scoreboard + controls: hide the scoreboard, give the room to the battle
-  const compact=portrait?H<W+330:(H<330||W-H<260);
+  const compact=false; // (small-window layout switched off)
   document.body.classList.toggle('compact',compact);
   if(portrait){ // battlefield on top (nothing covers it); scoreboard + player icons + pause just under it; controls below that
     const top=safeTop()+4,HUDH=compact?36:66;VW=Math.floor(Math.min(W,(H-top-HUDH)*.6));VX=Math.floor((W-VW)/2);VY=top; // full width: no side margins
@@ -1697,6 +1697,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paus
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
+  document.body.classList.toggle('incut',!!(G&&G.cut)); // hide the scoreboard during the diagonal split-screen scenes (round start, airstrike)
   if(NET.role==='client')clientUpdate(dt);else{update(dt);if(NET.role==='host')hostTick(dt);}
   render();
   hudT-=dt;if(hudT<=0){hudT=.2;updateHud();}
