@@ -235,7 +235,7 @@ function resize(){
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
   portrait=H>W;const hud=$('hud'),pb=$('pauseBtn');
   if(portrait){ // battlefield on top (nothing covers it); scoreboard + player icons + pause just under it; controls below that
-    const top=safeTop()+4,HUDH=66;VW=Math.floor(Math.min(W-12,(H-top-HUDH)*.56));VX=Math.floor((W-VW)/2);VY=top;
+    const top=safeTop()+4,HUDH=66;VW=Math.floor(Math.min(W,(H-top-HUDH)*.6));VX=Math.floor((W-VW)/2);VY=top; // full width: no side margins
     hud.style.top=(VY+VW+4)+'px';pb.style.top=(VY+VW+6)+'px';
     const ctop=VY+VW+HUDH+6,cy=ctop+(H-ctop)*.5;JR=Math.min(80,W*.2);JOY={x:Math.max(JR+16,W*.26),y:cy};FIRE={x:W*.8,y:cy,r:Math.min(44,W*.11)};ringButtons(ctop,H-6,W-6);}
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
@@ -1216,7 +1216,7 @@ function render(){
   updateCamera();
   if(G.dirty||!G.layer){renderLayer();G.dirty2=1;}
   // frame
-  ctx.fillStyle='#0b1022';roundRect(VX-6,VY-6,VW+12,VW+12,10);ctx.fill();
+  if(!portrait){ctx.fillStyle='#0b1022';roundRect(VX-6,VY-6,VW+12,VW+12,10);ctx.fill();}
   ctx.save();ctx.beginPath();ctx.rect(VX,VY,VW,VW);ctx.clip();
   ctx.fillStyle='#0b1022';ctx.fillRect(VX,VY,VW,VW);
   let shx=0,shy=0;if(G.shake>0){shx=(Math.random()-.5)*G.shake*14;shy=(Math.random()-.5)*G.shake*14;}
@@ -1371,14 +1371,15 @@ function updateHud(){
   const H=$('hud');
   if(H._g!==G){H._g=G; // build once per battle; tank pictures are set once, only the badges change
     H.innerHTML=`<span class="hs0" id="hs0"></span><span class="hmid" id="hmid"></span><span class="hs1" id="hs1"></span><span class="hpl hp0" id="hpl0"></span><span class="hpl hp1" id="hpl1"></span>`;
-    for(const tm of [0,1])$('hpl'+tm).innerHTML=G.tanks.map((t,i)=>t.team!==tm?'':`<i class="pc" id="pc${i}" style="border-color:${TEAM_COL[tm]}"><img src="${SPRITES[t.def.id].top}" alt=""><b id="pb${i}"></b></i>`).join('');
+    for(const tm of [0,1])$('hpl'+tm).innerHTML=G.tanks.map((t,i)=>t.team!==tm?'':`<i class="pc" id="pc${i}" style="border-color:${TEAM_COL[tm]}"><img src="${SPRITES[t.def.id].top}" alt=""><b id="pb${i}"></b><s class="php"><u id="ph${i}"></u></s></i>`).join('');
     }
   $('hs0').innerHTML=`<span style="color:${TEAM_COL[0]}">BLUE ${bar(0)} 💀${kills(0)}</span>`;$('hmid').textContent=mid;
   $('hs1').innerHTML=`<span style="color:${TEAM_COL[1]}">💀${kills(1)} ${bar(1)} RED</span>`;
   G.tanks.forEach((t,i)=>{const el=$('pc'+i);if(!el)return;
     el.classList.toggle('dead',!t.alive);el.classList.toggle('me',!!t.isPlayer);
     const img=el.firstChild;if(img.dataset.id!==t.def.id){img.src=SPRITES[t.def.id].top;img.dataset.id=t.def.id;}
-    $('pb'+i).textContent=playerBadges(t);el.title=pName(t);});
+    $('pb'+i).textContent=playerBadges(t);el.title=pName(t);
+    const f=t.alive?Math.max(0,Math.min(1,t.hp/t.maxHp)):0,hb=$('ph'+i);hb.style.width=(f*100)+'%';hb.style.background=f>.6?'#4ade80':f>.3?'#facc15':'#ef4444';});
   if($('ovPause').classList.contains('show'))renderPauseScore();
 }
 // little power-up badges next to each player's icon on the scoreboard
