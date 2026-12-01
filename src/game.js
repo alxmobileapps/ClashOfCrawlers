@@ -569,7 +569,7 @@ function updateBullets(dt){
         if(v===BR){hitBrick(cc,rr,b.brick);hitWall=true;sfx('brick');}
         else if(v===ST){if(b.steel){hitBrick(cc,rr,1);}else sfx('steel');hitWall=true;}
         else if(v===SH){sfx('steel');hitWall=true;G.shieldHit.push({c:cc,r:rr,t:.25});}
-        else if(v===BASE){const bt=baseTeamAt(cc);hitWall=true;if(bt!==b.team){const bs=G.bases[bt];hitBase(bs,b.dmg*.4);G.shake=.25;boom(b.x,b.y,.6);if(bs.hp<=0&&!G.over){bs.hp=0;bs.sh=0;startBaseBoom(bt);endGame(1-bt,'base');}}}
+        else if(v===BASE){const bt=baseTeamAt(cc);hitWall=true;if(bt!==b.team){const bs=G.bases[bt];if(b.owner)b.owner.baseDmg=(b.owner.baseDmg||0)+Math.min(Math.max(0,bs.hp),b.dmg*.4);hitBase(bs,b.dmg*.4);G.shake=.25;boom(b.x,b.y,.6);if(bs.hp<=0&&!G.over){bs.hp=0;bs.sh=0;startBaseBoom(bt);endGame(1-bt,'base');}}}
       }
       if(hitWall){b.dead=1;if(b.splash)explodeSplash(b,b.x,b.y);else if(b.kind!=='flame')boom(b.x,b.y,.3);break;}
       for(const o of G.tanks){if(!o.alive||o.team===b.team)continue;
@@ -610,6 +610,7 @@ function spawnPower(){
     G.powers.push({x:c+.5,y:r+.5,p,t:20,born:G.time});return;}}
 }
 function applyPower(t,p){
+  t.pups=(t.pups||0)+1; // counts toward MVP
   if(t.isPlayer){sfx('pw_'+p.k);dmTrack('pw');}
   toastGame(`${p.e} ${tn(t)} got ${p.n}`,t.team===0?'R':'L');
   if(p.k==='shield'){t.shieldT=t.bigShield=5*durMul(t);}
@@ -1422,6 +1423,9 @@ function endGame(winner,why){
     let stars=0;
     if(won){const b=G.bases[0].hp/G.bases[0].max;stars=b>.7?3:b>.35?2:1;}
     $('endStars').textContent=won?'★'.repeat(stars)+'☆'.repeat(3-stars):'';
+    const mvp=draw?null:mvpOf(winner),mvpMe=mvp&&mvp.isPlayer;
+    if(mvpMe){save.coins+=100;persist();}
+    renderEndScore(mvp);
     const kk=`${teamKills(0)} – ${teamKills(1)}`;
     let msg=why==='sudden'?(won?'⚡ Sudden death: your team got the first kill!':'⚡ Sudden death: the enemy got the first kill.'):why==='time'?(won?`Time's up! You win on ${teamKills(0)!==teamKills(1)?'kills ('+kk+')':'base damage'}.`:draw?`Time's up! Same kills (${kk}) and same base damage.`:`Time's up! The enemy wins on ${teamKills(0)!==teamKills(1)?'kills ('+kk+')':'base damage'}.`):why==='base'?(won?'Enemy base destroyed!':'Your base was destroyed.'):(won?(G.queue?'All 20 enemy tanks destroyed!':'All enemy tanks eliminated!'):'Your team ran out of tanks.');
     let dia=0;const prevStars=sp?(save.stars[G.cfg.level]||0):0,replay=sp&&save.cleared>=G.cfg.level;
@@ -1439,11 +1443,23 @@ function endGame(winner,why){
     if(aiMul>1)earned=Math.round(earned*aiMul);
     save.coins+=earned;persist();
     lastEarned=earned;$('eDouble').style.display='inline-block';$('eDouble').disabled=false;$('eDouble').textContent=`📺 Watch ad · 2x coins (+${earned})`;
-    $('endMsg').innerHTML=msg+`<br><small>Kills: ${G.player.kills} · Deaths: ${G.player.deaths}</small><br><b class="coinWin">🪙 +${earned} coins</b>${aiMul>1?` <small>(${save.ai==='elite'?'Elite':'Veteran'} bonus ×${aiMul})</small>`:''}${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
+    $('endMsg').innerHTML=msg+`<br><b class="coinWin">🪙 +${earned} coins</b>${mvpMe?' <b class="coinWin">🏅 MVP +100</b>':''}${aiMul>1?` <small>(${save.ai==='elite'?'Elite':'Veteran'} bonus ×${aiMul})</small>`:''}${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
     $('eNext').style.display=sp&&won&&G.cfg.level<100?'inline-block':'none';
     $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
   },why==='base'?2900:1100);
+}
+// MVP of the winning team: 10 pts per kill, 0.5 pt per 1% of the enemy base destroyed, 3 pts per power-up picked up
+function mvpPts(t){const eb=G.bases[1-t.team];return t.kills*10+Math.round((t.baseDmg||0)/(eb.max||1)*100)*.5+(t.pups||0)*3;}
+function mvpOf(team){let best=null;for(const t of G.tanks)if(t.team===team&&(!best||mvpPts(t)>mvpPts(best)||(mvpPts(t)===mvpPts(best)&&t.kills>best.kills)))best=t;return best&&mvpPts(best)>0?best:null;}
+function renderEndScore(mvp){
+  const kills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
+  const pct=t=>Math.round((t.baseDmg||0)/(G.bases[1-t.team].max||1)*100);
+  $('eScore').innerHTML=[0,1].map(tm=>{const bs=G.bases[tm];
+    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${tm?'RED':'BLUE'} <b>${kills(tm)}</b><small>Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}% left</small></div>`+
+      `<div class="psC"><span></span><i>K</i><i>D</i><i>🏰</i><i>⚡</i></div>`+
+      G.tanks.filter(t=>t.team===tm).map(t=>`<div class="psR ${t.isPlayer?'me':''} ${t===mvp?'mvp':''}"><img src="${SPRITES[t.def.id].top}" alt=""><span><b>${t===mvp?'🏅 ':''}${esc(pName(t))}</b><small>${esc(t.def.name)}${t===mvp?' · MVP':''}</small></span><i>${t.kills}</i><i>${t.deaths}</i><i>${pct(t)}%</i><i>${t.pups||0}</i></div>`).join('')+'</div>';}).join('')
+    +`<div class="psNote">🏰 enemy base destroyed · ⚡ power-ups · 🏅 MVP of the winning team: kills ×10 + base% ×0.5 + power-ups ×3 · real-player MVP +100 coins</div>`;
 }
 function togglePause(){if(G&&G.cfg.lan&&!G.over){$('ovPause').classList.toggle('show');renderPauseScore();return;} // Wi-Fi: the battle keeps running for everyone
   if(!G||G.over||G.cut)return;G.paused=!G.paused;$('ovPause').classList.toggle('show',G.paused);if(G.paused)renderPauseScore();}
@@ -1856,7 +1872,7 @@ function hostTick(dt){
 function snapshot(){
   const s={t:'s',n:NET.seq++,tm:r2(G.time),
     k:G.tanks.map(t=>[r2(t.x),r2(t.y),t.dir,Math.round(t.hp),Math.round(t.maxHp),t.alive?1:0,r2(t.respawnT),t.stars,r2(t.shieldT),r2(t.bigShield),r2(t.invisT),r2(t.frozenT),r2(t.stunT),r2(t.slowT),r2(t.speedT),r2(t.revealT),
-      t.kills,t.deaths,t.air,t.mines,t.invis||0,t.def.id,t.moving?1:0,r2(t.puff),r2(t.rapidT),isCharging(t)?1:0]),
+      t.kills,t.deaths,t.air,t.mines,t.invis||0,t.def.id,t.moving?1:0,r2(t.puff),r2(t.rapidT),isCharging(t)?1:0,Math.round(t.baseDmg||0),t.pups||0]),
     b:G.bullets.map(b=>[b.id,r2(b.x),r2(b.y),b.dir,r2(b.spd),b.kind,r2(b.charge),r2(b.big),r2(b.trav),b.range,b.team,b.tid]),
     p:G.powers.map(p=>[p.x,p.y,p.p.k,r2(p.t)]),
     mi:G.mines.map(m=>[m.x,m.y,m.team,r2(m.arm)]),
@@ -1936,7 +1952,7 @@ function applySnap(s){
   if(s.td)for(let i=0;i<s.td.length;i+=3)setTile(s.td[i],s.td[i+1],s.td[i+2]);
   // tanks
   s.k.forEach((a,i)=>{const t=G.tanks[i];if(!t)return;
-    const [x,y,dir,hp,maxHp,alive,respawnT,stars,shieldT,bigShield,invisT,frozenT,stunT,slowT,speedT,revealT,kills,deaths,air,mines,invis,id,moving,puff,rapidT,chg]=a;
+    const [x,y,dir,hp,maxHp,alive,respawnT,stars,shieldT,bigShield,invisT,frozenT,stunT,slowT,speedT,revealT,kills,deaths,air,mines,invis,id,moving,puff,rapidT,chg,bd,pu]=a;t.baseDmg=bd||0;t.pups=pu||0;
     const X=MX(x),was=t.alive,oldHp=t.hp;
     if(!was&&alive||Math.hypot(X-t.x,y-t.y)>2.5){t.x=X;t.y=y;}
     t.tx=X;t.ty=y;t.dir=MD(dir);t.hp=hp;t.maxHp=maxHp;t.alive=!!alive;t.respawnT=respawnT;t.stars=stars;t.shieldT=shieldT;t.bigShield=bigShield;t.invisT=invisT;

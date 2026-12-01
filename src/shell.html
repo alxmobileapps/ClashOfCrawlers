@@ -239,6 +239,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 .psR em{margin-left:auto;font-style:normal;font-weight:900;font-size:22px;white-space:nowrap}.psR em small{font-size:11px;opacity:.7;margin:0 4px 0 1px}
 @media (orientation:landscape) and (max-height:500px){#ovPause h1{font-size:26px;margin:4px}#pScore{margin:2px 10px 8px}.psR{padding:3px 4px}.psR img{width:30px;height:30px}#ovPause .btn{padding:6px 18px;margin:3px}}
 body.compact #hud{display:none!important}
+
+#ovEnd{overflow-y:auto;justify-content:safe center;padding:10px 0}
+#eScore{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:96vw;margin:0 8px 10px}
+#eScore .psR i,#eScore .psC i{width:40px;text-align:center;font-style:normal;font-weight:900;font-size:19px}#eScore .psC i{font-size:12px;opacity:.7}
+#eScore .psR span{flex:1}#eScore .psC{display:flex;gap:8px;padding:0 4px}#eScore .psC span{flex:1}
+#eScore .psR{gap:6px}.psR.mvp{background:linear-gradient(90deg,#facc1544,#facc1511);border-radius:8px;box-shadow:inset 0 0 0 2px #facc15}
+.psNote{flex-basis:100%;text-align:center;font-size:11px;opacity:.65}
+@media (orientation:landscape) and (max-height:500px){#ovEnd h1{font-size:28px;margin:2px}#ovEnd .stars{font-size:22px}#eScore .psT{padding:4px 10px}#eScore .psR{padding:2px 4px}#eScore .psR img{width:28px;height:28px}#eScore .psH b{font-size:22px}}
+
+#eScore .psT{padding:5px 10px;min-width:min(320px,44vw)}#eScore .psH{font-size:16px}#eScore .psH b{font-size:22px}#eScore .psH small{font-size:12px}
+#eScore .psR{padding:2px 4px}#eScore .psR img{width:30px;height:30px}#eScore .psR span b{font-size:14px}#eScore .psR span small{font-size:11px}
+#eScore .psR i,#eScore .psC i{width:34px;font-size:16px}
+#ovEnd h1{font-size:clamp(28px,9vw,48px);margin:4px 0}#ovEnd .stars{font-size:26px;margin:0}#endMsg{font-size:13px}
+@media (orientation:portrait){#eScore .psT{min-width:min(360px,92vw)}}
+@media (orientation:landscape) and (max-height:500px){.psNote{display:none}#ovEnd .btn{padding:6px 16px}}
 </style>
 </head>
 <body>
@@ -392,7 +407,8 @@ body.compact #hud{display:none!important}
 <div class="overlay" id="ovEnd">
   <h1 id="endTitle">VICTORY</h1>
   <div class="stars" id="endStars"></div>
-  <div id="endMsg" style="margin-bottom:12px;opacity:.85"></div>
+  <div id="endMsg" style="margin-bottom:8px;opacity:.9;text-align:center"></div>
+  <div id="eScore"></div>
   <div class="row">
     <button class="btn tmbuy" id="eDouble" style="display:none"></button>
     <button class="btn green" id="eNext">Next Level</button>
