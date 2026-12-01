@@ -381,8 +381,11 @@ function startGame(cfg){
     tanks.push(e);
   }
   const AIL={rookie:{sk:.7,add:0,dmg:.75},veteran:{sk:1,add:0,dmg:1},elite:{sk:1,add:.2,dmg:1.15}}[save.ai]||{sk:.7,add:0,dmg:.75};
-  for(const t of tanks)if(!t.isPlayer){t.ai.skill=t.team===0?Math.max(.55,skill):Math.min(1,skill*AIL.sk+AIL.add);
-    if(t.team===1&&save.ai==='elite'){t.ai.elite=true;t.ai.skill=Math.max(.9,t.ai.skill);}} // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
+  const foeSkill=save.ai==='elite'?Math.max(.9,Math.min(1,skill*AIL.sk+AIL.add)):Math.min(1,skill*AIL.sk+AIL.add);
+  for(const t of tanks)if(!t.isPlayer){
+    if(t.team===1){t.ai.skill=foeSkill;if(save.ai==='elite')t.ai.elite=true;} // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
+    else{t.ai.skill=Math.max(.55,skill,foeSkill-.1); // ally keeps up with the enemy bots (a little behind them)
+      if(save.ai==='elite')t.ai.elite=true;}} // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
   // enemy HP/damage: eased in over the first 30 levels (60% -> 100%), then +0.5% per level
   const eMul=cfg.mode==='sp'?(L<30?.6+.4*(L-1)/29:1)*(1+.005*(L-1)):1;
   for(const t of tanks)if(t.team===1){t.maxHp=t.hp=Math.round(t.def.gHP*eMul);}
