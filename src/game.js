@@ -393,6 +393,7 @@ function tankBlocked(t,x,y){
   if(x-h<0||y-h<0||x+h>COLS||y+h>ROWS)return true;
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(solidForTank(tileAt(c,r)))return true;
   for(const o of G.tanks){if(o===t||!o.alive)continue;
+    if(o.team!==t.team&&(!sees(t.team,o)||!sees(o.team,t)))continue; // an unseen enemy (bush / invisible) can be driven through
     if(Math.abs(o.x-x)<.84&&Math.abs(o.y-y)<.84){ if(!(Math.abs(o.x-t.x)<.84&&Math.abs(o.y-t.y)<.84))return true; // allow separating if already overlapping
       const d0=Math.hypot(o.x-t.x,o.y-t.y),d1=Math.hypot(o.x-x,o.y-y);if(d1<d0)return true;}}
   return false;
@@ -577,7 +578,7 @@ const PW=[
  {k:'fort',e:'🧱',c:'#f97316',n:'FORTIFY',d:'steel walls around base for 15s'},
  {k:'air',e:'✈️',c:'#0284c7',n:'AIRSTRIKE',d:'+1 airstrike (max 3) - jets bomb every enemy on your screen'},
  {k:'mine',e:'🧨',c:'#dc2626',n:'MINE',d:'+1 mine (max 3) - plant it; enemies who drive over it explode'},
- {k:'clock',e:'⏰',c:'#64748b',n:'CLOCK',d:'enemies freeze for 5s'},
+ {k:'clock',e:'⏰',c:'#64748b',n:'CLOCK',d:'enemies freeze for 3s'},
  {k:'speed',e:'💨',c:'#06b6d4',n:'SPEED',d:'move faster for 3s'},
  {k:'invis',e:'👻',c:'#475569',n:'INVISIBLE',d:'+1 invisibility (max 3) - 3s unseen, airstrike-proof (Radar sees through it)'},
  {k:'sight',e:'📡',c:'#a855f7',n:'RADAR',d:'see every enemy on the whole map for 5s, even in bushes or invisible'},
@@ -602,7 +603,7 @@ function applyPower(t,p){
   else if(p.k==='air'){t.air=Math.min(capOf(t,'calls'),t.air+1);syncInv();}
   else if(p.k==='mine'){t.mines=Math.min(capOf(t,'mine'),t.mines+1);syncInv();}
   else if(p.k==='invis'){t.invis=Math.min(capOf(t,'invis'),(t.invis||0)+1);syncInv();}
-  else if(p.k==='clock'){for(const o of G.tanks)if(o.team!==t.team)o.frozenT=5*durMul(t);}
+  else if(p.k==='clock'){for(const o of G.tanks)if(o.team!==t.team)o.frozenT=3;} // always 3s (not stretched by the duration upgrade)
   else if(p.k==='speed')t.speedT=3*durMul(t);
   else if(p.k==='sight'){G.sight[t.team]=Math.max(G.sight[t.team],5*durMul(t));if(t.team===1)note('📡 Enemy Radar: they can see you everywhere!','C');}
 }
@@ -628,7 +629,8 @@ function useAir(t){
   playIncoming();toastGame(`✈️ ${tn(t)} called an airstrike`,t.team===0?'R':'L');
   // 3s warning cutscene (game paused, horizontal split, the caller's tank + INCOMING!!!), then the jets arrive
   G.cut={kind:'air',team:t.team,tank:t.def.id,t:0,dur:3,snap:null,onEnd:()=>{
-    const c=t.isPlayer?[COLS-camV,camU]:[t.x,t.y];const pl=capOf(t,'air');G.strikes.push({u:t,team:t.team,t:0,next:.45,cx:c[0],cy:c[1],planes:pl,left:pl>=3?99:pl});sfx('jets');}};
+    const c=t.isPlayer?[COLS-camV,camU]:[t.x,t.y];const pl=capOf(t,'air');G.strikes.push({u:t,team:t.team,t:0,next:1.5,cx:c[0],cy:c[1],planes:pl,left:pl>=3?99:pl});sfx('jets');}};
+  // bombs only start 1.5s after the jets arrive (next:1.5), so targets get a moment to duck into a bush
   input.charging=false;input.joy=null;input.tfire=false;
 }
 function updateStrikes(dt){
@@ -1995,6 +1997,6 @@ $('lanBack').onclick=()=>{lanLeave();showScreen('scrMulti');};
 $('mHost').onclick=()=>{audioInit();openLan('host');};
 $('mJoin').onclick=()=>{audioInit();openLan('join');};
 window.addEventListener('beforeunload',()=>{if(NET.role)lanLeave();});
-Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx});
+Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx,tankBlocked,useAir,updateStrikes});
 
 })();
