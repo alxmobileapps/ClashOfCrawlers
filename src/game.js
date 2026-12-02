@@ -341,10 +341,10 @@ function playMusic(k){
 addEventListener('pointerdown',()=>{if(musicEl&&musicEl.paused&&save.music!==false&&!document.hidden)playMusic();}); // browsers only start audio after a tap
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(musicEl)musicEl.pause();}else playMusic();});
 // INCOMING!!! warning: first 3 seconds of the tactical-nuke clip (falls back to the synth siren)
-const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3'),champion2:new Audio('music/v_champion2.mp3'),champion3:new Audio('music/v_champion3.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
+const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3'),champion2:new Audio('music/v_champion2.mp3'),champion3:new Audio('music/v_champion3.mp3'),oneminute:new Audio('music/v_oneminute.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
 // clips are also decoded into WebAudio: an <audio> element started from game code (not from a tap) is blocked on phones,
 // but the WebAudio context, once unlocked by a tap, can play any time (bot airstrikes, end of the intro, ...)
-const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion,champion2:ASSETS.clip_champion2,champion3:ASSETS.clip_champion3};
+const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion,champion2:ASSETS.clip_champion2,champion3:ASSETS.clip_champion3,oneminute:ASSETS.clip_oneminute};
 function loadClips(){if(!AC)return;for(const k in CLIPURL){if(CLIPBUF[k])continue;CLIPBUF[k]=1;
   try{const b64=CLIPURL[k].split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); // decode in memory: no fetch needed
     new Promise((ok,no)=>{const r=AC.decodeAudioData(u.buffer,ok,no);if(r&&r.then)r.then(ok,no);}).then(buf=>{CLIPBUF[k]=buf;}).catch(()=>{delete CLIPBUF[k];});}catch(e){delete CLIPBUF[k];}}}
@@ -365,6 +365,8 @@ function sfx(type){
   if(!save.sound||!AC)return;
   switch(type){
     case 'shoot':tone('square',520,180,.05,.07);break;
+    case 'tick':tone('sine',880,880,.16,.09);tone('square',1760,1760,.03,.04);break;      // countdown: clock beep
+    case 'tickHi':tone('sine',1320,1320,.2,.12);tone('square',2640,2640,.04,.05);break;
     case 'hit':tone('triangle',220,90,.035,.08);break;                                   // someone else got hit (quiet)
     case 'hurt':tone('sawtooth',190,55,.13,.22);noise(.14,.16,0,700);tone('square',95,60,.08,.18,.04);break; // YOU got hit: heavy crunch
     case 'hitEnemy':tone('square',880,1320,.07,.06);tone('triangle',1760,1760,.05,.08,.045);break;      // your shot landed: bright ping
@@ -1071,8 +1073,8 @@ function update(dt){
   G.pwT-=dt;if(G.pwT<=0){G.pwT=5.5;spawnPower();} // one power-up every 5.5 seconds
   // ---- 10-minute limit: warning at 1:00, countdown from 0:15, then the team with more kills wins (tie: more damage on the enemy base; still tied: draw)
   if(!G.over){const left=MATCH_T-G.time;
-    if(left<=60&&!G.warn60){G.warn60=1;note('⏱️ 1 minute left!','C');sfx('siren');}
-    if(left<=15&&left>0){const n=Math.ceil(left);if(n!==G.cdN){G.cdN=n;note(`⏱️ ${n}`,'C');sfx('mine');}}
+    if(left<=60&&!G.warn60){G.warn60=1;note('⏱️ 1 minute left!','C');playClip('oneminute','siren');}
+    if(left<=15&&left>0){const n=Math.ceil(left);if(n!==G.cdN){G.cdN=n;note(`⏱️ ${n}`,'C');sfx(n<=5?'tickHi':'tick');}} // countdown beep every second, higher for the last 5
     if(left<=0&&!G.sudden){const k0=teamKills(0),k1=teamKills(1),d0=1-G.bases[1].hp/G.bases[1].max,d1=1-G.bases[0].hp/G.bases[0].max;
       const w=k0!==k1?(k0>k1?0:1):Math.abs(d0-d1)>1e-6?(d0>d1?0:1):-1;
       if(w>=0)finishMatch(w,'time');
