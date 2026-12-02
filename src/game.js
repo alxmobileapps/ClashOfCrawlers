@@ -1319,7 +1319,7 @@ function render(){
   for(const t of G.tanks){
     if(t.alive&&t.team===1&&!sees(0,t))continue; // enemy in the bushes: no tag, no HP bar (unless Radar)
     if(t.alive&&hidden(t)){const [ex,ey]=W2S(t.x,t.y);if(t.team===1){ctx.font=`${Math.max(14,T*.38)}px sans-serif`;ctx.fillText('📡',ex,ey-T*1.42);}else slashedEye(ex,ey-T*1.42);}
-    if(t.alive){const [sx,sy]=W2S(t.x,t.y);const rc=roleCol(t);
+    if(t.alive){const [sx,sy]=W2S(t.x,t.y);if(sx<VX-T*.3||sx>VX+VW+T*.3||sy<VY-T*.3||sy>VY+VW+T*.3)continue; /* off-screen tank: no name tag at the edge */const rc=roleCol(t);
       const nm=(t.isPlayer?save.name:t.pname?(t.team?'▼ ':'')+'👤 '+t.pname:(t.team?'▼ ':'')+ROLE_ICON[roleOf(t)]+' '+t.def.name)+(t.stars?' '+'★'.repeat(t.stars):'')+(!t.isPlayer&&t.air?' ✈'+t.air:'')+(t.frozenT>0?' ⏰':'');ctx.font=`900 ${Math.max(10,T*.24)}px sans-serif`;
       const tw=ctx.measureText(nm).width+10,th=Math.max(14,T*.32);
       // keep the name tag inside the battlefield: slide it sideways at the edges, flip it under the tank at the top
