@@ -41,7 +41,25 @@ const RAW=[
  [40,'Needlefish',580,1490,1313,'rail','kill',''],[41,'Carousel',1380,1360,1410,'shock','kill','x.9'],[42,'Anvil',1790,1560,339,'shell','base','s x.7'],
  [43,'Kingfisher',660,1440,1358,'rail','kill',''],[44,'Moonwell',1410,1500,938,'shock','def','x1'],[45,'Rustleaf',1250,1370,1672,'toxic','base','x.8'],
  [46,'Resonator',1390,1590,634,'shock','def','x1.2'],[47,'Tortoise',2290,1190,295,'shell','def',''],[48,'Comet Tail',710,1390,2386,'rocket','base','x1'],
- [49,'Clocksmith',1350,1410,1045,'shell','kill',''],[50,'Starwarden',1650,1590,426,'shell','def','s x.8']];
+ [49,'Clocksmith',1350,1410,1045,'shell','kill',''],[50,'Starwarden',1650,1590,426,'shell','def','s x.8'],
+ // ---- tanks 51-100: unlocked in Valtoria + Ferraxia (Levels 101-297, one every 4 levels), same X = 7,500 balance
+ [51,'Ironclad',2150,1232,380,'shell','def',''],[52,'Voltrunner',900,1438,1950,'shock','kill','x.8'],[53,'Blazewing',1150,1471,1500,'rocket','base','x1'],
+ [54,'Hazmat',1450,1527,900,'toxic','base','x.9'],[55,'Amethyst',640,1406,1500,'rail','kill','h'],[56,'Frostbyte',1650,1308,900,'ice','def',''],
+ [57,'Sandviper',1400,1393,1000,'shell','base','s'],[58,'Seamine',1700,1485,520,'rocket','def','x1.3'],[59,'Stormcell',1500,1523,700,'shock','def','x1.1'],
+ [60,'Thornback',1750,1372,600,'flame','def',''],[61,'Maelstrom',1300,1534,850,'shock','base','x1.4'],[62,'Nebula',850,1430,2100,'rocket','kill','x.9'],
+ [63,'Arrowhead',900,1400,1750,'shell','kill','s'],[64,'Sky Talon',700,1318,1700,'rail','kill',''],[65,'Fallout',1800,1422,560,'toxic','def','x1.2'],
+ [66,'Lionheart',1500,1537,760,'toxic','base','s x1'],[67,'Pixel Storm',1000,1465,1650,'shock','kill','x1'],[68,'Magmaw',1600,1523,600,'rocket','base','s x1.2'],
+ [69,'Barrage',1350,1534,1050,'ice','base','x.8'],[70,'Cherry Blossom',850,1342,2000,'shell','kill','h'],[71,'Valkyrie',850,1541,1800,'toxic','kill','h x.8'],
+ [72,'Gold Borer',1300,1318,800,'rail','base','s'],[73,'Bluefin',780,1412,2200,'shock','kill','h x.8'],[74,'Bullseye',760,1412,1300,'rail','kill',''],
+ [75,'Permafrost',1900,1357,420,'flame','def','s'],[76,'Sergeant',2000,1401,420,'rocket','def','x1'],[77,'Cyclops',900,1367,1850,'ice','kill','h'],
+ [78,'Mirage',1250,1402,1200,'shell','base','s h'],[79,'Inferno',1000,1447,1500,'flame','kill',''],[80,'Warlock',1500,1288,600,'rail','def','h'],
+ [81,'Buzzsaw',1500,1500,900,'shell','base','s x.8'],[82,'Blizzard',1450,1392,950,'ice','base','s'],[83,'Plague',950,1482,1700,'toxic','kill','x1.1'],
+ [84,'Eagle Guard',1950,1429,380,'rocket','def','s x1.1'],[85,'Magnetron',1400,1527,800,'shock','base','s x1.2'],[86,'Demon Fang',850,1487,1700,'shock','kill','h x1.3'],
+ [87,'Reactor',1550,1479,650,'rocket','base','x1.6'],[88,'Regent',1600,1255,560,'rail','def','h'],[89,'Shadow Ranger',800,1267,2300,'shell','kill','s h'],
+ [90,'Lifeline',2100,1281,480,'toxic','def','x1.3'],[91,'Thunderbolt',950,1338,1900,'flame','kill','h'],[92,'Hydra',1800,1390,700,'ice','def','x1'],
+ [93,'Volcano',1700,1363,700,'flame','base','s'],[94,'Icelance',680,1403,1450,'rail','kill','s'],[95,'Golden Lion',2000,1311,450,'shock','def','s x1.4'],
+ [96,'Nightbloom',900,1469,1850,'toxic','kill','s h x1'],[97,'Fusion',1000,1398,1750,'rocket','kill','x1.5'],[98,'Bioreaper',1450,1456,950,'toxic','base','s h x1.3'],
+ [99,'Crystal Throne',1700,1242,450,'rail','def','s h'],[100,'Archangel',1050,1188,2200,'flame','kill','s h']];
 const TANKS=RAW.map(([no,name,hp,pow,spd,kind,role,ex])=>{const sp=(ex.match(/x([\d.]+)/)||[])[1];
   return{id:'t'+String(no).padStart(2,'0'),no,name,hp,pow,spd,kind,roleKey:role,steel:ex.includes('s'),stealth:ex.includes('h'),splash:sp?+sp:0};});
 const TBY={};TANKS.forEach(t=>TBY[t.id]=t);
@@ -52,9 +70,12 @@ const STARTERS=['t01','t02','t04'];
 // · Tier 3 splash/toxic/shock/rockets (8,000) · Tier 4 rail snipers + strongest rockets (12,000)
 const ORDER=STARTERS.concat(['t13','t36','t37','t05','t16','t20','t21','t24','t27','t30','t31','t33','t47','t49','t09','t18','t26','t29','t34','t38','t12','t14','t23','t10','t42','t50','t11','t17','t45','t15','t41','t44','t07','t46','t48','t39','t08','t32','t28','t03','t06','t19','t25','t35','t40','t43','t22']);
 ORDER.forEach((id,i)=>{const t=TBY[id];t.unlock=i<3?0:(i-2)*2;const j=i-3;t.price=i<3?0:j<12?3000:j<24?5000:j<36?8000:12000;});
+// tanks 51-100 (Valtoria + Ferraxia): one every 4 levels from Level 101; Tier 5 = 15,000 coins, Tier 6 = 20,000 coins
+const ORDER2=['t51', 't56', 't57', 't60', 't63', 't70', 't79', 't69', 't75', 't77', 't78', 't81', 't82', 't89', 't91', 't92', 't93', 't52', 't54', 't59', 't64', 't65', 't67', 't74', 't83', 't100', 't61', 't90', 't53', 't55', 't62', 't66', 't71', 't72', 't73', 't76', 't80', 't85', 't88', 't94', 't58', 't86', 't87', 't95', 't97', 't68', 't84', 't96', 't99', 't98'];
+ORDER2.forEach((id,j)=>{const t=TBY[id];t.unlock=100+j*4;t.price=j<25?15000:20000;});ORDER.push(...ORDER2);
 save.owned=Array.from(new Set(STARTERS.concat(save.owned||[])));
 const isOwned=t=>save.owned.includes(t.id);
-const diaPrice=t=>({3000:50,5000:80,8000:120,12000:200})[t.price]||0; // 💎 unlock-now price (skips the level requirement)
+const diaPrice=t=>({3000:50,5000:80,8000:120,12000:200,15000:250,20000:330})[t.price]||0; // 💎 unlock-now price (skips the level requirement)
 const NT=TANKS.length;
 const isUnlocked=t=>save.cleared>=t.unlock;
 const IMG={},SIDE={};
@@ -386,7 +407,7 @@ function makeWave(cfg){
   const pick=(a,b)=>{for(let k=0;k<30;k++){const i=Math.max(0,Math.min(NT-1,a+Math.floor(R()*(b-a+1))));if(!used.has(i)){used.add(i);return i;}}
     for(let d=0;d<NT;d++)for(const i of [a+d,a-d])if(i>=0&&i<NT&&!used.has(i)){used.add(i);return i;}};
   let ix;
-  if(cfg.mode==='sp'){const t=cfg.level>100?NT-1-((cfg.level*7)%9):Math.round((cfg.level-1)/99*(NT-1)); /* past Level 100: mostly the top-tier tanks */ix=[pick(t-6,t-1),pick(t-3,t+2),pick(t-1,t+4)].sort((a,b)=>a-b);}
+  if(cfg.mode==='sp'){const L=cfg.level,t=L>100?Math.min(NT-1,50+Math.floor((L-101)/4)):Math.round((L-1)/99*49); /* Levels 1-100: tanks 1-50 in unlock order; past 100: the new tanks around the ones unlocking there */ix=[pick(t-6,t-1),pick(t-3,t+2),pick(t-1,t+4)].sort((a,b)=>a-b);}
   else ix=[pick(0,NT-1),pick(0,NT-1),pick(0,NT-1)].sort((a,b)=>a-b);
   const counts=[10,5,5];const list=[];
   ix.forEach((i,k)=>{for(let n=0;n<counts[k];n++)list.push({id:ORDER[i],w:k*.45+R()});});
@@ -1183,7 +1204,7 @@ function drawTank(t){
 }
 // each tank's own shell + airstrike plane art (fx_b_tXX / fx_p_tXX); tanks without art keep the drawn look
 const FXB={},FXP={};
-for(const k in ASSETS){const m=k.match(/^fx_([bp])_(t\d\d)$/);if(m){const im=new Image();im.src=ASSETS[k];(m[1]==='b'?FXB:FXP)[m[2]]=im;}}
+for(const k in ASSETS){const m=k.match(/^fx_([bp])_(t\d+)$/);if(m){const im=new Image();im.src=ASSETS[k];(m[1]==='b'?FXB:FXP)[m[2]]=im;}}
 const fxOk=im=>im&&im.complete&&im.naturalWidth>0;
 function drawBulletArt(b,im){ // art points up (nose at the top, flame trail below); turn it to the travel direction
   const big=b.big||1,h=T*(b.kind==='rocket'||b.kind==='rail'?1.15:.95)*big,w=h*im.naturalWidth/im.naturalHeight;
@@ -1724,7 +1745,8 @@ function buyIAP(id,onOk){ // hook for the in-app purchase plugin (see README); t
   toast('🛒 Purchases work in the mobile app');}
 // tank bundles: one-time purchases (non-consumable) that own every tank of a price tier, or all of them
 const BUNDLES=[{id:'tanks_tier1',n:'Tier 1 Tanks',tier:3000,p:'$2.99'},{id:'tanks_tier2',n:'Tier 2 Tanks',tier:5000,p:'$4.99'},
-  {id:'tanks_tier3',n:'Tier 3 Tanks',tier:8000,p:'$6.99'},{id:'tanks_tier4',n:'Tier 4 Tanks',tier:12000,p:'$8.99'},{id:'tanks_all',n:'ALL Tanks',tier:0,p:'$19.99',tag:'BEST'}];
+  {id:'tanks_tier3',n:'Tier 3 Tanks',tier:8000,p:'$6.99'},{id:'tanks_tier4',n:'Tier 4 Tanks',tier:12000,p:'$8.99'},
+  {id:'tanks_tier5',n:'Tier 5 Tanks',tier:15000,p:'$9.99'},{id:'tanks_tier6',n:'Tier 6 Tanks',tier:20000,p:'$12.99'},{id:'tanks_all',n:'ALL Tanks',tier:0,p:'$29.99',tag:'BEST'}];
 const bundleTanks=b=>TANKS.filter(t=>t.price>0&&(!b.tier||t.price===b.tier));
 function grantBundle(b){save.bundles=save.bundles||[];if(!save.bundles.includes(b.id))save.bundles.push(b.id);
   for(const t of bundleTanks(b))if(!save.owned.includes(t.id))save.owned.push(t.id);}

@@ -49,3 +49,53 @@ No,Name,HP,Power,Speed,Weapon,Extras,ShellSpeed,PowerMult(secondary 20%),X
 48,Comet Tail,710,1390,2386,rocket,x1,7.5,0.935,7500
 49,Clocksmith,1350,1410,1045,shell,,10,1.0,7500
 50,Starwarden,1650,1590,426,shell,s x.8,11,0.918,7500
+51,Ironclad,2150,1232,380,shell,,10,1.0,7501
+52,Voltrunner,900,1438,1950,shock,x.8,12,0.918,7500
+53,Blazewing,1150,1471,1500,rocket,x1,7.5,0.935,7501
+54,Hazmat,1450,1527,900,toxic,x.9,9,0.9265,7499
+55,Amethyst,640,1406,1500,rail,h,20,1.1,7500
+56,Frostbyte,1650,1308,900,ice,,10,1.0,7499
+57,Sandviper,1400,1393,1000,shell,s,11,1.0,7499
+58,Seamine,1700,1485,520,rocket,x1.3,7.5,0.9605,7499
+59,Stormcell,1500,1523,700,shock,x1.1,12,0.9435,7501
+60,Thornback,1750,1372,600,flame,,8,1.0,7501
+61,Maelstrom,1300,1534,850,shock,x1.4,12,0.969,7499
+62,Nebula,850,1430,2100,rocket,x.9,7.5,0.9265,7500
+63,Arrowhead,900,1400,1750,shell,s,10,1.0,7500
+64,Sky Talon,700,1318,1700,rail,,20,1.1,7499
+65,Fallout,1800,1422,560,toxic,x1.2,9,0.952,7501
+66,Lionheart,1500,1537,760,toxic,s x1,9,0.935,7501
+67,Pixel Storm,1000,1465,1650,shock,x1,12,0.935,7499
+68,Magmaw,1600,1523,600,rocket,s x1.2,7.5,0.952,7500
+69,Barrage,1350,1534,1050,ice,x.8,10,0.918,7500
+70,Cherry Blossom,850,1342,2000,shell,h,10,1.0,7501
+71,Valkyrie,850,1541,1800,toxic,h x.8,9,0.918,7499
+72,Gold Borer,1300,1318,800,rail,s,20,1.1,7499
+73,Bluefin,780,1412,2200,shock,h x.8,12,0.918,7499
+74,Bullseye,760,1412,1300,rail,,20,1.1,7500
+75,Permafrost,1900,1357,420,flame,s,8,1.0,7501
+76,Sergeant,2000,1401,420,rocket,x1,7.5,0.935,7500
+77,Cyclops,900,1367,1850,ice,h,10,1.0,7501
+78,Mirage,1250,1402,1200,shell,s h,11,1.0,7501
+79,Inferno,1000,1447,1500,flame,,8,1.0,7501
+80,Warlock,1500,1288,600,rail,h,20,1.1,7500
+81,Buzzsaw,1500,1500,900,shell,s x.8,11,0.918,7501
+82,Blizzard,1450,1392,950,ice,s,10,1.0,7501
+83,Plague,950,1482,1700,toxic,x1.1,9,0.9435,7500
+84,Eagle Guard,1950,1429,380,rocket,s x1.1,7.5,0.9435,7500
+85,Magnetron,1400,1527,800,shock,s x1.2,12,0.952,7501
+86,Demon Fang,850,1487,1700,shock,h x1.3,12,0.9605,7500
+87,Reactor,1550,1479,650,rocket,x1.6,7.5,0.986,7500
+88,Regent,1600,1255,560,rail,h,20,1.1,7502
+89,Shadow Ranger,800,1267,2300,shell,s h,10,1.0,7501
+90,Lifeline,2100,1281,480,toxic,x1.3,9,0.9605,7501
+91,Thunderbolt,950,1338,1900,flame,h,8,1.0,7499
+92,Hydra,1800,1390,700,ice,x1,10,0.935,7499
+93,Volcano,1700,1363,700,flame,s,8,1.0,7499
+94,Icelance,680,1403,1450,rail,s,20,1.1,7500
+95,Golden Lion,2000,1311,450,shock,s x1.4,12,0.969,7501
+96,Nightbloom,900,1469,1850,toxic,s h x1,9,0.935,7501
+97,Fusion,1000,1398,1750,rocket,x1.5,7.5,0.9775,7500
+98,Bioreaper,1450,1456,950,toxic,s h x1.3,9,0.9605,7500
+99,Crystal Throne,1700,1242,450,rail,s h,20,1.1,7499
+100,Archangel,1050,1188,2200,flame,s h,8,1.0,7499
