@@ -1315,10 +1315,13 @@ function render(){
     if(t.alive&&hidden(t)){const [ex,ey]=W2S(t.x,t.y);if(t.team===1){ctx.font=`${Math.max(14,T*.38)}px sans-serif`;ctx.fillText('📡',ex,ey-T*1.42);}else slashedEye(ex,ey-T*1.42);}
     if(t.alive){const [sx,sy]=W2S(t.x,t.y);const rc=roleCol(t);
       const nm=(t.isPlayer?save.name:t.pname?(t.team?'▼ ':'')+'👤 '+t.pname:(t.team?'▼ ':'')+ROLE_ICON[roleOf(t)]+' '+t.def.name)+(t.stars?' '+'★'.repeat(t.stars):'')+(!t.isPlayer&&t.air?' ✈'+t.air:'')+(t.frozenT>0?' ⏰':'');ctx.font=`900 ${Math.max(10,T*.24)}px sans-serif`;
-      const tw=ctx.measureText(nm).width+10,th=Math.max(14,T*.32),ty=sy-T*1.02;
-      ctx.fillStyle=t.isPlayer?'#facc15':t.team?'#e11d48':'#0891b2';roundRect(sx-tw/2,ty-th/2,tw,th,th/2);ctx.fill();
-      ctx.beginPath();ctx.moveTo(sx-5,ty+th/2-1);ctx.lineTo(sx+5,ty+th/2-1);ctx.lineTo(sx,ty+th/2+5);ctx.fill();
-      ctx.fillStyle=t.isPlayer?'#1f1300':'#fff';ctx.fillText(nm,sx,ty+1);
+      const tw=ctx.measureText(nm).width+10,th=Math.max(14,T*.32);
+      // keep the name tag inside the battlefield: slide it sideways at the edges, flip it under the tank at the top
+      const below=sy-T*1.02-th/2<VY+2,ty=below?sy+T*.95:sy-T*1.02,lx=Math.max(VX+tw/2+2,Math.min(VX+VW-tw/2-2,sx));
+      ctx.fillStyle=t.isPlayer?'#facc15':t.team?'#e11d48':'#0891b2';roundRect(lx-tw/2,ty-th/2,tw,th,th/2);ctx.fill();
+      const px=Math.max(lx-tw/2+8,Math.min(lx+tw/2-8,sx));ctx.beginPath();
+      if(below){ctx.moveTo(px-5,ty-th/2+1);ctx.lineTo(px+5,ty-th/2+1);ctx.lineTo(px,ty-th/2-5);}else{ctx.moveTo(px-5,ty+th/2-1);ctx.lineTo(px+5,ty+th/2-1);ctx.lineTo(px,ty+th/2+5);}ctx.fill();
+      ctx.fillStyle=t.isPlayer?'#1f1300':'#fff';ctx.fillText(nm,lx,ty+1);
       bar(sx,sy-T*.72,T*.9,T*.11,t.hp/t.maxHp,t.team?'#ff4d6d':(t.hp/t.maxHp>.35?'#4ade80':'#facc15'));}
     else if(t.lives>0){const sp=SPAWN[t.team][t.slot];const [sx,sy]=W2S(sp[0],sp[1]);ctx.font=`900 ${T*.5}px sans-serif`;ctx.lineWidth=Math.max(2,T*.07);ctx.strokeStyle='#fff';ctx.strokeText(Math.ceil(t.respawnT),sx,sy);ctx.fillStyle='#ef4444';ctx.fillText(Math.ceil(t.respawnT),sx,sy);}
   }
