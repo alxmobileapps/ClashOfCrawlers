@@ -1437,28 +1437,49 @@ function drawShout(text,side,age,col,bg){
   lines.forEach((l,i)=>{const y=(i-(lines.length-1)/2)*fs*1.05+2;ctx.fillText(l,0,y);});
   ctx.restore();
 }
-const INC_BG=new Image();INC_BG.src=ASSETS.incoming_bg;
+const INC_AN=new Image();INC_AN.src=ASSETS.incoming_anim;const INC_FW=279,INC_FH=112,INC_N=93; // animated crosshair (93 frames, 30ms each, 10 per row)
+// layout of the INCOMING scene, computed on the fully-open band so nothing moves while it opens
+function airLayout(C,im){
+  const gF=Math.min(H*.42,300),ar=im.complete&&im.naturalWidth?im.naturalHeight/im.naturalWidth:.6,L={ar};
+  if(W/gF>3.2){ // wide (landscape): tank | crosshair | burst
+    L.sz=Math.min(gF*.7/ar,W*.24);L.tx=W*.03+L.sz/2;L.ty=H/2-gF*.06;
+    L.ch=gF*.88;L.cw=L.ch*INC_FW/INC_FH;const room=W-(L.tx+L.sz/2)-W*.02;if(L.cw>room*.62){L.cw=room*.62;L.ch=L.cw*INC_FH/INC_FW;}
+    L.cx=L.tx+L.sz/2+W*.01+L.cw/2;L.cy=H/2;
+    const Rr=C.team===1&&'ontouchstart' in window&&INVB&&INVB.x>W/2?Math.min(W,INVB.x-INVB.r-6):W; // keep the 👻 escape button clear
+    if(Rr-(L.cx+L.cw/2)<gF*.6){L.cw=Math.max(L.cw*.7,L.cw-(gF*.6-(Rr-(L.cx+L.cw/2))));L.ch=L.cw*INC_FH/INC_FW;L.cx=L.tx+L.sz/2+W*.01+L.cw/2;}
+    L.rMax=Math.min((Rr-(L.cx+L.cw/2))/2.5,gF*.42);L.bx=Rr-L.rMax*1.25;L.by=H/2-gF*.12;
+  }else{ // tall (portrait): burst on top, tank + crosshair side by side below
+    L.sz=Math.min(gF*.5/ar,W*.4);L.tx=W*.03+L.sz/2;L.ty=H/2+gF*.12;
+    const room=W-(L.tx+L.sz/2)-W*.02;L.cw=Math.min(room,gF*.62*INC_FW/INC_FH);L.ch=L.cw*INC_FH/INC_FW;
+    L.cx=W-W*.02-room/2;L.cy=L.ty;
+    L.rMax=Math.min(W*.3,gF*.2);L.bx=W*.6;L.by=H/2-gF*.3;
+  }
+  return L;}
 function drawAirCut(C){
   if(!C.snap){C.snap=document.createElement('canvas');C.snap.width=cv.width;C.snap.height=cv.height;C.snap.getContext('2d').drawImage(cv,0,0);}
   const t=C.t,open=t<.35?t/.35:t>C.dur-.35?(C.dur-t)/.35:1,e=open<.5?2*open*open:1-Math.pow(-2*open+2,2)/2;
   const gap=Math.min(H*.42,300)*e;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  if(INC_BG.complete&&INC_BG.naturalWidth){const k=Math.max(1,gap)*1.12/INC_BG.naturalHeight*(1+.06*C.t/C.dur),iw=INC_BG.naturalWidth*k,ih=INC_BG.naturalHeight*k; // crosshair: the whole sight fits the opening, slow zoom
-    ctx.drawImage(INC_BG,W*.6-iw*.623,H/2-ih*.5,iw,ih);if(C.team){ctx.fillStyle='rgba(120,0,0,.25)';ctx.fillRect(0,0,W,H);}}
+  const im=SIDE[C.tank],Lo=airLayout(C,im);
+  // animated crosshair, always whole, right beside the tank
+  const drawSight=lighten=>{if(!INC_AN.complete||!INC_AN.naturalWidth)return;const f=Math.floor(t/.03)%INC_N;ctx.save();if(lighten)ctx.globalCompositeOperation='lighten';if(C.team)ctx.filter='sepia(1) saturate(6) hue-rotate(-50deg)';
+    ctx.drawImage(INC_AN,(f%10)*INC_FW,Math.floor(f/10)*INC_FH,INC_FW,INC_FH,Lo.cx-Lo.cw/2,Lo.cy-Lo.ch/2,Lo.cw,Lo.ch);ctx.restore();};
+  drawSight(false);
   // top half slides up, bottom half slides down
   for(const [sy,dy] of [[0,-gap/2],[H/2,gap/2]]){ctx.save();ctx.beginPath();ctx.rect(0,sy+dy,W,H/2);ctx.clip();ctx.drawImage(C.snap,0,dy,W,H);ctx.fillStyle=`rgba(0,0,0,${.35*e})`;ctx.fillRect(0,0,W,H);ctx.restore();
     ctx.fillStyle=C.team?'#dc2626':'#facc15';ctx.fillRect(0,sy===0?H/2+dy-3:H/2+dy,W,3);}
   if(e<.4)return;
   const a=Math.min(1,(e-.4)/.4);ctx.globalAlpha=a;
   // the caller's tank (side view) with a speech burst coming out of it
-  const im=SIDE[C.tank],ar0=im.complete&&im.naturalWidth?im.naturalHeight/im.naturalWidth:.6,sz=Math.min(gap*.74/ar0,W*.46),tx=W*.27,ty=H/2-gap*.1,slide=(1-a)*-60; // tank sits a bit higher
-  if(im.complete){const ar=ar0;ctx.save();ctx.shadowColor=C.team?'#ef4444':'#38bdf8';ctx.shadowBlur=24;ctx.drawImage(im,tx-sz/2+slide,ty-sz*ar/2,sz,sz*ar);ctx.restore();}
-  ctx.fillStyle='#fff';ctx.font=`900 ${Math.max(12,sz*.08)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(TBY[C.tank].name.toUpperCase(),tx,ty+sz*ar0/2+Math.max(10,sz*.06));
-  // speech burst sized to fit INCOMING!!! (text stays inside the spikes), kept on screen
-  let fs=Math.min(gap*.17,W*.075,46);ctx.font=`italic 900 ${fs}px Impact,"Arial Black",sans-serif`;let tw=ctx.measureText('INCOMING!!!').width;
-  let r=tw*.78;const rMax=Math.min((W*.62)/2.8,gap*.5);if(r>rMax){fs*=rMax/r;r=rMax;}
-  r*=(1+.04*Math.sin(G.time*30));const jit=()=>(Math.random()-.5)*3,bx=Math.min(W-r*1.4-6,W*.7)+jit(),by=H/2-gap*.16+jit();
+  const ar0=Lo.ar,sz=Lo.sz,tx=Lo.tx,ty=Lo.ty,slide=(1-a)*-60;
+  if(im.complete){ctx.save();ctx.shadowColor=C.team?'#ef4444':'#38bdf8';ctx.shadowBlur=24;ctx.drawImage(im,tx-sz/2+slide,ty-sz*ar0/2,sz,sz*ar0);ctx.restore();}
+  ctx.fillStyle='#fff';ctx.font=`900 ${Math.max(11,Math.min(16,sz*.08))}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(TBY[C.tank].name.toUpperCase(),tx,Math.min(ty+sz*ar0/2+Math.max(9,sz*.05),H/2+gap/2-10));
+  // speech burst sized to fit INCOMING!!! (text stays inside the spikes), kept clear of the crosshair
+  let fs=46;ctx.font=`italic 900 ${fs}px Impact,"Arial Black",sans-serif`;let tw=ctx.measureText('INCOMING!!!').width;
+  let r=tw*.78;if(r>Lo.rMax){fs*=Lo.rMax/r;r=Lo.rMax;}
+  r*=(1+.04*Math.sin(G.time*30));const jit=()=>(Math.random()-.5)*3,bx=Lo.bx+jit(),by=Lo.by+jit();
   // tail from the tank to the burst
   ctx.fillStyle=C.team?'#dc2626':'#fde047';ctx.strokeStyle='#111';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(tx+sz*.18,ty-sz*ar0*.2);ctx.lineTo(bx-r*.9,by-r*.12);ctx.lineTo(bx-r*.75,by+r*.32);ctx.closePath();ctx.fill();ctx.stroke();
+  drawSight(true); // crosshair lines stay on top of the tail so the whole sight is always visible
   burst(bx,by,r,-.1,'INCOMING!!!',C.team?'#fff':'#111',C.team?'#dc2626':'#fde047',fs);
   ctx.globalAlpha=1;if(C.team===1&&'ontouchstart' in window){const n=G.player.invis||0,b=INVB;ctx.fillStyle=n?'#334155':'#1e293b';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.3);ctx.fill();ctx.strokeStyle=G.player.invisT>0?'#22d3ee':'#fff';ctx.lineWidth=3;ctx.stroke();ctx.font=`${b.r*.85}px sans-serif`;ctx.fillStyle='#fff';ctx.fillText('👻',b.x,b.y+1);ctx.fillStyle=n?'#facc15':'#64748b';ctx.beginPath();ctx.arc(b.x+b.r*.72,b.y-b.r*.72,10,0,6.3);ctx.fill();ctx.fillStyle='#111';ctx.font='900 12px sans-serif';ctx.fillText(n,b.x+b.r*.72,b.y-b.r*.72+1);}
   ctx.globalAlpha=1;
