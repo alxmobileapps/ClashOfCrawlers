@@ -555,18 +555,30 @@ function revealBases(){
   let bx0,bx1,by0=row(),by1=row();
   if(k0===k1){bx0=bx1=mid();by1=by0;}else if(k0>k1){bx0=far();bx1=near();}else{bx0=near();bx1=far();}
   placeBase(0,bx0,by0);placeBase(1,bx1,by1);
+  for(const o of G.tanks)if(o.alive&&tileStuck(o.x,o.y))unstick(o); // safety: nobody may end up inside a wall or shield
   // the team ahead on kills gets 50% more base HP; a tie keeps them equal
   for(const bs of G.bases){const lead=bs.team===0?k0>k1:k1>k0;bs.max=bs.hp=lead?15000:10000;}
   G.dirty=1;sfx('pw_star');G.shake=.4;
   note('🎯 Bases revealed · '+(k0===k1?'tied on kills, mirrored spots':k0>k1?'you lead: deeper base, +50% HP':'enemy leads: deeper base, +50% HP'),'C');
 }
+// is any wall/base/shield tile under this tank's hull?
+function tileStuck(x,y){const h=.42;if(x-h<0||y-h<0||x+h>COLS||y+h>ROWS)return true;
+  for(let r=Math.floor(y-h);r<=Math.floor(y+h-1e-4);r++)for(let c=Math.floor(x-h);c<=Math.floor(x+h-1e-4);c++)if(solidForTank(tileAt(c,r)))return true;return false;}
+// move a tank to the nearest free tile (BFS outward from where it is); skip(c,r) marks tiles it must not end up on
+function unstick(o,skip){
+  const c0=Math.floor(o.x),r0=Math.floor(o.y),seen=new Set([c0+','+r0]),q=[[c0,r0]];
+  for(let i=0;i<q.length&&i<900;i++){const [c,r]=q[i];
+    if(!(skip&&skip(c,r))&&!tileStuck(c+.5,r+.5)&&!tankBlocked(o,c+.5,r+.5)){o.x=c+.5;o.y=r+.5;o.vel=0;if(o.ai)o.ai.path=[];o.shieldT=Math.max(o.shieldT||0,1.5);return true;}
+    for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const nc=c+dc,nr=r+dr,k=nc+','+nr;if(nc<0||nr<0||nc>=COLS||nr>=ROWS||seen.has(k))continue;seen.add(k);q.push([nc,nr]);}}
+  return false;}
 function placeBase(team,bx,by){ // bx,by = top-left of the 2x2 base on the blue side; mirrored for red
   const X=c=>team?COLS-1-c:c,bs=G.bases[team];
   const L=team?COLS-1-(bx+1):bx; // absolute left column of the base
   bs.bx=L;bs.by=by;bs.cx=L+1;bs.cy=by+1;bs.ring=[];bs.shield=[];
   const occupied=(c,r)=>G.tanks.some(o=>o.alive&&Math.abs(o.x-(c+.5))<.92&&Math.abs(o.y-(r+.5))<.92);
-  // anyone parked on the base footprint is sent home
-  for(const o of G.tanks)if(o.alive&&o.x>L-.4&&o.x<L+2.4&&o.y>by-.4&&o.y<by+2.4){const sp=SPAWN[o.team][o.slot];o.x=sp[0];o.y=sp[1];o.shieldT=Math.max(o.shieldT,2);}
+  // anyone parked on the base or its brick ring is nudged to the nearest open spot just outside (not sent home)
+  const box=(c,r)=>c>=L-1&&c<=L+2&&r>=by-1&&r<=by+2,slot=(c,r)=>((r===by-3||r===by+4)&&c>=L&&c<=L+1)||((c===L-3||c===L+4)&&r>=by&&r<=by+1);
+  for(const o of G.tanks)if(o.alive&&o.x>L-1.4&&o.x<L+3.4&&o.y>by-1.4&&o.y<by+3.4)unstick(o,(c,r)=>box(c,r)||slot(c,r));
   for(let r=by-3;r<=by+4;r++)for(let c=L-3;c<=L+4;c++){if(c<0||r<0||c>=COLS||r>=ROWS)continue;
     const inBase=c>=L&&c<=L+1&&r>=by&&r<=by+1,ring=c>=L-1&&c<=L+2&&r>=by-1&&r<=by+2&&!inBase;
     // shield: 2 tiles per side, 3 tiles out; a side whose spot falls off the map (base against the edge) gets none
@@ -1053,6 +1065,7 @@ function update(dt){
     {const tg=t.dir*Math.PI/2;t.ang=t.ang===undefined?tg:t.ang;let df=((tg-t.ang)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;t.ang+=df*Math.min(1,dt*22);}
     if(t.puff>0)t.puff=Math.max(0,t.puff-dt*5.5);
     t.cool-=dt;t.shieldT-=dt;t.rapidT-=dt;t.slowT-=dt;t.stunT-=dt;t.frozenT-=dt;t.speedT-=dt;t.invisT-=dt;t.bigShield-=dt;t.revealT=(t.revealT||0)-dt;t.flash-=dt;
+    if(tileStuck(t.x,t.y)){t.stuckT=(t.stuckT||0)+dt;if(t.stuckT>.4){unstick(t);t.stuckT=0;}}else t.stuckT=0; // never stay trapped inside a wall/shield
     if(t.speedT>0&&t.moving&&Math.random()<.5)G.parts.push({x:t.x-DX[t.dir]*.45,y:t.y-DY[t.dir]*.45,vx:0,vy:0,life:.3,max:.3,c:'rgba(103,232,249,.55)',s:.18});
     if(t.isPlayer){playerControl(t,dt);}else if(t.remote)playerControl(t,dt,t.rin,{d:t.rin.d,keep:t.rin.keep});else botUpdate(t,dt); // remote = Wi-Fi player driven by the network
     if(t.stunT>0||t.frozenT>0)continue;
@@ -1830,7 +1843,7 @@ function loop(now){
 }
 resize();requestAnimationFrame(loop);
 // test hooks
-window.TC={isCharging:t=>isCharging(t),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),buildSP,buildMP,reachable,update,MP_MAPS,save};
+window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),buildSP,buildMP,reachable,update,MP_MAPS,save};
 // ================= REWARDED ADS =================
 // In the app: AdMob rewarded ad via @capacitor-community/admob. Replace these Google TEST ids with your own Rewarded ad unit ids.
 const ADMOB_REWARDED_ID={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-3940256099942544/1712485313'};
