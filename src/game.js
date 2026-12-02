@@ -1184,7 +1184,7 @@ function drawTank(t){
   if(t.puff>0){const k=Math.sin(t.puff*Math.PI);const sc=1+.16*k;ctx.scale(sc,sc*(1+.04*k));}
   if(t.def.stealth)ctx.globalAlpha=t.team===0?.8:.55;
   if(t.invisT>0)ctx.globalAlpha=.4+.1*Math.sin(G.time*12);
-  const im=IMG[t.def.id];if(im.complete){ctx.shadowColor=rc;ctx.shadowBlur=T*.35;ctx.drawImage(im,-s/2,-s/2,s,s);ctx.shadowBlur=0;}
+  const im=IMG[t.def.id];if(im.complete){ctx.shadowColor=rc;ctx.shadowBlur=T*.35;const S=s*(im.naturalWidth>128?im.naturalWidth/128:1);ctx.drawImage(im,-S/2,-S/2,S,S);ctx.shadowBlur=0;} /* tanks 51-100: bigger canvas so the hull matches the others */
   if(t.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;ctx.drawImage(im,-s/2,-s/2,s,s);}
   ctx.restore();
   if(t.shieldT>0){ // glowing blue electric shield (stronger when it comes from the power-up)
