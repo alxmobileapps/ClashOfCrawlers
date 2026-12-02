@@ -1522,7 +1522,7 @@ function endGame(winner,why){
     lastEarned=earned;$('eDouble').style.display='inline-block';$('eDouble').disabled=false;$('eDouble').textContent=`📺 Watch ad · 2x coins (+${earned})`;
     $('endMsg').innerHTML=msg+`<br><b class="coinWin">🪙 +${earned} coins</b>${aiMul>1?` <small>(${save.ai==='elite'?'Elite':'Veteran'} bonus ×${aiMul})</small>`:''}${mvpMe?' <b class="coinWin">· 🏅 MVP +100</b>':''}${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
     $('eNext').style.display=sp&&won&&G.cfg.level<300?'inline-block':'none';
-    $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';
+    $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';$('eUp').style.display=G.cfg.lan?'none':'';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
   },why==='base'?2900:1100);
 }
@@ -1764,7 +1764,7 @@ $('bPlay').onclick=()=>{audioInit();$('playModal').classList.add('show');}; // P
 $('pmCancel').onclick=()=>$('playModal').classList.remove('show');
 $('playModal').onclick=e=>{if(e.target.id==='playModal')$('playModal').classList.remove('show');};
 $('bPlaySP').onclick=()=>{$('playModal').classList.remove('show');audioInit();renderLevels();showScreen('scrLevels');};
-$('bUpgrade').onclick=()=>{upTank=upTank||selTank||'t01';renderUpgrades();showScreen('scrUpgrade');};
+$('bUpgrade').onclick=()=>{{const bk=$('scrUpgrade').querySelector('[data-back]');if(bk)bk.dataset.back='scrMenu';}upTank=upTank||selTank||'t01';renderUpgrades();showScreen('scrUpgrade');};
 $('bMulti').onclick=()=>{$('playModal').classList.remove('show');audioInit();renderMaps();showScreen('scrMulti');};
 $('bGarage').onclick=()=>{renderGarage();showScreen('scrGarage');};
 function renderSettings(){
@@ -1788,6 +1788,9 @@ function toTankSelect(cfg){pending=Object.assign({},cfg);selTank=cfg.tank;G=null
 $('eRetry').onclick=()=>{if(G&&G.cfg.lan){lanBackToLobby();return;}toTankSelect(G.cfg);};
 $('eMenu').onclick=()=>{if(G&&G.cfg.lan){lanLeave();quitToMenu();return;}const sp=G&&G.cfg.mode==='sp',champ=sp&&G.won&&{100:'champion',200:'champion2',300:'champion3'}[G.cfg.level];quitToMenu();if(sp){renderLevels();showScreen('scrLevels');if(champ)setTimeout(()=>playClip(champ),400);}}; // beat Level 100: victory voice on the map
 $('eDouble').onclick=()=>{if(!lastEarned)return;$('eDouble').disabled=true;showRewardedAd(ok=>{if(!ok){$('eDouble').disabled=false;return;}save.coins+=lastEarned;persist();toast(`🪙 +${lastEarned} bonus coins`);lastEarned=0;$('eDouble').style.display='none';});};
+$('eUp').onclick=()=>{if(!G)return;const id=G.player&&G.player.def?G.player.def.id:selTank,sp=G.cfg.mode==='sp',lan=G.cfg.lan; // upgrade the tank that was just used
+  if(lan){lanLeave();}quitToMenu();upTank=TBY[id]?id:(selTank||'t01');renderUpgrades();showScreen('scrUpgrade');
+  const bk=$('scrUpgrade').querySelector('[data-back]');if(bk)bk.dataset.back=sp?'scrLevels':'scrMenu';if(sp)renderLevels();};
 $('eNext').onclick=()=>toTankSelect(Object.assign({},G.cfg,{level:G.cfg.level+1}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paused&&!G.over&&!G.cfg.lan)togglePause();});
 
@@ -1803,7 +1806,7 @@ function loop(now){
 }
 resize();requestAnimationFrame(loop);
 // test hooks
-window.TC={get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),buildSP,buildMP,reachable,update,MP_MAPS,save};
+window.TC={isCharging:t=>isCharging(t),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),buildSP,buildMP,reachable,update,MP_MAPS,save};
 // ================= REWARDED ADS =================
 // In the app: AdMob rewarded ad via @capacitor-community/admob. Replace these Google TEST ids with your own Rewarded ad unit ids.
 const ADMOB_REWARDED_ID={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-3940256099942544/1712485313'};
