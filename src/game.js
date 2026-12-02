@@ -262,7 +262,7 @@ function resize(){
   if(portrait){ // battlefield on top (nothing covers it); scoreboard + player icons + pause just under it; controls below that
     const top=safeTop()+4,HUDH=compact?36:66;VW=Math.floor(Math.min(W,(H-top-HUDH)*.6));VX=Math.floor((W-VW)/2);VY=top; // full width: no side margins
     hud.style.top=(VY+VW+4)+'px';pb.style.top=(VY+VW+6)+'px';
-    const ctop=VY+VW+HUDH+6,cy=ctop+(H-ctop)*.5;JR=Math.min(80,W*.2);JOY={x:Math.max(JR+16,W*.26),y:cy};FIRE={x:W*.8,y:cy,r:Math.min(44,W*.11)};ringButtons(ctop,H-6,W-6);}
+    const ctop=VY+VW+HUDH+6,cy=ctop+(H-ctop)*.5;JR=Math.min(80,W*.2);JOY={x:Math.max(JR+16,W*.26),y:cy};FIRE={x:W*.8,y:cy,r:Math.min(44,W*.11)};GTOP=ctop;placeGroup();}
   else if(compact){ // small landscape window (split screen): battlefield as big as the window, controls float over its corners
     hud.style.top='';pb.style.top='';CMPL=true;
     VW=Math.min(H,W);VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
@@ -270,19 +270,23 @@ function resize(){
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
     hud.style.top='';pb.style.top='';
     VW=Math.floor(Math.min(H,W-2*Math.max(130,W*.17)));VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
-    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};FIRE.y=Math.max(H*.62,H-FIRE.r-22)-H*.08; /* raised a bit */JOY.y=FIRE.y; /* joystick and FIRE on the same level */ringButtons(VY,H-6,W-6,VX+VW+6);fitJoy();}
+    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};JOY.y=Math.min(H-JR-12,H*.64);placeGroup();fitJoy();}
   setViewTiles();
 }
 // landscape: keep the joystick below the scoreboard (never under the player icons)
 function placeHudR(){const r=$('hudR');if(!r||portrait)return;
   const left=Math.max(VX+VW+8,MMR.x+MMR.w+8),top=8;r.style.left=left+'px';r.style.top=top+'px';const w=W-left-8;r.style.width=w+'px';r.style.transform='';r.style.transformOrigin='top center';
   const need=Math.max(...[...r.children].map(c=>c.scrollWidth));if(need>w)r.style.transform='scale('+(w/need).toFixed(3)+')';}
+// landscape: the whole FIRE + power-up group is centred in the right panel, its middle level with the joystick's middle
+let GTOP=0;
+function placeGroup(){if(CMPL)return;const r=FIRE.r,br=r*.5,d=r*2.13,pl=portrait?JOY.x+JR+8:VX+VW,side=W-pl;
+  FIRE.x=Math.min(W-r-10,pl+side/2-(r-d-br)/2);FIRE.y=Math.min(H-r-10,JOY.y-(r-d-br)/2);ringButtons(portrait?GTOP:VY,H-6,W-6,pl+6);}
 function fitJoy(){placeHudR();if(portrait||!JOY)return;const h=$('hud');if(!h||getComputedStyle(h).display==='none')return;
   const hb=h.getBoundingClientRect().bottom;if(!hb)return;const room=H-hb-8;
-  JR=Math.max(42,Math.min(JR,(room-12)/2));JOY.y=Math.max(hb+JR+6,Math.min(H-JR-10,JOY.y));FIRE.y=JOY.y;ringButtons(VY,H-6,W-6,VX+VW+6);}
+  JR=Math.max(42,Math.min(JR,(room-12)/2));JOY.y=Math.max(hb+JR+6,Math.min(H-JR-10,JOY.y));placeGroup();}
 // the three power-up buttons sit on an arc around FIRE (left, up-left, up), kept inside the controls area
 function ringButtons(top,bottom,right,left){
-  const br=Math.max(20,Math.min(25,FIRE.r*.56)),d=FIRE.r+br+26; // roomier spacing between the buttons
+  const br=FIRE.r*.5,d=FIRE.r*2.13; // equal gaps: FIRE<->each button and button<->button (gap = .63 x FIRE radius)
   const at=a=>({x:FIRE.x+Math.cos(a)*d,y:FIRE.y+Math.sin(a)*d,r:br});
   MINEB=at(Math.PI);INVB=at(Math.PI*1.25);AIRB=at(Math.PI*1.5);
   for(const b of [MINEB,INVB,AIRB]){b.y=Math.max(top+br,Math.min(bottom-br,b.y));b.x=Math.min(right-br,b.x);if(left)b.x=Math.max(left+br,b.x);}
