@@ -612,7 +612,7 @@ function updateFx(dt){
 // energy bubble soaks damage first, recharges after 6s without hits.
 // 5+ hits within 6s puts that team's AI into defensive mode until 3s after the last hit.
 function hitBase(bs,dmg){
-  bs.hp-=dmg;bs.flash=.2; // no bubble, no healing
+  bs.hp=Math.max(0,bs.hp-dmg);bs.flash=.2; // no bubble, no healing (never below 0)
   if(bs.team===0){G.alert=.9;if(!G.over&&!(G.attackVoiceT>G.time)){G.attackVoiceT=G.time+15;playClip('attack');}} // voice warning, max once per 15 s
   bs.lastHit=G.time;bs.hits.push(G.time);bs.hits=bs.hits.filter(h=>G.time-h<6);
   if(bs.hits.length>=5){const was=bs.defUntil>G.time;bs.defUntil=G.time+3;
