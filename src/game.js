@@ -270,12 +270,12 @@ function resize(){
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
     hud.style.top='';pb.style.top='';
     VW=Math.floor(Math.min(H,W-2*Math.max(130,W*.17)));VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
-    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};FIRE.y=Math.max(H*.62,H-FIRE.r-22);ringButtons(VY,H-6,W-6,VX+VW+6);fitJoy();}
+    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};FIRE.y=Math.max(H*.62,H-FIRE.r-22)-H*.08; /* raised a bit */ringButtons(VY,H-6,W-6,VX+VW+6);fitJoy();}
   setViewTiles();
 }
 // landscape: keep the joystick below the scoreboard (never under the player icons)
-function placeHudR(){const r=$('hudR');if(!r||portrait)return;const pb=$('pauseBtn').getBoundingClientRect();
-  const left=Math.max(VX+VW+8,MMR.x+MMR.w+8),top=(pb.bottom||50)+8;r.style.left=left+'px';r.style.top=top+'px';const w=W-left-8;r.style.width=w+'px';r.style.transform='';r.style.transformOrigin='top center';
+function placeHudR(){const r=$('hudR');if(!r||portrait)return;
+  const left=Math.max(VX+VW+8,MMR.x+MMR.w+8),top=8;r.style.left=left+'px';r.style.top=top+'px';const w=W-left-8;r.style.width=w+'px';r.style.transform='';r.style.transformOrigin='top center';
   const need=Math.max(...[...r.children].map(c=>c.scrollWidth));if(need>w)r.style.transform='scale('+(w/need).toFixed(3)+')';}
 function fitJoy(){placeHudR();if(portrait||!JOY)return;const h=$('hud');if(!h||getComputedStyle(h).display==='none')return;
   const hb=h.getBoundingClientRect().bottom;if(!hb)return;const room=H-hb-8;
@@ -922,6 +922,7 @@ function fireBtn(){return FIRE;}
 cv.addEventListener('touchstart',e=>{audioInit();if(!G||G.paused||G.over)return;e.preventDefault();
   for(const tc of e.changedTouches){const fb=fireBtn();
     if(G.cut){if(Math.hypot(tc.clientX-INVB.x,tc.clientY-INVB.y)<INVB.r+10)act('invis');continue;} // only 👻 works during a cutscene
+    if(tc.clientX>=VX&&tc.clientX<=VX+VW&&tc.clientY>=VY&&tc.clientY<=VY+VW){togglePause();$('pRetry').style.display=G.cfg.lan?'none':'';return;} // tap on the battlefield = pause
     if(Math.hypot(tc.clientX-AIRB.x,tc.clientY-AIRB.y)<AIRB.r+8){act('air');}
     else if(Math.hypot(tc.clientX-MINEB.x,tc.clientY-MINEB.y)<MINEB.r+8){act('mine');}
     else if(Math.hypot(tc.clientX-INVB.x,tc.clientY-INVB.y)<INVB.r+8){act('invis');}
@@ -932,7 +933,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();for(const tc of e.changed
 function tend(e){for(const tc of e.changedTouches){if(input.joy&&tc.identifier===input.joy.id)input.joy=null;if(tc.identifier===input.fireId){input.fireId=null;fireUp();}}}
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 // mouse (desktop testing)
-cv.addEventListener('mousedown',e=>{audioInit();if(!G)return;if(e.clientX>splitX())fireDown();else input.joy={id:'m',ox:JOY.x,oy:JOY.y,x:e.clientX,y:e.clientY};});
+cv.addEventListener('mousedown',e=>{audioInit();if(!G||G.paused||G.over)return;if(!G.cut&&e.clientX>=VX&&e.clientX<=VX+VW&&e.clientY>=VY&&e.clientY<=VY+VW){togglePause();$('pRetry').style.display=G.cfg.lan?'none':'';return;}if(e.clientX>splitX())fireDown();else input.joy={id:'m',ox:JOY.x,oy:JOY.y,x:e.clientX,y:e.clientY};});
 addEventListener('mousemove',e=>{if(input.joy&&input.joy.id==='m'){input.joy.x=e.clientX;input.joy.y=e.clientY;}});
 addEventListener('mouseup',()=>{if(input.charging)fireUp();if(input.joy&&input.joy.id==='m')input.joy=null;});
 function readPlayer(){
