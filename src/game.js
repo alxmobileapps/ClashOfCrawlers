@@ -43,23 +43,23 @@ const RAW=[
  [46,'Resonator',1390,1590,634,'shock','def','x1.2'],[47,'Tortoise',2290,1190,295,'shell','def',''],[48,'Comet Tail',710,1390,2386,'rocket','base','x1'],
  [49,'Clocksmith',1350,1410,1045,'shell','kill',''],[50,'Starwarden',1650,1590,426,'shell','def','s x.8'],
  // ---- tanks 51-100: unlocked in Valtoria + Ferraxia (Levels 101-297, one every 4 levels), same X = 7,500 balance
- [51,'Ironclad',2150,1232,380,'shell','def',''],[52,'Voltrunner',900,1438,1950,'shock','kill','x.8'],[53,'Blazewing',1150,1471,1500,'rocket','base','x1'],
- [54,'Hazmat',1450,1527,900,'toxic','base','x.9'],[55,'Amethyst',640,1406,1500,'rail','kill','h'],[56,'Frostbyte',1650,1308,900,'ice','def',''],
- [57,'Sandviper',1400,1393,1000,'shell','base','s'],[58,'Seamine',1700,1485,520,'rocket','def','x1.3'],[59,'Stormcell',1500,1523,700,'shock','def','x1.1'],
- [60,'Thornback',1750,1372,600,'flame','def',''],[61,'Maelstrom',1300,1534,850,'shock','base','x1.4'],[62,'Nebula',850,1430,2100,'rocket','kill','x.9'],
- [63,'Arrowhead',900,1400,1750,'shell','kill','s'],[64,'Sky Talon',700,1318,1700,'rail','kill',''],[65,'Fallout',1800,1422,560,'toxic','def','x1.2'],
- [66,'Lionheart',1500,1537,760,'toxic','base','s x1'],[67,'Pixel Storm',1000,1465,1650,'shock','kill','x1'],[68,'Magmaw',1600,1523,600,'rocket','base','s x1.2'],
- [69,'Barrage',1350,1534,1050,'ice','base','x.8'],[70,'Cherry Blossom',850,1342,2000,'shell','kill','h'],[71,'Valkyrie',850,1541,1800,'toxic','kill','h x.8'],
- [72,'Gold Borer',1300,1318,800,'rail','base','s'],[73,'Bluefin',780,1412,2200,'shock','kill','h x.8'],[74,'Bullseye',760,1412,1300,'rail','kill',''],
- [75,'Permafrost',1900,1357,420,'flame','def','s'],[76,'Sergeant',2000,1401,420,'rocket','def','x1'],[77,'Cyclops',900,1367,1850,'ice','kill','h'],
- [78,'Mirage',1250,1402,1200,'shell','base','s h'],[79,'Inferno',1000,1447,1500,'flame','kill',''],[80,'Warlock',1500,1288,600,'rail','def','h'],
- [81,'Buzzsaw',1500,1500,900,'shell','base','s x.8'],[82,'Blizzard',1450,1392,950,'ice','base','s'],[83,'Plague',950,1482,1700,'toxic','kill','x1.1'],
- [84,'Eagle Guard',1950,1429,380,'rocket','def','s x1.1'],[85,'Magnetron',1400,1527,800,'shock','base','s x1.2'],[86,'Demon Fang',850,1487,1700,'shock','kill','h x1.3'],
- [87,'Reactor',1550,1479,650,'rocket','base','x1.6'],[88,'Regent',1600,1255,560,'rail','def','h'],[89,'Shadow Ranger',800,1267,2300,'shell','kill','s h'],
- [90,'Lifeline',2100,1281,480,'toxic','def','x1.3'],[91,'Thunderbolt',950,1338,1900,'flame','kill','h'],[92,'Hydra',1800,1390,700,'ice','def','x1'],
- [93,'Volcano',1700,1363,700,'flame','base','s'],[94,'Icelance',680,1403,1450,'rail','kill','s'],[95,'Golden Lion',2000,1311,450,'shock','def','s x1.4'],
- [96,'Nightbloom',900,1469,1850,'toxic','kill','s h x1'],[97,'Fusion',1000,1398,1750,'rocket','kill','x1.5'],[98,'Bioreaper',1450,1456,950,'toxic','base','s h x1.3'],
- [99,'Crystal Throne',1700,1242,450,'rail','def','s h'],[100,'Archangel',1050,1188,2200,'flame','kill','s h']];
+ [51,'Verdigris Bell',1900,1422,420,'shock','def','x1'],[52,'Blood Orange',1300,1533,1100,'rocket','base','x1'],[53,'Glacier Step',1800,1333,600,'ice','def',''],
+ [54,'Velvet Ant',900,1514,1800,'toxic','kill','x.8'],[55,'Tealwing',700,1333,1650,'rail','kill',''],[56,'Moon Gate',1700,1467,520,'shock','def','x1.2'],
+ [57,'Magpie',850,1325,2050,'shell','kill','h'],[58,'Scarab Vault',2050,1275,380,'shell','def','s'],[59,'Brickhouse',2250,1198,330,'shell','def',''],
+ [60,'Silver Needle',650,1402,1500,'rail','kill','s'],[61,'Amber Reel',1350,1506,1050,'shock','base','x.9'],[62,'Cobalt Crab',1850,1462,480,'shell','def','s x.8'],
+ [63,'Lanternfish',950,1422,1650,'flame','kill',''],[64,'Salt Flats',1350,1292,1400,'shell','base',''],[65,'Amethyst Crown',1500,1282,620,'rail','def','h'],
+ [66,'Verdant Fan',1400,1513,900,'toxic','base','x1.2'],[67,'Rose Rivet',1450,1385,950,'shell','base','s'],[68,'Polar Tusk',1500,1400,850,'ice','base','s'],
+ [69,'Sidewinder Rail',720,1294,1750,'rail','kill',''],[70,'Night Organ',1750,1473,480,'rocket','def','x1.3'],[71,'Sun Dial',1850,1372,450,'flame','def','s'],
+ [72,'Koi Current',850,1358,1950,'ice','kill','h'],[73,'Iron Accordion',1900,1430,400,'shock','def','s x1'],[74,'Blue Hour',800,1283,2250,'shell','kill','s h'],
+ [75,'Jade Domino',1450,1522,750,'rocket','base','x1.4'],[76,'Rust Cicada',850,1501,1850,'shock','kill','h x.8'],[77,'Snowshoe',1800,1408,650,'ice','def','x1'],
+ [78,'Cinder Kiln',1650,1372,750,'flame','base','s'],[79,'Orchid Blade',680,1388,1500,'rail','kill','h'],[80,'Nautilus',1950,1429,380,'rocket','def','s x1.1'],
+ [81,'Red Kite',700,1394,1450,'rail','kill','s'],[82,'Boreal Glass',900,1367,1850,'ice','kill','s h'],[83,'Quarry King',1600,1523,600,'rocket','base','s x1.2'],
+ [84,'Chess Rook',1950,1312,420,'shell','def','s h'],[85,'Firefly',950,1338,1900,'flame','kill','h'],[86,'Bronze Compass',1300,1318,800,'rail','base','s'],
+ [87,'Black Pearl',800,1267,2300,'shell','kill','s h'],[88,'Coral Fork',2050,1307,480,'toxic','def','x1.3'],[89,'Alpine Cable',1400,1527,800,'shock','base','s x1.2'],
+ [90,'Blue Marlin',650,1341,1700,'rail','kill','h'],[91,'Honeycomb',1800,1447,560,'toxic','def','s x1'],[92,'Plum Beetle',1300,1393,1150,'shell','base','s h'],
+ [93,'Dune Sail',1000,1398,1750,'rocket','kill','x1.5'],[94,'Mint Circuit',2000,1311,450,'shock','def','s x1.4'],[95,'Red Ox',1550,1472,900,'shell','base','s x.8'],
+ [96,'Porcelain Wave',1800,1408,650,'ice','def','s x1'],[97,'Magnetar',850,1487,1700,'shock','kill','s h x1.3'],[98,'Golden Loom',1450,1456,950,'toxic','base','s h x1.3'],
+ [99,'Axolotl',900,1469,1850,'toxic','kill','s h x1'],[100,'Eclipse Engine',1050,1188,2200,'flame','kill','s h']];
 const TANKS=RAW.map(([no,name,hp,pow,spd,kind,role,ex])=>{const sp=(ex.match(/x([\d.]+)/)||[])[1];
   return{id:'t'+String(no).padStart(2,'0'),no,name,hp,pow,spd,kind,roleKey:role,steel:ex.includes('s'),stealth:ex.includes('h'),splash:sp?+sp:0};});
 const TBY={};TANKS.forEach(t=>TBY[t.id]=t);
@@ -71,7 +71,7 @@ const STARTERS=['t01','t02','t04'];
 const ORDER=STARTERS.concat(['t13','t36','t37','t05','t16','t20','t21','t24','t27','t30','t31','t33','t47','t49','t09','t18','t26','t29','t34','t38','t12','t14','t23','t10','t42','t50','t11','t17','t45','t15','t41','t44','t07','t46','t48','t39','t08','t32','t28','t03','t06','t19','t25','t35','t40','t43','t22']);
 ORDER.forEach((id,i)=>{const t=TBY[id];t.unlock=i<3?0:(i-2)*2;const j=i-3;t.price=i<3?0:j<12?3000:j<24?5000:j<36?8000:12000;});
 // tanks 51-100 (Valtoria + Ferraxia): one every 4 levels from Level 101; Tier 5 = 15,000 coins, Tier 6 = 20,000 coins
-const ORDER2=['t51', 't56', 't57', 't60', 't63', 't70', 't79', 't69', 't75', 't77', 't78', 't81', 't82', 't89', 't91', 't92', 't93', 't52', 't54', 't59', 't64', 't65', 't67', 't74', 't83', 't100', 't61', 't90', 't53', 't55', 't62', 't66', 't71', 't72', 't73', 't76', 't80', 't85', 't88', 't94', 't58', 't86', 't87', 't95', 't97', 't68', 't84', 't96', 't99', 't98'];
+const ORDER2=['t59', 't64', 't53', 't57', 't58', 't63', 't67', 't62', 't68', 't71', 't72', 't74', 't77', 't78', 't84', 't85', 't87', 't92', 't95', 't51', 't54', 't55', 't56', 't61', 't66', 't69', 't82', 't96', 't100', 't88', 't52', 't60', 't65', 't73', 't76', 't79', 't81', 't86', 't89', 't90', 't91', 't70', 't75', 't93', 't94', 't80', 't83', 't99', 't97', 't98'];
 ORDER2.forEach((id,j)=>{const t=TBY[id];t.unlock=100+j*4;t.price=j<25?15000:20000;});ORDER.push(...ORDER2);
 save.owned=Array.from(new Set(STARTERS.concat(save.owned||[])));
 const isOwned=t=>save.owned.includes(t.id);
