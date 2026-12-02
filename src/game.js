@@ -462,7 +462,7 @@ function startGame(cfg){
   input.queued=-1;pl.vel=0;
   if(cfg.mode==='sp'&&save.inv){pl.air=Math.min(capOf(pl,'calls'),save.inv.air||0);pl.mines=Math.min(capOf(pl,'mine'),save.inv.mine||0);pl.invis=Math.min(capOf(pl,'invis'),save.inv.invis||0);}
   setViewTiles();G.dirty=1;{const h=VT/2;camU=Math.min(ROWS-h,Math.max(h,pl.y));camV=Math.min(COLS-h,Math.max(h,COLS-pl.x));}
-  startCut('Bases are hidden until 10 tanks are destroyed or 5 minutes pass',()=>{sfx('spawn');playClip('rollout');},true); // "Tanks roll out" plays right after the diagonal intro // "Tanks roll out!" at the start of every round
+  startCut('Bases are hidden until 10 tanks are destroyed or 3 minutes pass',()=>{sfx('spawn');playClip('rollout');},true); // "Tanks roll out" plays right after the diagonal intro // "Tanks roll out!" at the start of every round
   showScreen(null);$('hud').style.display='flex';$('pauseBtn').style.display='block';
   const AIN={rookie:'Rookie',veteran:'Veteran',elite:'Elite'}[save.ai]||'Rookie';
   toast((cfg.mode==='sp'?`Lv ${L} · ${cityOf(L)}, ${regionOf(L)}`:`${m.name}`)+(cfg.lan?' · 📶 Wi-Fi battle':` · AI: ${AIN}`));
@@ -544,11 +544,12 @@ function hitBrick(c,r,amount){
 function baseTeamAt(c){return c<COLS/2?0:1;}
 // ---- HIDDEN BASES: revealed after 10 kills (both teams together) or 3 minutes.
 // The team with more kills gets its base deeper (further from the enemy); a tie gives mirrored spots.
-const REVEAL_T=300; // seconds before the bases appear (unless 10 kills come first)
-const MATCH_T=600; // every battle lasts at most 10 minutes
+const REVEAL_T=180; // seconds before the bases appear (unless 10 kills come first)
+const BASE_T=180; // once the bases appear there are 3 minutes to destroy one (so a round is at most 6 minutes)
+const matchLeft=()=>G.revealed&&G.endT!==undefined?G.endT-G.time:Infinity;
 const teamKills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
 function revealBases(){
-  if(G.revealed)return;G.revealed=true;
+  if(G.revealed)return;G.revealed=true;G.endT=G.time+BASE_T;
   const k0=teamKills(0),k1=teamKills(1),R=Math.random;
   const far=()=>1+Math.floor(R()*2),near=()=>BACK-3+Math.floor(R()*2),mid=()=>2+Math.floor(R()*(BACK-4));
   const row=()=>4+Math.floor(R()*(ROWS-10)); // keeps the top/bottom shields on the map
@@ -1084,8 +1085,8 @@ function update(dt){
   updateBullets(dt);
   G.powers=G.powers.filter(p=>!p.taken&&(p.t-=dt)>0);
   G.pwT-=dt;if(G.pwT<=0){G.pwT=5.5;spawnPower();} // one power-up every 5.5 seconds
-  // ---- 10-minute limit: warning at 1:00, countdown from 0:15, then the team with more kills wins (tie: more damage on the enemy base; still tied: draw)
-  if(!G.over){const left=MATCH_T-G.time;
+  // ---- 3-minute base limit (starts when the bases appear): warning at 1:00, countdown from 0:15, then the team with more kills wins (tie: more damage on the enemy base; still tied: draw)
+  if(!G.over){const left=matchLeft();
     if(left<=60&&!G.warn60){G.warn60=1;note('⏱️ 1 minute left!','C');playClip('oneminute','siren');}
     if(left<=15&&left>0){const n=Math.ceil(left);if(n!==G.cdN){G.cdN=n;note(`⏱️ ${n}`,'C');sfx(n<=5?'tickHi':'tick');}} // countdown beep every second, higher for the last 5
     if(left<=0&&!G.sudden){const k0=teamKills(0),k1=teamKills(1),d0=1-G.bases[1].hp/G.bases[1].max,d1=1-G.bases[0].hp/G.bases[0].max;
@@ -1510,7 +1511,7 @@ function updateHud(){
   const bar=tm=>`<span class="hb"><u style="width:${Math.max(0,G.bases[tm].hp/G.bases[tm].max*100)}%;background:${TEAM_COL[tm]}"></u></span>`;
   const title=(G.cfg.mode==='sp'?`LV ${G.cfg.level}`:G.m.name)+(G.bases[0].defUntil>G.time?' ⚠':'');
   const kills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
-  const ml=Math.max(0,MATCH_T-G.time),clock=`${Math.floor(ml/60)}:${String(Math.floor(ml%60)).padStart(2,'0')}`;
+  const ml=Math.max(0,Math.min(BASE_T,matchLeft())),clock=`${Math.floor(ml/60)}:${String(Math.floor(ml%60)).padStart(2,'0')}`;
   const mid=G.sudden?'⚡ SUDDEN DEATH':G.revealed?`${title} · ⏱${clock}`:`🎯 ${Math.max(0,10-kills(0)-kills(1))} kills / ${Math.floor(Math.max(0,REVEAL_T-G.time)/60)}:${String(Math.floor(Math.max(0,REVEAL_T-G.time)%60)).padStart(2,'0')}`;
   const H=$('hud');
   if(H._g!==G||H._p!==portrait){H._g=G;setTimeout(fitJoy,50); // build once per battle; tank pictures are set once, only the badges change
@@ -2039,7 +2040,7 @@ function snapshot(){
     bs:G.bases.map(b=>[Math.round(b.hp),b.max,b.bx,b.by,b.cx,b.cy,r2(b.flash),b.defUntil>G.time?1:0]),
     st:G.strikes.map(x=>[r2(x.cx),r2(x.cy),r2(x.t),x.team,x.planes,x.u?x.u.def.id:'']),
     cut:G.cut?[G.cut.id,G.cut.kind||'',G.cut.team||0,G.cut.tank||'',G.cut.text||'',r2(G.cut.t),G.cut.dur]:null,
-    si:G.sight.map(r2),fo:G.fort.map(r2),rv:G.revealed?1:0,rp:G.revealPending?1:0,sd:G.sudden?1:0,sh:r2(G.shake),fl:r2(G.flash),
+    si:G.sight.map(r2),fo:G.fort.map(r2),rv:G.revealed?1:0,et:G.endT===undefined?-1:r2(G.endT),rp:G.revealPending?1:0,sd:G.sudden?1:0,sh:r2(G.shake),fl:r2(G.flash),
     bb:G.baseBoom?[G.baseBoom.team,r2(G.baseBoom.t)]:null,
     wv:(G.waves||[]).map(w=>[r2(w.x),r2(w.y),r2(w.r),w.max,r2(w.a),w.c||'']),
     bm:G.beams.map(b=>[r2(b.x),r2(b.y),r2(b.life)]),bo:G.bolts.map(b=>[r2(b.x1),r2(b.y1),r2(b.x2),r2(b.y2),r2(b.life)]),
@@ -2142,7 +2143,7 @@ function applySnap(s){
     else if(Math.abs(G.cut.t-t)>.3)G.cut.t=t;}
   const wasRev=G.revealed,wasSight=G.sight[1]>0;
   G.sight=ct?[s.si[1],s.si[0]]:s.si.slice();G.fort=ct?[s.fo[1],s.fo[0]]:s.fo.slice();
-  G.revealed=!!s.rv;G.revealPending=!!s.rp;G.sudden=!!s.sd;G.shake=Math.max(G.shake*.5,s.sh);G.flash=Math.max(G.flash||0,s.fl);
+  G.revealed=!!s.rv;if(s.et!==undefined&&s.et>=0)G.endT=s.et;G.revealPending=!!s.rp;G.sudden=!!s.sd;G.shake=Math.max(G.shake*.5,s.sh);G.flash=Math.max(G.flash||0,s.fl);
   if(!wasRev&&G.revealed&&NET.last)note('🎯 Bases revealed','C');
   if(!wasSight&&G.sight[1]>0&&NET.last)note('📡 Enemy Radar: they can see you everywhere!','C');
   if(s.bb){const tm=TM(s.bb[0]);if(!G.baseBoom||G.baseBoom.team!==tm)G.baseBoom={team:tm,t:s.bb[1],next:0,big:s.bb[1]>1.1};else G.baseBoom.t=s.bb[1];}else G.baseBoom=null;
