@@ -78,9 +78,13 @@ function upDefT(d,u){u=u||{};if(!u.spd&&!u.hp&&!u.pow)return d;
 // ================= UPGRADES =================
 const BOT_TIER=()=>({rookie:1,veteran:2,elite:3}[save.ai]||1);
 const lvOf=(id,k)=>{const u=save.tup[id];return u&&u[k]!=null?u[k]:(UPG[k].base||0);};
-const realMatch=()=>G&&G.cfg&&G.cfg.mode!=='sp'; // Challenge: power-up attributes are maxed for every tank; tank stats + respawn carry over
-const capOf=(t,k)=>realMatch()?UPG[k].max:t.isPlayer?lvOf(t.def.id,k):BOT_TIER(); // holders: calls, mine, invis, star; and airstrike planes
-const durMul=t=>realMatch()?1+.1*UPG.dur.max:t.isPlayer?1+.1*lvOf(t.def.id,'dur'):1; // power-up duration
+const realMatch=()=>G&&G.cfg&&G.cfg.mode!=='sp';
+const LV_TIER={rookie:1,veteran:2,elite:3};
+const botTier=t=>LV_TIER[t.botLv]||BOT_TIER();
+const remoteLv=(t,k)=>{const v=t.tup&&t.tup[k];return v!=null?v:(UPG[k].base||0);};
+// every mode (story, Challenge, Wi-Fi): a human only gets the upgrades unlocked on that tank; bots get their level's tier
+const capOf=(t,k)=>t.isPlayer?lvOf(t.def.id,k):t.remote?remoteLv(t,k):botTier(t); // holders: calls, mine, invis, star; and airstrike planes
+const durMul=t=>t.isPlayer?1+.1*lvOf(t.def.id,'dur'):t.remote?1+.1*remoteLv(t,'dur'):1; // power-up duration
 const respawnOf=t=>t.isPlayer?5-.5*lvOf(t.def.id,'resp'):t.remote?5-.5*((t.tup&&t.tup.resp)||0):5;
 const UPG={
   spd:{n:'+Speed',max:10,cost:[50,75,100,125,150,175,200,225,250,275],fx:l=>`+${l}% Speed`},
@@ -398,7 +402,7 @@ function startGame(cfg){
     cfg.lan.slots.forEach((sl,i)=>{const me=i===cfg.lan.me;
       const t=makeTank(sl.human?upDefT(TBY[sl.tank],sl.tup):TBY[sl.tank],sl.team,sl.slot,{isPlayer:me,pname:sl.human?sl.name:null});
       if(!me&&sl.human&&NET.role==='host'){t.remote=true;t.cid=sl.cid;t.tup=sl.tup||{};t.rin={d:-1,keep:-1,queued:-1,qT:0,shot:null,charging:false,chargeT:0};}
-      if(me)pl=t;if(!sl.human)t.ai.role=sl.slot?'hunt':'attack';tanks.push(t);});
+      if(me)pl=t;if(!sl.human){t.ai.role=sl.slot?'hunt':'attack';t.botLv=LV_TIER[sl.lv]?sl.lv:(save.ai||'rookie');}tanks.push(t);});
   }else{
   pl=makeTank(upDef(TBY[cfg.tank]),0,0,{isPlayer:true}); // unlimited lives: the battle is won only by destroying a base
   const unlockedIds=TANKS.filter(isUnlocked).map(t=>t.id);
@@ -420,7 +424,11 @@ function startGame(cfg){
   const foeSkill=save.ai==='elite'?Math.max(.9,Math.min(1,skill*AIL.sk+AIL.add)):Math.min(1,skill*AIL.sk+AIL.add);
   for(const t of tanks)if(!t.isPlayer){
     if(t.team===1){t.ai.skill=foeSkill;if(save.ai==='elite')t.ai.elite=true;} // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
-    else{t.ai.skill=Math.max(.55,skill,foeSkill-.25);if(save.ai==='elite')t.ai.elite=true;}} // ally: Elite tricks on Elite, but aims clearly worse than the enemy bots // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
+    else{t.ai.skill=Math.max(.55,skill,foeSkill-.25);if(save.ai==='elite')t.ai.elite=true;}}
+  for(const t of tanks)if(t.botLv){ // Wi-Fi battle: every bot has the level the host picked for it in the lobby
+    const A={rookie:{sk:.7,add:0,dmg:.75},veteran:{sk:1,add:.1,dmg:1.05},elite:{sk:1,add:.2,dmg:1.15}}[t.botLv];
+    t.ai.skill=t.botLv==='elite'?Math.max(.9,Math.min(1,skill*A.sk+A.add)):Math.min(1,skill*A.sk+A.add);t.ai.elite=t.botLv==='elite';
+    t.aiDmg=A.dmg;t.botCharge={rookie:0,veteran:.35,elite:.55}[t.botLv];} // ally: Elite tricks on Elite, but aims clearly worse than the enemy bots // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
   // enemy HP/damage: eased in over the first 30 levels (60% -> 100%), then +0.5% per level
   const eMul=cfg.mode==='sp'?(L<30?.6+.4*(L-1)/29:1)*(1+.005*(Math.min(L,100)-1))*(L>200?1.2:L>100?1.1:1):1; // Valtoria +10%, Ferraxia +20% enemy HP & damage
   for(const t of tanks)if(t.team===1){t.maxHp=t.hp=Math.round(t.def.gHP*eMul);}
@@ -467,7 +475,7 @@ function fire(t,charge){
   if(!t.isPlayer&&t.team===1&&Math.random()<(t.ai.elite?.03:.08+.35*(1-t.ai.skill))){t.cool=w.cd*.6;return;} // bots 'miss' by hesitating; every shell leaves from the middle of the barrel
   const b={x:t.x+DX[t.dir]*.5+ox,y:t.y+DY[t.dir]*.5+oy,dir:t.dir,spd:w.bs,dmg:w.dmg,team:t.team,owner:t,range:w.range,trav:0,
     splash:w.splash,steel:w.steel,brick:w.brick,kind:w.kind,life:0,tid:t.def.id};
-  if(t.team===1&&!t.isPlayer)b.dmg*=G.aiDmg*G.eMul;
+  if(!t.isPlayer&&!t.remote&&(t.team===1||t.botLv))b.dmg*=(t.aiDmg||G.aiDmg)*G.eMul;
   if(t.stars){b.dmg*=1+.2*t.stars;b.spd*=1+.1*t.stars;}
   if(w.kind==='flame'&&!c){b.spd*=.9+Math.random()*.2;}
   if(c>0){ // charged shot: up to 3x damage, bigger, smashes bricks; a full charge also breaks steel
@@ -1018,12 +1026,12 @@ function update(dt){
     else if(t.ai.chargeGoal>0){ // AI holding a charged shot (Veteran / Elite)
       t.ai.chargeT+=dt;if(t.ai.chargeT>=t.ai.chargeGoal){fire(t,Math.max(0,Math.min(1,(t.ai.chargeT-.25)/1)));t.ai.chargeGoal=0;t.ai.chargeT=0;}}
     else if(t.wantFire&&t.cool<=0){
-      if(t.w.kind!=='flame'&&Math.random()<G.botCharge){t.ai.chargeGoal=.6+Math.random()*.65;t.ai.chargeT=0;}else fire(t);}
+      if(t.w.kind!=='flame'&&Math.random()<(t.botCharge!=null?t.botCharge:G.botCharge)){t.ai.chargeGoal=.6+Math.random()*.65;t.ai.chargeT=0;}else fire(t);}
     // powerups
     for(const p of G.powers)if(!p.taken&&Math.abs(p.x-t.x)<.7&&Math.abs(p.y-t.y)<.7){
       const k=p.p.k,full=(k==='air'&&t.air>=capOf(t,'calls'))||(k==='invis'&&(t.invis||0)>=capOf(t,'invis'))||(k==='mine'&&t.mines>=capOf(t,'mine'))||(k==='star'&&t.stars>=capOf(t,'star'));
       if(!full){p.taken=1;applyPower(t,p.p);}
-      else if(t.isPlayer&&!(p.fullT>G.time)){p.fullT=G.time+3;const ic=({air:'✈️',invis:'👻',mine:'🧨',star:'⭐'})[k],uk=k==='air'?'calls':k,canUp=!realMatch()&&lvOf(t.def.id,uk)<UPG[uk].max;note(canUp?`Upgrade your tank to carry more ${ic}`:`You can't hold any more ${ic}!`,'R');}}
+      else if(t.isPlayer&&!(p.fullT>G.time)){p.fullT=G.time+3;const ic=({air:'✈️',invis:'👻',mine:'🧨',star:'⭐'})[k],uk=k==='air'?'calls':k,canUp=lvOf(t.def.id,uk)<UPG[uk].max;note(canUp?`Upgrade your tank to carry more ${ic}`:`You can't hold any more ${ic}!`,'R');}}
   }
   updateBullets(dt);
   G.powers=G.powers.filter(p=>!p.taken&&(p.t-=dt)>0);
@@ -1386,8 +1394,8 @@ function drawAirCut(C){
   if(!C.snap){C.snap=document.createElement('canvas');C.snap.width=cv.width;C.snap.height=cv.height;C.snap.getContext('2d').drawImage(cv,0,0);}
   const t=C.t,open=t<.35?t/.35:t>C.dur-.35?(C.dur-t)/.35:1,e=open<.5?2*open*open:1-Math.pow(-2*open+2,2)/2;
   const gap=Math.min(H*.42,300)*e;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  if(INC_BG.complete&&INC_BG.naturalWidth){const k=Math.max(W/INC_BG.naturalWidth,H/INC_BG.naturalHeight)*(1.04+.04*C.t/C.dur),iw=INC_BG.naturalWidth*k,ih=INC_BG.naturalHeight*k; // slow zoom on the INCOMING background
-    ctx.drawImage(INC_BG,(W-iw)/2,(H-ih)/2,iw,ih);if(C.team){ctx.fillStyle='rgba(120,0,0,.25)';ctx.fillRect(0,0,W,H);}}
+  if(INC_BG.complete&&INC_BG.naturalWidth){const k=Math.max(1,gap)*1.12/INC_BG.naturalHeight*(1+.06*C.t/C.dur),iw=INC_BG.naturalWidth*k,ih=INC_BG.naturalHeight*k; // crosshair: the whole sight fits the opening, slow zoom
+    ctx.drawImage(INC_BG,W*.6-iw*.623,H/2-ih*.5,iw,ih);if(C.team){ctx.fillStyle='rgba(120,0,0,.25)';ctx.fillRect(0,0,W,H);}}
   // top half slides up, bottom half slides down
   for(const [sy,dy] of [[0,-gap/2],[H/2,gap/2]]){ctx.save();ctx.beginPath();ctx.rect(0,sy+dy,W,H/2);ctx.clip();ctx.drawImage(C.snap,0,dy,W,H);ctx.fillStyle=`rgba(0,0,0,${.35*e})`;ctx.fillRect(0,0,W,H);ctx.restore();
     ctx.fillStyle=C.team?'#dc2626':'#facc15';ctx.fillRect(0,sy===0?H/2+dy-3:H/2+dy,W,3);}
@@ -1698,6 +1706,7 @@ $('profCancel').onclick=()=>$('profModal').classList.remove('show');
 // prices are placeholders: the app stores show each player's local price
 const DIA_PACKS=[{id:'dia_50',d:50,p:'$0.99'},{id:'dia_120',d:120,p:'$1.99',tag:'+20%'},{id:'dia_300',d:300,p:'$4.99',tag:'+20%'},{id:'dia_700',d:700,p:'$9.99',tag:'BEST'}];
 const COIN_PACKS=[{d:10,c:1000},{d:45,c:5000,tag:'+10%'},{d:80,c:10000,tag:'+25%'}];
+const IAP_PRICES={};const priceOf=(id,fb)=>IAP_PRICES[id]||fb;
 function buyIAP(id,onOk){ // hook for the in-app purchase plugin (see README); the browser build cannot take payments
   const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&window.ccBuy){window.ccBuy(id,ok=>{if(ok){onOk();persist();sfx('win');renderStore();}});return;}
   toast('🛒 Purchases work in the mobile app');}
@@ -1716,11 +1725,11 @@ function buyDiamonds(pk){buyIAP(pk.id,()=>{save.diamonds+=pk.d;toast(`💎 +${pk
 function renderStore(){
   $('storeBal').textContent=`🪙 ${save.coins.toLocaleString()}  💎 ${save.diamonds.toLocaleString()}`;renderHome();
   const card=(ic,title,sub,btn,dis,data,tag)=>`<div class="stc">${tag?`<i class="sttag">${tag}</i>`:''}<div class="stic">${ic}</div><b>${title}</b><small>${sub}</small><button class="upbuy" ${data} ${dis?'disabled':''}>${btn}</button></div>`;
-  $('stDia').innerHTML=DIA_PACKS.map((p,i)=>card('💎',`${p.d} Diamonds`,'',p.p,false,`data-dia="${i}"`,p.tag)).join('');
+  $('stDia').innerHTML=DIA_PACKS.map((p,i)=>card('💎',`${p.d} Diamonds`,'',priceOf(p.id,p.p),false,`data-dia="${i}"`,p.tag)).join('');
   $('stCoin').innerHTML=COIN_PACKS.map((p,i)=>card('🪙',`${p.c.toLocaleString()} Coins`,'',`💎 ${p.d}`,save.diamonds<p.d,`data-coin="${i}"`,p.tag)).join('');
   $('stBundle').innerHTML=BUNDLES.map((b,i)=>{const ts=bundleTanks(b),own=ts.every(isOwned),worth=ts.reduce((a,t)=>a+diaPrice(t),0);
     const pics=ts.slice(-3).map(t=>`<img src="${SPRITES[t.id].side}" alt="">`).join('');
-    return `<div class="stc bnd">${b.tag&&!own?`<i class="sttag">${b.tag}</i>`:''}<div class="bpics">${pics}</div><b>${b.n}</b><small>${ts.length} tanks · worth 💎${worth.toLocaleString()}</small><button class="upbuy" data-bundle="${i}" ${own?'disabled':''}>${own?'✔ Owned':b.p}</button></div>`;}).join('')
+    return `<div class="stc bnd">${b.tag&&!own?`<i class="sttag">${b.tag}</i>`:''}<div class="bpics">${pics}</div><b>${b.n}</b><small>${ts.length} tanks · worth 💎${worth.toLocaleString()}</small><button class="upbuy" data-bundle="${i}" ${own?'disabled':''}>${own?'✔ Owned':priceOf(b.id,b.p)}</button></div>`;}).join('')
     +`<div class="upnote"><button class="btn gray small" id="stRestore">Restore purchases</button></div>`;
   $('stRestore').onclick=restoreBuys;
   const early=ORDER.map(id=>TBY[id]).filter(t=>!isOwned(t)&&!isUnlocked(t)).slice(0,8);
@@ -1890,13 +1899,13 @@ function hostOpen(ok,fail){
 function zcRegister(){const Z=zc();if(!Z)return;NET.svc=(save.name+' '+Math.floor(Math.random()*9000+1000)).slice(0,30);
   try{Z.register(LAN_SVC,'local.',NET.svc,LAN_PORT,{ip:NET.ip,name:save.name},()=>{},()=>{});}catch(e){}}
 function newLobby(){
-  NET.lobby={map:selMap,slots:[0,1,2,3].map(i=>({team:i>>1,slot:i&1,human:false,cid:null,name:'',av:'',tank:randTank(),tup:{}}))};
+  NET.lobby={map:selMap,slots:[0,1,2,3].map(i=>({team:i>>1,slot:i&1,human:false,cid:null,name:'',av:'',tank:randTank(),tup:{},lv:save.ai||'rookie'}))};
   Object.assign(NET.lobby.slots[0],{human:true,cid:'host',name:save.name,av:save.avatar,tank:selTank,tup:lanTup(selTank)});NET.me=0;
 }
-function lobbyFor(i){return{t:'lobby',map:NET.lobby.map,you:i,ip:NET.ip,slots:NET.lobby.slots.map(s=>({team:s.team,slot:s.slot,human:s.human,name:s.name,av:s.av,tank:s.tank,tup:s.tup}))};}
+function lobbyFor(i){return{t:'lobby',map:NET.lobby.map,you:i,ip:NET.ip,slots:NET.lobby.slots.map(s=>({team:s.team,slot:s.slot,human:s.human,name:s.name,av:s.av,tank:s.tank,tup:s.tup,lv:s.lv}))};}
 function pushLobby(){if(NET.role!=='host'||!NET.lobby)return;NET.lobby.slots.forEach((s,i)=>{if(s.human&&s.cid!=='host')sendTo(s.cid,lobbyFor(i));});
   NET.me=NET.lobby.slots.findIndex(s=>s.cid==='host');renderLan();}
-const SWAP_F=['human','cid','name','av','tank','tup'];
+const SWAP_F=['human','cid','name','av','tank','tup','lv'];
 function swapSlots(a,b){const A=NET.lobby.slots[a],B=NET.lobby.slots[b];for(const f of SWAP_F){const v=A[f];A[f]=B[f];B[f]=v;}}
 function switchSide(i){const L=NET.lobby;if(!L)return;const tm=L.slots[i].team,j=L.slots.findIndex(s=>s.team!==tm&&!s.human);
   if(j<0){if(NET.role==='host'&&i===NET.me)toast('The other team is full');return;}swapSlots(i,j);pushLobby();}
@@ -1932,7 +1941,7 @@ function hostInput(cid,m){
 function lanStart(){
   if(NET.role!=='host'||!NET.lobby)return;
   const L=NET.lobby,slots=L.slots.map(s=>Object.assign({},s));
-  slots.forEach((s,i)=>{if(s.human&&s.cid!=='host')sendTo(s.cid,{t:'start',map:L.map,you:i,slots:slots.map(x=>({team:x.team,slot:x.slot,human:x.human,name:x.name,tank:x.tank,tup:x.tup}))});});
+  slots.forEach((s,i)=>{if(s.human&&s.cid!=='host')sendTo(s.cid,{t:'start',map:L.map,you:i,slots:slots.map(x=>({team:x.team,slot:x.slot,human:x.human,name:x.name,tank:x.tank,tup:x.tup,lv:x.lv}))});});
   NET.sent=null;NET.seq=0;NET.ev=[];NET.cutSeq=0;NET.bid=0;NET.snapT=0;
   $('ovEnd').classList.remove('show');$('ovPause').classList.remove('show');audioInit();
   startGame({mode:'mp',map:L.map,botWave:false,lan:{slots,me:NET.me,ct:0}});
@@ -2129,8 +2138,9 @@ function openLan(view){
 }
 function slotCard(s,i){
   const me=i===NET.me,t=TBY[s.tank];
-  return `<div class="lslot ${s.team?'red':'blue'} ${me?'me':''}"><img src="${SPRITES[s.human?(s.av||'t01'):s.tank].top}" alt="">
-    <div><b>${s.human?(me?'YOU · ':'👤 ')+esc(s.name):'🤖 Bot'}</b><small>${t?esc(t.name):''}</small></div></div>`;
+  const lvN={rookie:'Rookie',veteran:'Veteran',elite:'Elite'}[s.lv]||'Rookie',edit=!s.human&&NET.role==='host';
+  return `<div class="lslot ${s.team?'red':'blue'} ${me?'me':''} ${edit?'botEdit':''}" ${edit?`data-bot="${i}"`:''}><img src="${SPRITES[s.human?(s.av||'t01'):s.tank].top}" alt="">
+    <div><b>${s.human?(me?'YOU · ':'👤 ')+esc(s.name):'🤖 Bot'}</b><small>${t?esc(t.name):''}</small>${s.human?'':`<i class="botLv ${s.lv||'rookie'}">${lvN}${edit?' ▾':''}</i>`}</div></div>`;
 }
 function renderLan(){
   if(!$('scrLan').classList.contains('show'))return;
@@ -2159,8 +2169,14 @@ function renderLan(){
   B.innerHTML=h;
   $('lanTank').onclick=()=>{pending={mode:'lanpick',map:L.map};openTankSelect();};
   $('lanSide').onclick=()=>{if(host)switchSide(NET.me);else NET.csend(JSON.stringify({t:'side'}));};
-  if(host){B.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{L.map=selMap=+b.dataset.m;pushLobby();});$('lanStart').onclick=lanStart;}
+  if(host){B.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{L.map=selMap=+b.dataset.m;pushLobby();});$('lanStart').onclick=lanStart;
+    B.querySelectorAll('[data-bot]').forEach(c=>c.onclick=()=>openBotLv(+c.dataset.bot));}
 }
+function openBotLv(i){const L=NET.lobby;if(!L||!L.slots[i]||L.slots[i].human)return;const s=L.slots[i];
+  $('blvTitle').textContent=`🤖 Bot level · ${TBY[s.tank]?TBY[s.tank].name:''}`;
+  $('blvBtns').innerHTML=['rookie','veteran','elite'].map(k=>`<button class="btn ${s.lv===k?'blue':'gray'}" data-lv="${k}">${{rookie:'Rookie',veteran:'Veteran',elite:'Elite'}[k]}</button>`).join('');
+  $('blvBtns').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{s.lv=b.dataset.lv;$('botLvModal').classList.remove('show');sfx('pw_star');pushLobby();});
+  $('botLvModal').classList.add('show');}
 function lanSetTank(id){selTank=id;showScreen('scrLan');
   if(NET.role==='host'&&NET.lobby){const s=NET.lobby.slots[NET.me];s.tank=id;s.tup=lanTup(id);pushLobby();}
   else if(NET.role==='client'&&NET.csend){NET.csend(JSON.stringify({t:'tank',tank:id,tup:lanTup(id)}));}
@@ -2173,4 +2189,53 @@ $('mJoin').onclick=()=>{audioInit();openLan('join');};
 window.addEventListener('beforeunload',()=>{if(NET.role)lanLeave();});
 Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx,tankBlocked,useAir,updateStrikes,revealBases,save,TBY,ORDER,weapon});
 
+})();
+
+// ================= NATIVE: in-app purchases (cordova-plugin-purchase) + Android back button =================
+(function(){
+  const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+  const ios=C.getPlatform&&C.getPlatform()==='ios';
+  // ---- Android back button: close a window, pause / resume the battle, go back a screen; on Home the app goes to the background
+  const App=C.Plugins&&C.Plugins.App;
+  if(App&&App.addListener)App.addListener('backButton',()=>{
+    if($('adModal').classList.contains('show')||document.getElementById('ccPayWait'))return;
+    if($('ovEnd').classList.contains('show')){$('eMenu').click();return;}
+    if(G&&!G.over&&!$('ovEnd').classList.contains('show')&&$('hud').style.display!=='none'){if(!G.cut||G.paused)togglePause();return;}
+    const ov=[...document.querySelectorAll('.overlay.show')].pop();if(ov){ov.classList.remove('show');return;}
+    const scr=document.querySelector('.screen.show');
+    if(scr&&scr.id!=='scrMenu'){const b=scr.querySelector('[data-back],#tankBack,#lanBack');if(b){b.click();return;}showScreen('scrMenu');return;}
+    App.minimizeApp&&App.minimizeApp();});
+  // ---- purchases
+  const IDS={cons:DIA_PACKS.map(p=>p.id),non:[...BUNDLES.map(b=>b.id),...TANKS.map(t=>'fullup_'+t.id)]};
+  const grant=id=>{const d=DIA_PACKS.find(p=>p.id===id);if(d){save.diamonds+=d.d;}else{const b=BUNDLES.find(x=>x.id===id);if(b)grantBundle(b);else if(/^fullup_/.test(id)&&TBY[id.slice(7)])grantFullUp(id.slice(7));else return false;}
+    persist();try{renderStore();}catch(e){}return true;};
+  const seen=id=>{try{return JSON.parse(localStorage.getItem('cc.tx')||'[]').includes(id);}catch(e){return false;}};
+  const markSeen=id=>{try{const a=JSON.parse(localStorage.getItem('cc.tx')||'[]');a.push(id);localStorage.setItem('cc.tx',JSON.stringify(a.slice(-300)));}catch(e){}};
+  function payWait(on){let d=document.getElementById('ccPayWait');if(!on){if(d)d.remove();return;}
+    if(!d){d=document.createElement('div');d.id='ccPayWait';d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#000a';
+      d.innerHTML=`<div style="background:#1e293b;border:2px solid #475569;border-radius:16px;padding:22px 26px;text-align:center;font-weight:900;color:#fff;max-width:280px">🛒 Opening ${ios?'App Store':'Google Play'}…<div style="font-weight:600;opacity:.8;margin-top:6px">Please wait.</div><button class="btn gray small" id="ccPayClose" style="display:none;margin-top:12px">Close</button></div>`;
+      document.body.appendChild(d);d.querySelector('#ccPayClose').onclick=()=>payWait(false);
+      setTimeout(()=>{const b=document.getElementById('ccPayClose');if(b)b.style.display='inline-block';},20000);}}
+  document.addEventListener('deviceready',()=>{
+    const Cdv=window.CdvPurchase;if(!Cdv){console.log('no billing plugin');return;}
+    const {store,ProductType,Platform}=Cdv,PF=ios?Platform.APPLE_APPSTORE:Platform.GOOGLE_PLAY,waiting={};
+    store.register([...IDS.cons.map(id=>({id,type:ProductType.CONSUMABLE,platform:PF})),...IDS.non.map(id=>({id,type:ProductType.NON_CONSUMABLE,platform:PF}))]);
+    store.when()
+      .productUpdated(p=>{try{const pr=p.pricing&&p.pricing.price;if(pr)IAP_PRICES[p.id]=pr;}catch(e){}})
+      .approved(t=>t.verify())
+      .verified(r=>r.finish())
+      .finished(t=>{(t.products||[]).forEach(p=>{
+        if(waiting[p.id]){const res=waiting[p.id];delete waiting[p.id];markSeen(t.transactionId);res(true);}
+        else if(!seen(t.transactionId)){ // paid earlier but not delivered (app closed during the purchase): deliver now
+          if(grant(p.id))markSeen(t.transactionId);}});});
+    store.error(e=>console.log('billing error',e&&e.message));
+    store.initialize([PF]).catch(e=>console.log('billing init',e));
+    const order=id=>new Promise(async res=>{const p=store.get(id,PF),offer=p&&p.getOffer();
+      if(!offer||waiting[id]){toast(offer?'⏳ Purchase in progress':'🛒 This item is not available yet');res(false);return;}
+      waiting[id]=res;const err=await Promise.resolve().then(()=>offer.order()).catch(()=>true);
+      if(err){delete waiting[id];res(false);}
+      setTimeout(()=>{if(waiting[id]===res){delete waiting[id];res(false);}},600000);});
+    window.ccBuy=async(id,cb)=>{payWait(true);let ok=false;try{ok=await order(id);}finally{payWait(false);}cb(ok);};
+    window.ccRestore=async cb=>{try{await store.restorePurchases();}catch(e){}cb(store.products.filter(p=>p.owned).map(p=>p.id));};
+  },false);
 })();

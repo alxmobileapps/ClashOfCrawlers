@@ -260,6 +260,8 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 #hudR{position:fixed;display:flex;flex-direction:column;align-items:center;gap:6px}#hudR>span{background:rgba(10,15,35,.55);border-radius:10px;padding:3px 10px;white-space:nowrap}
 #pauseBtn{display:none!important}
 .hbrk{display:none}
+.lslot.botEdit{cursor:pointer}.lslot .botLv{display:inline-block;font-style:normal;font-weight:900;font-size:11px;border-radius:8px;padding:1px 7px;margin-top:3px;background:#334155}
+.lslot .botLv.rookie{background:#15803d}.lslot .botLv.veteran{background:#b45309}.lslot .botLv.elite{background:#b91c1c}
 </style>
 </head>
 <body>
@@ -398,6 +400,8 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
     <button class="btn gray small" id="pmCancel">Cancel</button>
   </div>
 </div>
+<div class="overlay" id="botLvModal"><div class="tm"><div id="blvTitle" style="font-weight:900;font-size:18px;margin:6px 0 10px"></div>
+  <div class="row" id="blvBtns"></div><div class="row"><button class="btn gray small" onclick="document.getElementById('botLvModal').classList.remove('show')">Close</button></div></div></div>
 <div class="overlay" id="tankModal">
   <div class="tm">
     <img id="tmImg" alt="">
