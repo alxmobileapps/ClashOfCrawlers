@@ -12,9 +12,10 @@ const TEAM_NAME=['BLUE','RED'];
 const $=id=>document.getElementById(id);
 
 // ================= SAVE =================
-let save={cleared:0,stars:{},sound:true,ai:'rookie',inv:{air:0,mine:0}};
+let save={cleared:0,stars:{},sound:true,ai:'veteran',inv:{air:0,mine:0}};
 try{const s=JSON.parse(localStorage.getItem('tankcity_v1'));if(s)save=Object.assign(save,s);}catch(e){}
 save.coins=save.coins||0;save.diamonds=save.diamonds||0;if(!save.gift0){save.gift0=1;save.coins+=100;save.diamonds+=5;} // welcome gift: 100 coins + 5 diamonds
+if(!save.aiSet){save.ai='veteran';} /* Veteran is the default bot level until the player picks one */
 save.name=save.name||'Commander';save.avatar=save.avatar||'t01';save.tup=save.tup||{}; // every upgrade belongs to one tank: save.tup[tankId][key]=level
 function persist(){try{localStorage.setItem('tankcity_v1',JSON.stringify(save));}catch(e){}}
 
@@ -1772,7 +1773,7 @@ function renderSettings(){
   document.querySelectorAll('#musSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===(save.music!==false)));
 }
 $('bSettings').onclick=()=>{renderSettings();showScreen('scrSettings');};
-document.querySelectorAll('#aiSeg button').forEach(b=>b.onclick=()=>{save.ai=b.dataset.ai;persist();renderSettings();});
+document.querySelectorAll('#aiSeg button').forEach(b=>b.onclick=()=>{save.ai=b.dataset.ai;save.aiSet=true;persist();renderSettings();});
 document.querySelectorAll('#musSeg button').forEach(b=>b.onclick=()=>{save.music=b.dataset.m==='1';persist();playMusic();renderSettings();});
 document.querySelectorAll('#sndSeg button').forEach(b=>b.onclick=()=>{save.sound=b.dataset.s==='1';persist();audioInit();renderSettings();});
 $('mBots').onclick=()=>toast('2 vs 2 with bots: you + 1 ally vs 2 enemies');
