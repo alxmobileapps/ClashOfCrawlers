@@ -2263,7 +2263,7 @@ $('mJoin').onclick=()=>{audioInit();openLan('join');};
 window.addEventListener('beforeunload',()=>{if(NET.role)lanLeave();});
 Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx,tankBlocked,useAir,updateStrikes,revealBases,save,TBY,ORDER,weapon});
 
-})();
+// (native block below stays inside the main scope so it can see G, $, DIA_PACKS, togglePause…)
 
 // ================= NATIVE: in-app purchases (cordova-plugin-purchase) + Android back button =================
 (function(){
@@ -2313,3 +2313,4 @@ Object.assign(window.TC,{NET,lanStart,openLan,lanJoin,lanLeave,act,endGame,sfx,t
     window.ccRestore=async cb=>{try{await store.restorePurchases();}catch(e){}cb(store.products.filter(p=>p.owned).map(p=>p.id));};
   },false);
 })();
+})(); // end of main scope
