@@ -254,6 +254,7 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 #ovEnd h1{font-size:clamp(28px,9vw,48px);margin:4px 0}#ovEnd .stars{font-size:26px;margin:0}#endMsg{font-size:13px}
 @media (orientation:portrait){#eScore .psT{min-width:min(360px,92vw)}}
 @media (orientation:landscape) and (max-height:500px){.psNote{display:none}#ovEnd .btn{padding:6px 16px}}
+.ttl2{display:flex;flex-direction:column;align-items:center;line-height:1.05}
 </style>
 </head>
 <body>
@@ -280,7 +281,7 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 </div>
 
 <div class="screen" id="scrLevels">
-  <div class="topbar"><button class="btn gray small" data-back="scrMenu">◀ Back</button><h2>World Campaign</h2><span id="starCount"></span></div>
+  <div class="topbar"><button class="btn gray small" data-back="scrMenu">◀ Back</button><div class="ttl2"><h2>World Campaign</h2><h2>TERRAVEX</h2></div><span id="starCount"></span></div>
   <div class="worldmap" id="levelGrid"></div>
 </div>
 

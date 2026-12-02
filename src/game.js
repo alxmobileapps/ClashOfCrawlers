@@ -282,10 +282,10 @@ function playMusic(k){
 addEventListener('pointerdown',()=>{if(musicEl&&musicEl.paused&&save.music!==false&&!document.hidden)playMusic();}); // browsers only start audio after a tap
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(musicEl)musicEl.pause();}else playMusic();});
 // INCOMING!!! warning: first 3 seconds of the tactical-nuke clip (falls back to the synth siren)
-const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
+const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
 // clips are also decoded into WebAudio: an <audio> element started from game code (not from a tap) is blocked on phones,
 // but the WebAudio context, once unlocked by a tap, can play any time (bot airstrikes, end of the intro, ...)
-const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose};
+const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion};
 function loadClips(){if(!AC)return;for(const k in CLIPURL){if(CLIPBUF[k])continue;CLIPBUF[k]=1;
   try{const b64=CLIPURL[k].split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); // decode in memory: no fetch needed
     new Promise((ok,no)=>{const r=AC.decodeAudioData(u.buffer,ok,no);if(r&&r.then)r.then(ok,no);}).then(buf=>{CLIPBUF[k]=buf;}).catch(()=>{delete CLIPBUF[k];});}catch(e){delete CLIPBUF[k];}}}
@@ -1433,7 +1433,7 @@ function finishMatch(w,why){if(G.over)return;if(!G.revealed){G.revealPending=tru
 function endGame(winner,why){
   if(G.over)return;G.over=true;
   setTimeout(()=>{
-    const sp=G.cfg.mode==='sp';const won=winner===0,draw=winner===-1;
+    const sp=G.cfg.mode==='sp';const won=winner===0,draw=winner===-1;G.won=won;
     if(won)playClip('win');else if(!draw)playClip(why==='time'?'timelose':'lose');else sfx('lose'); // lost on time: its own voice line
     $('endTitle').textContent=won?'VICTORY!':draw?'DRAW':'DEFEAT';
     $('endTitle').style.color=won?'#4ade80':draw?'#facc15':'#ff4d6d';
@@ -1705,7 +1705,7 @@ $('pRetry').onclick=()=>{if(G&&G.cfg.lan)return;$('ovPause').classList.remove('s
 $('pQuit').onclick=()=>{if(G&&G.cfg.lan)lanLeave();quitToMenu();};
 function toTankSelect(cfg){pending=Object.assign({},cfg);selTank=cfg.tank;G=null;$('hud').style.display='none';$('pauseBtn').style.display='none';$('ovEnd').classList.remove('show');openTankSelect();}
 $('eRetry').onclick=()=>{if(G&&G.cfg.lan){lanBackToLobby();return;}toTankSelect(G.cfg);};
-$('eMenu').onclick=()=>{if(G&&G.cfg.lan){lanLeave();quitToMenu();return;}const sp=G&&G.cfg.mode==='sp';quitToMenu();if(sp){renderLevels();showScreen('scrLevels');}};
+$('eMenu').onclick=()=>{if(G&&G.cfg.lan){lanLeave();quitToMenu();return;}const sp=G&&G.cfg.mode==='sp',champ=sp&&G.cfg.level===100&&G.won;quitToMenu();if(sp){renderLevels();showScreen('scrLevels');if(champ)setTimeout(()=>playClip('champion'),400);}}; // beat Level 100: victory voice on the map
 $('eDouble').onclick=()=>{if(!lastEarned)return;$('eDouble').disabled=true;showRewardedAd(ok=>{if(!ok){$('eDouble').disabled=false;return;}save.coins+=lastEarned;persist();toast(`🪙 +${lastEarned} bonus coins`);lastEarned=0;$('eDouble').style.display='none';});};
 $('eNext').onclick=()=>toTankSelect(Object.assign({},G.cfg,{level:G.cfg.level+1}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paused&&!G.over&&!G.cfg.lan)togglePause();});
