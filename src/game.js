@@ -255,11 +255,12 @@ let W=0,H=0,DPR=1,T=32;
 // Layout: map is shown rotated (your base at the bottom), camera follows the player, square view of VT x VT tiles
 let AIRB={x:0,y:0,r:28},MINEB={x:0,y:0,r:28},INVB={x:0,y:0,r:26},JR=80,VX=0,VY=0,VW=300,VT=7,camU=7,camV=19,portrait=false,JOY={x:0,y:0},FIRE={x:0,y:0,r:40};
 let SAFE_T=null,CMPL=false,MMR={x:0,y:0,w:0,h:0};
+let SAFE_LR=null;function safeLR(){if(SAFE_LR===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(d);const cs=getComputedStyle(d);SAFE_LR=[parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingRight)||0];d.remove();}return SAFE_LR;}
 function safeTop(){if(SAFE_T===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);SAFE_T=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();}return SAFE_T;}
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
-  portrait=H>W;CMPL=false;const hud=$('hud'),pb=$('pauseBtn');
+  portrait=H>W;CMPL=false;SAFE_LR=null;const hud=$('hud'),pb=$('pauseBtn');
   // split screen / small window = not enough room for battlefield + scoreboard + controls: hide the scoreboard, give the room to the battle
   const compact=false; // (small-window layout switched off)
   document.body.classList.toggle('compact',compact);
@@ -274,17 +275,17 @@ function resize(){
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
     hud.style.top='';pb.style.top='';
     VW=Math.floor(Math.min(H,W-2*Math.max(130,W*.17)));VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
-    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};JOY.y=Math.min(H-JR-12,H*.64);placeGroup();fitJoy();}
+    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12+safeLR()[0],side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};JOY.y=Math.min(H-JR-12,H*.64);placeGroup();fitJoy();}
   setViewTiles();
 }
 // landscape: keep the joystick below the scoreboard (never under the player icons)
 function placeHudR(){const r=$('hudR');if(!r||portrait)return;
-  const left=Math.max(VX+VW+8,MMR.x+MMR.w+8),top=8;r.style.left=left+'px';r.style.top=top+'px';const w=W-left-8;r.style.width=w+'px';r.style.transform='';r.style.transformOrigin='top center';
+  const left=Math.max(VX+VW+8,MMR.x+MMR.w+8),top=8;r.style.left=left+'px';r.style.top=top+'px';const w=W-left-8-safeLR()[1];r.style.width=w+'px';r.style.transform='';r.style.transformOrigin='top center';
   const need=Math.max(...[...r.children].map(c=>c.scrollWidth));if(need>w)r.style.transform='scale('+(w/need).toFixed(3)+')';}
 // landscape: the whole FIRE + power-up group is centred in the right panel, its middle level with the joystick's middle
 let GTOP=0;
 function placeGroup(){if(CMPL)return;const r=FIRE.r,br=r*.5,d=r*2.13,pl=portrait?JOY.x+JR+8:VX+VW,side=W-pl;
-  FIRE.x=Math.min(W-r-10,pl+side/2-(r-d-br)/2);FIRE.y=Math.min(H-r-10,JOY.y-(r-d-br)/2);ringButtons(portrait?GTOP:VY,H-6,W-6,pl+6);}
+  FIRE.x=Math.min(W-r-10-safeLR()[1],pl+side/2-(r-d-br)/2);FIRE.y=Math.min(H-r-10,JOY.y-(r-d-br)/2);ringButtons(portrait?GTOP:VY,H-6,W-6-safeLR()[1],pl+6);}
 function fitJoy(){placeHudR();if(portrait||!JOY)return;const h=$('hud');if(!h||getComputedStyle(h).display==='none')return;
   const hb=h.getBoundingClientRect().bottom;if(!hb)return;const room=H-hb-8;
   JR=Math.max(42,Math.min(JR,(room-12)/2));JOY.y=Math.max(hb+JR+6,Math.min(H-JR-10,JOY.y));placeGroup();}
@@ -939,15 +940,21 @@ cv.addEventListener('touchstart',e=>{audioInit();if(!G||G.paused||G.over)return;
     else if(Math.hypot(tc.clientX-MINEB.x,tc.clientY-MINEB.y)<MINEB.r+8){act('mine');}
     else if(Math.hypot(tc.clientX-INVB.x,tc.clientY-INVB.y)<INVB.r+8){act('invis');}
     else if(tc.clientX>splitX()){input.fireId=tc.identifier;fireDown();}
-    else if(!input.joy&&tc.clientX<=splitX()){input.joy={id:tc.identifier,ox:JOY.x,oy:JOY.y,x:tc.clientX,y:tc.clientY};const d=readPlayer().d;if(d>=0){input.queued=d;input.qT=1.5;}}}
+    else if(!input.joy&&tc.clientX<=splitX()){input.joy={id:tc.identifier,ox:JOY.x,oy:JOY.y,x:tc.clientX,y:tc.clientY};joyFollow(input.joy,true);const d=readPlayer().d;if(d>=0){input.queued=d;input.qT=1.5;}}}
 },{passive:false});
-cv.addEventListener('touchmove',e=>{e.preventDefault();for(const tc of e.changedTouches){if(input.joy&&tc.identifier===input.joy.id){input.joy.x=tc.clientX;input.joy.y=tc.clientY;{const d=readPlayer().d;if(d>=0){input.queued=d;input.qT=1.5;}}}}},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();for(const tc of e.changedTouches){if(input.joy&&tc.identifier===input.joy.id){input.joy.x=tc.clientX;input.joy.y=tc.clientY;joyFollow(input.joy);{const d=readPlayer().d;if(d>=0){input.queued=d;input.qT=1.5;}}}}},{passive:false});
 function tend(e){for(const tc of e.changedTouches){if(input.joy&&tc.identifier===input.joy.id)input.joy=null;if(tc.identifier===input.fireId){input.fireId=null;fireUp();}}}
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 // mouse (desktop testing)
 cv.addEventListener('mousedown',e=>{audioInit();if(!G||G.paused||G.over)return;if(!G.cut&&e.clientX>=VX&&e.clientX<=VX+VW&&e.clientY>=VY&&e.clientY<=VY+VW){togglePause();$('pRetry').style.display=G.cfg.lan?'none':'';return;}if(e.clientX>splitX())fireDown();else input.joy={id:'m',ox:JOY.x,oy:JOY.y,x:e.clientX,y:e.clientY};});
 addEventListener('mousemove',e=>{if(input.joy&&input.joy.id==='m'){input.joy.x=e.clientX;input.joy.y=e.clientY;}});
 addEventListener('mouseup',()=>{if(input.charging)fireUp();if(input.joy&&input.joy.id==='m')input.joy=null;});
+// the joystick follows the thumb a little: its centre may drift up to 40% of its radius from home,
+// so a thumb that lands off-centre or slides past the rim still steers cleanly (it never wanders off)
+function joyFollow(j,start){const lim=JR*.4,hx=JOY.x,hy=JOY.y;
+  if(start){const dx=j.x-hx,dy=j.y-hy,L=Math.hypot(dx,dy),k=L>lim?lim/L:1;j.ox=hx+dx*k;j.oy=hy+dy*k;return;}
+  const dx=j.x-j.ox,dy=j.y-j.oy,L=Math.hypot(dx,dy);if(L<=JR)return; // finger past the rim: pull the centre along behind it
+  j.ox+=dx*(1-JR/L);j.oy+=dy*(1-JR/L);const ex=j.ox-hx,ey=j.oy-hy,E=Math.hypot(ex,ey);if(E>lim){j.ox=hx+ex*lim/E;j.oy=hy+ey*lim/E;}}
 function readPlayer(){
   let d=-1,keep=-1;
   if(input.joy){const dx=input.joy.x-input.joy.ox,dy=input.joy.y-input.joy.oy,ax=Math.abs(dx),ay=Math.abs(dy);
@@ -1014,7 +1021,11 @@ function update(dt){
   G.time+=dt;G.shake=Math.max(0,G.shake-dt);
   for(const t of G.tanks){
     if(!t.alive){if(t.lives>0){t.respawnT-=dt;if(t.respawnT<=0){const sp=SPAWN[t.team][t.slot];t.x=sp[0];t.y=sp[1];
-      if(tankBlocked(t,t.x,t.y)){ /* wait until spawn clear */ t.respawnT=.3;} else {if(t.nextDef){t.def=t.nextDef;t.w=weapon(t.def);t.nextDef=null;t.ai.path=[];}t.stars=0;t.maxHp=Math.round(t.def.gHP*(t.team===1?G.eMul:1));if(t.isPlayer)sfx('spawn');t.ai.defRoll=Math.random()<.75;t.alive=true;t.hp=t.maxHp;t.shieldT=3;t.dir=t.team?3:1;t.ang=t.dir*Math.PI/2;t.vel=0;t.ai.path=[];}}}continue;}
+      if(tankBlocked(t,t.x,t.y)){ /* spawn point covered (shield blocks, base wall, a tank): use the nearest free spot */
+        let best=null;for(let r=1;r<=6&&!best;r++)for(let dx=-r;dx<=r&&!best;dx++)for(let dy=-r;dy<=r;dy++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
+          const nx=sp[0]+dx,ny=sp[1]+dy;if(!tankBlocked(t,nx,ny)){best=[nx,ny];break;}}
+        if(best){t.x=best[0];t.y=best[1];}}
+      if(tankBlocked(t,t.x,t.y)){ /* nowhere free yet: try again shortly */ t.respawnT=.3;} else {if(t.nextDef){t.def=t.nextDef;t.w=weapon(t.def);t.nextDef=null;t.ai.path=[];}t.stars=0;t.maxHp=Math.round(t.def.gHP*(t.team===1?G.eMul:1));if(t.isPlayer)sfx('spawn');t.ai.defRoll=Math.random()<.75;t.alive=true;t.hp=t.maxHp;t.shieldT=3;t.dir=t.team?3:1;t.ang=t.dir*Math.PI/2;t.vel=0;t.ai.path=[];}}}continue;}
     {const tg=t.dir*Math.PI/2;t.ang=t.ang===undefined?tg:t.ang;let df=((tg-t.ang)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;t.ang+=df*Math.min(1,dt*22);}
     if(t.puff>0)t.puff=Math.max(0,t.puff-dt*5.5);
     t.cool-=dt;t.shieldT-=dt;t.rapidT-=dt;t.slowT-=dt;t.stunT-=dt;t.frozenT-=dt;t.speedT-=dt;t.invisT-=dt;t.bigShield-=dt;t.revealT=(t.revealT||0)-dt;t.flash-=dt;
