@@ -1093,7 +1093,7 @@ function update(dt){
       const w=k0!==k1?(k0>k1?0:1):Math.abs(d0-d1)>1e-6?(d0>d1?0:1):-1;
       if(w>=0)finishMatch(w,'time');
       else{G.sudden=true;note('⚡ SUDDEN DEATH! First kill wins','C');sfx('siren');}}} // still tied: sudden death
-  if(!G.revealed&&!G.revealPending&&(teamKills(0)+teamKills(1)>=10||G.time>=REVEAL_T)){G.revealPending=true;startCut('Bases are now visible',revealBases);playClip('reveal');}
+  if(!G.revealed&&!G.revealPending&&(teamKills(0)+teamKills(1)>=10||G.time>=REVEAL_T)){G.revealPending=true;startCut('Bases are now visible.\nYou have 3 minutes to destroy the enemy!',revealBases);playClip('reveal');}
   if(G.mineShout>0)G.mineShout-=dt;
   updateBaseBoom(dt);updateFx(dt);updateStrikes(dt);updateMines(dt);
   for(const bs of G.bases){bs.flash=Math.max(0,bs.flash-dt);}
@@ -1499,7 +1499,7 @@ function drawCut(){
   }
   // message on black, in the middle of the gap
   if(e>.3){const a=Math.min(1,(e-.3)/.4);const fs=Math.max(18,Math.min(W,H)*.064);ctx.font=`900 ${fs}px "Trebuchet MS",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-    const words=C.text.split(' '),lines=[];let cur='';for(const w of words){const tst=cur?cur+' '+w:w;if(ctx.measureText(tst).width>W*.78&&cur){lines.push(cur);cur=w;}else cur=tst;}lines.push(cur);
+    const lines=[];for(const para of C.text.split('\n')){let cur='';for(const w of para.split(' ')){const tst=cur?cur+' '+w:w;if(ctx.measureText(tst).width>W*.78&&cur){lines.push(cur);cur=w;}else cur=tst;}lines.push(cur);} // \n = forced line break
     const bw=Math.min(W*.9,Math.max(...lines.map(l=>ctx.measureText(l).width))+fs*1.6),bh=lines.length*fs*1.25+fs*1.2;
     ctx.globalAlpha=a;ctx.fillStyle='#000';roundRect(W/2-bw/2,H/2-bh/2,bw,bh,14);ctx.fill();ctx.strokeStyle='#facc15';ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle='#facc15';ctx.shadowColor='rgba(250,204,21,.5)';ctx.shadowBlur=16;lines.forEach((ln,i)=>ctx.fillText(ln,W/2,H/2+(i-(lines.length-1)/2)*fs*1.25));ctx.shadowBlur=0;ctx.globalAlpha=1;}
