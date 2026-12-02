@@ -270,7 +270,7 @@ function resize(){
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
     hud.style.top='';pb.style.top='';
     VW=Math.floor(Math.min(H,W-2*Math.max(130,W*.17)));VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
-    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};FIRE.y=Math.max(H*.62,H-FIRE.r-22)-H*.08; /* raised a bit */ringButtons(VY,H-6,W-6,VX+VW+6);fitJoy();}
+    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};FIRE.y=Math.max(H*.62,H-FIRE.r-22)-H*.08; /* raised a bit */JOY.y=FIRE.y; /* joystick and FIRE on the same level */ringButtons(VY,H-6,W-6,VX+VW+6);fitJoy();}
   setViewTiles();
 }
 // landscape: keep the joystick below the scoreboard (never under the player icons)
@@ -279,7 +279,7 @@ function placeHudR(){const r=$('hudR');if(!r||portrait)return;
   const need=Math.max(...[...r.children].map(c=>c.scrollWidth));if(need>w)r.style.transform='scale('+(w/need).toFixed(3)+')';}
 function fitJoy(){placeHudR();if(portrait||!JOY)return;const h=$('hud');if(!h||getComputedStyle(h).display==='none')return;
   const hb=h.getBoundingClientRect().bottom;if(!hb)return;const room=H-hb-8;
-  JR=Math.max(42,Math.min(JR,(room-12)/2));JOY.y=Math.max(hb+JR+6,Math.min(H-JR-10,JOY.y));}
+  JR=Math.max(42,Math.min(JR,(room-12)/2));JOY.y=Math.max(hb+JR+6,Math.min(H-JR-10,JOY.y));FIRE.y=JOY.y;ringButtons(VY,H-6,W-6,VX+VW+6);}
 // the three power-up buttons sit on an arc around FIRE (left, up-left, up), kept inside the controls area
 function ringButtons(top,bottom,right,left){
   const br=Math.max(20,Math.min(25,FIRE.r*.56)),d=FIRE.r+br+26; // roomier spacing between the buttons
@@ -1433,7 +1433,7 @@ function updateHud(){
   const mid=G.sudden?'⚡ SUDDEN DEATH':G.revealed?`${title} · ⏱${clock}`:`🎯 ${Math.max(0,10-kills(0)-kills(1))} kills / ${Math.floor(Math.max(0,REVEAL_T-G.time)/60)}:${String(Math.floor(Math.max(0,REVEAL_T-G.time)%60)).padStart(2,'0')}`;
   const H=$('hud');
   if(H._g!==G||H._p!==portrait){H._g=G;setTimeout(fitJoy,50); // build once per battle; tank pictures are set once, only the badges change
-    H.innerHTML=portrait?`<span class="hs0" id="hs0"></span><span class="hmid" id="hmid"></span><span class="hs1" id="hs1"></span><span class="hpl hp0" id="hpl0"></span><span class="hpl hp1" id="hpl1"></span>`
+    H.innerHTML=portrait?`<span class="hs0" id="hs0"></span><span class="hmid" id="hmid"></span><span class="hs1" id="hs1"></span><i class="hbrk"></i><span class="hpl hp0" id="hpl0"></span><span class="hpl hp1" id="hpl1"></span>`
       :`<span class="hs0" id="hs0"></span><span class="hpl hp0" id="hpl0"></span><span class="hmid" id="hmid"></span><div id="hudR"><span class="hs1" id="hs1"></span><span class="hpl hp1" id="hpl1"></span></div>`; // landscape: RED goes to the right side
     H._p=portrait;
     for(const tm of [0,1])$('hpl'+tm).innerHTML=G.tanks.map((t,i)=>t.team!==tm?'':`<i class="pc" id="pc${i}" style="border-color:${TEAM_COL[tm]}"><img src="${SPRITES[t.def.id].top}" alt=""><b id="pb${i}"></b><s class="php"><u id="ph${i}"></u></s></i>`).join('');
