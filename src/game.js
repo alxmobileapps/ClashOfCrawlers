@@ -250,7 +250,7 @@ const cv=$('game'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,T=32;
 // Layout: map is shown rotated (your base at the bottom), camera follows the player, square view of VT x VT tiles
 let AIRB={x:0,y:0,r:28},MINEB={x:0,y:0,r:28},INVB={x:0,y:0,r:26},JR=80,VX=0,VY=0,VW=300,VT=7,camU=7,camV=19,portrait=false,JOY={x:0,y:0},FIRE={x:0,y:0,r:40};
-let SAFE_T=null,CMPL=false;
+let SAFE_T=null,CMPL=false,MMR={x:0,y:0,w:0,h:0};
 function safeTop(){if(SAFE_T===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);SAFE_T=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();}return SAFE_T;}
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
@@ -274,7 +274,10 @@ function resize(){
   setViewTiles();
 }
 // landscape: keep the joystick below the scoreboard (never under the player icons)
-function fitJoy(){if(portrait||!JOY)return;const h=$('hud');if(!h||getComputedStyle(h).display==='none')return;
+function placeHudR(){const r=$('hudR');if(!r||portrait)return;const pb=$('pauseBtn').getBoundingClientRect();
+  const left=Math.max(VX+VW+8,MMR.x+MMR.w+8),top=(pb.bottom||50)+8;r.style.left=left+'px';r.style.top=top+'px';const w=W-left-8;r.style.width=w+'px';r.style.transform='';r.style.transformOrigin='top center';
+  const need=Math.max(...[...r.children].map(c=>c.scrollWidth));if(need>w)r.style.transform='scale('+(w/need).toFixed(3)+')';}
+function fitJoy(){placeHudR();if(portrait||!JOY)return;const h=$('hud');if(!h||getComputedStyle(h).display==='none')return;
   const hb=h.getBoundingClientRect().bottom;if(!hb)return;const room=H-hb-8;
   JR=Math.max(42,Math.min(JR,(room-12)/2));JOY.y=Math.max(hb+JR+6,Math.min(H-JR-10,JOY.y));}
 // the three power-up buttons sit on an arc around FIRE (left, up-left, up), kept inside the controls area
@@ -1240,7 +1243,9 @@ function drawMinimap(){
   if(portrait||CMPL)m=Math.max(2,Math.floor(Math.min(VW*.3/COLS,VW*.2/ROWS)));
   else{const side=W-VX-VW-10,top=2,bot=Math.min(AIRB.y-AIRB.r,INVB.y-INVB.r)-10;m=Math.max(1.5,Math.min((side-16)/ROWS,(bot-top)/COLS,6));}
   const mw=Math.round(ROWS*m),mh=Math.round(COLS*m);
+  MMR={x:0,y:0,w:0,h:0};
   if(CMPL){mx=VX+6;my=VY+6;}else if(portrait){mx=VX+VW-mw-6;my=VY+6;}else{mx=VX+VW+2;my=2;} // landscape: right beside the battle area, flush with the top edge
+  MMR={x:mx,y:my,w:mw,h:mh};
   if(!mini||G.dirty2||miniT<=0){miniT=.3;G.dirty2=0;mini=mini||document.createElement('canvas');const cm=4;mini.width=ROWS*cm;mini.height=COLS*cm;const c=mini.getContext('2d');const th=G.m.theme;
     const col={[E]:th.g,[BR]:th.b,[ST]:'#64748b',[WA]:th.w,[BU]:th.u,[SH]:'#1e3a8a',[BASE]:'#fff'};
     for(let r=0;r<ROWS;r++)for(let x=0;x<COLS;x++){const v=G.m.g[idx(x,r)];c.fillStyle=v===BASE?TEAM_COL[x<COLS/2?0:1]:col[v];c.fillRect(r*cm,(COLS-1-x)*cm,cm,cm);}}
@@ -1426,8 +1431,10 @@ function updateHud(){
   const ml=Math.max(0,MATCH_T-G.time),clock=`${Math.floor(ml/60)}:${String(Math.floor(ml%60)).padStart(2,'0')}`;
   const mid=G.sudden?'⚡ SUDDEN DEATH':G.revealed?`${title} · ⏱${clock}`:`🎯 ${Math.max(0,10-kills(0)-kills(1))} kills / ${Math.floor(Math.max(0,REVEAL_T-G.time)/60)}:${String(Math.floor(Math.max(0,REVEAL_T-G.time)%60)).padStart(2,'0')}`;
   const H=$('hud');
-  if(H._g!==G){H._g=G;setTimeout(fitJoy,0); // build once per battle; tank pictures are set once, only the badges change
-    H.innerHTML=`<span class="hs0" id="hs0"></span><span class="hmid" id="hmid"></span><span class="hs1" id="hs1"></span><span class="hpl hp0" id="hpl0"></span><span class="hpl hp1" id="hpl1"></span>`;
+  if(H._g!==G||H._p!==portrait){H._g=G;setTimeout(fitJoy,50); // build once per battle; tank pictures are set once, only the badges change
+    H.innerHTML=portrait?`<span class="hs0" id="hs0"></span><span class="hmid" id="hmid"></span><span class="hs1" id="hs1"></span><span class="hpl hp0" id="hpl0"></span><span class="hpl hp1" id="hpl1"></span>`
+      :`<span class="hs0" id="hs0"></span><span class="hpl hp0" id="hpl0"></span><span class="hmid" id="hmid"></span><div id="hudR"><span class="hs1" id="hs1"></span><span class="hpl hp1" id="hpl1"></span></div>`; // landscape: RED goes to the right side
+    H._p=portrait;
     for(const tm of [0,1])$('hpl'+tm).innerHTML=G.tanks.map((t,i)=>t.team!==tm?'':`<i class="pc" id="pc${i}" style="border-color:${TEAM_COL[tm]}"><img src="${SPRITES[t.def.id].top}" alt=""><b id="pb${i}"></b><s class="php"><u id="ph${i}"></u></s></i>`).join('');
     }
   $('hs0').innerHTML=`<span style="color:${TEAM_COL[0]}">BLUE ${bar(0)} 💀${kills(0)}</span>`;$('hmid').textContent=mid;
