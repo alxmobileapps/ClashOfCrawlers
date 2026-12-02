@@ -125,6 +125,27 @@ const WORLD=[
  ['Oshikai',['Cloudrest','Windmere','Aeroburg','Nimbus Peak','Featherfall','Galecrest','Zephyr Hold','Stormwatch','Highspire','Skyreach']],
  ['Pyranth',['Emberdusk','Crimson Mesa','Sundown Fort','Twilight Keep','Scarlet Basin','Last Light','Nightfall Gate','Duskmoor','Obsidian Throne','Ironcrown Citadel']],
 ];
+WORLD.push(
+ ['Glenmarrow',['Rookfield','Ashgrove','Bellmere','Thornwick','Larkspire','Elderholt','Wrenford','Mossgate','Briarcrest','Kingsmoor']],
+ ['Goldmere',['Harvestmoor','Wheatcross','Sunfield','Barleybrook','Haybridge','Millstone','Goldenrod','Cornwall Keep','Grainspire','Crown Meadow']],
+ ['Thornvale',['Briarwood','Hollowfen','Deepbough','Ivyreach','Rootmere','Mossdeep','Fernhold','Canopy Rise','Wildtangle','Verdant Throne']],
+ ['Sunmarch',['Dunecastle','Sandspire','Mirage Wells','Palmhaven','Scorchfield','Oasis Gate','Cinderdune','Sunbaked Hold','Amber Sands','Sultan Rock']],
+ ['Isleguard',['Seawatch','Gullrock','Reefward','Saltmarsh','Tidemoor','Breakwater','Cliffholm','Wavecrest','Isle Bastion','Harbor Crown']],
+ ['Frostmere',['Greystone','Slatepeak','Granite Hall','Shalecross','Cobblecrag','Ironpeak','Stonewatch','Cragmoor','Basalt Gate','Silverspire']],
+ ['Mystral',['Starbloom','Runefall','Moonveil','Arcane Glade','Wisperwood','Crystal Hollow','Spellmere','Lumen Falls','Halo Keep','Astral Spire']],
+ ['Emberfell',['Ashmark','Cinderhold','Magmaw','Scorchpeak','Lavafall','Brimstone','Smoulder Gate','Pyre Rock','Flamecrown','Inferno Keep']],
+ ['Amethra',['Violet Pass','Shadowpeak','Duskvale','Nightcrag','Plum Ridge','Gloomhold','Twilight Fang','Umber Gate','Raven Spire','Dread Citadel']],
+ ['Crownhold',['Heraldry','Lionsgate','Regal Point','Valor Hill','Banner Rock','Knightsreach','Throneward','High Bastion','Royal Ascent','Valtoria Crown']],
+ ['Greenhaze',['Smogfield','Pipeworks','Chimney Row','Coalbank','Ventmouth','Sludgewater','Tarpit','Ironmoss','Gasworks','Refinery Nine']],
+ ['Rustcanyon',['Rivetgorge','Oxide Mesa','Scrapcliff','Copper Rift','Rustwater','Boltcrag','Gearfall','Slag Bluff','Cog Canyon','Foundry Rim']],
+ ['Verdigris',['Pistonvale','Steamhill','Bellows','Valvehold','Pressure Flats','Turbine Field','Boilerton','Crankshaft','Exhaust Ridge','Steamforge']],
+ ['Cryoforge',['Coldsteel','Icemill','Frostworks','Chillgate','Frozen Rig','Glacial Plant','Snowstack','Rime Foundry','Hailworks','Polar Forge']],
+ ['Bridgeport',['Girder Bay','Span Point','Cablestay','Trestle Isle','Rivet Strait','Pier Nine','Dockside','Crane Harbor','Suspension Key','Steel Arch']],
+ ['Oilreach',['Derrick Point','Wellhead','Pumpjack','Crude Isle','Rigwatch','Pipeline Bay','Drill Shoal','Tanker Reach','Flare Stack','Black Gold']],
+ ['Ashgrey',['Cinder Flats','Soot Hill','Smokestack','Ash Quarry','Grimeworks','Charcoal Pit','Dustbowl','Furnace Row','Clinker Hill','Ashen Works']],
+ ['Scarlethaze',['Redsmelt','Rubycoke','Crimson Mill','Ember Yard','Hotplate','Glowworks','Scarlet Forge','Kiln Valley','Searing Flats','Red Crucible']],
+ ['Vulkhan',['Lava Mill','Magma Works','Caldera Gate','Pyroclast','Obsidian Pit','Sulfur Springs','Firebreak','Ember Crown','Volcan Forge','Mount Vulkhan']],
+ ['Ironheart',['Steelgate','Anvil Square','Hammerfall','Molten Core','Crucible Hall','Forge Throne','Iron Bastion','Titan Works','Overseer Tower','Ferraxia Core']]);
 const cityOf=L=>WORLD[Math.floor((L-1)/10)][1][(L-1)%10];
 const regionOf=L=>WORLD[Math.floor((L-1)/10)][0];
 // ================= THEMES (bright) =================
@@ -348,7 +369,7 @@ function makeWave(cfg){
   const pick=(a,b)=>{for(let k=0;k<30;k++){const i=Math.max(0,Math.min(NT-1,a+Math.floor(R()*(b-a+1))));if(!used.has(i)){used.add(i);return i;}}
     for(let d=0;d<NT;d++)for(const i of [a+d,a-d])if(i>=0&&i<NT&&!used.has(i)){used.add(i);return i;}};
   let ix;
-  if(cfg.mode==='sp'){const t=Math.round((cfg.level-1)/99*(NT-1));ix=[pick(t-6,t-1),pick(t-3,t+2),pick(t-1,t+4)].sort((a,b)=>a-b);}
+  if(cfg.mode==='sp'){const t=cfg.level>100?NT-1-((cfg.level*7)%9):Math.round((cfg.level-1)/99*(NT-1)); /* past Level 100: mostly the top-tier tanks */ix=[pick(t-6,t-1),pick(t-3,t+2),pick(t-1,t+4)].sort((a,b)=>a-b);}
   else ix=[pick(0,NT-1),pick(0,NT-1),pick(0,NT-1)].sort((a,b)=>a-b);
   const counts=[10,5,5];const list=[];
   ix.forEach((i,k)=>{for(let n=0;n<counts[k];n++)list.push({id:ORDER[i],w:k*.45+R()});});
@@ -390,7 +411,7 @@ function startGame(cfg){
     if(t.team===1){t.ai.skill=foeSkill;if(save.ai==='elite')t.ai.elite=true;} // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
     else{t.ai.skill=Math.max(.55,skill,foeSkill-.25);if(save.ai==='elite')t.ai.elite=true;}} // ally: Elite tricks on Elite, but aims clearly worse than the enemy bots // Elite: sharp from Level 1, plus dodging, lining up shots and grabbing power-ups
   // enemy HP/damage: eased in over the first 30 levels (60% -> 100%), then +0.5% per level
-  const eMul=cfg.mode==='sp'?(L<30?.6+.4*(L-1)/29:1)*(1+.005*(L-1)):1;
+  const eMul=cfg.mode==='sp'?(L<30?.6+.4*(L-1)/29:1)*(1+.005*(Math.min(L,100)-1))*(L>200?1.2:L>100?1.1:1):1; // Valtoria +10%, Ferraxia +20% enemy HP & damage
   for(const t of tanks)if(t.team===1){t.maxHp=t.hp=Math.round(t.def.gHP*eMul);}
   G={cfg,m,tanks,player:pl,aiDmg:AIL.dmg,botCharge:{rookie:0,veteran:.35,elite:.55}[save.ai]||0,eMul,queue:wave?wave.queue:null,waveTotal:wave?20:0,waveRefill:()=>{const q=[];for(const tp of wave.types)for(let n=0;n<tp.n;n++)q.push(tp.id);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}return q;},waveTypes:wave?wave.types:null,bullets:[],parts:[],powers:[],pwT:5.5,revealed:false,bases:[0,1].map(tm=>({hp:10000,max:10000,team:tm,sh:0,shMax:0,lastHit:-99,hits:[],defUntil:0,flash:0})),fort:[0,0],sight:[0,0],
      shieldHit:[],beams:[],bolts:[],strikes:[],mines:[],over:false,paused:false,time:0,shake:0,dirty:1,layer:null,top:null,msgT:0,msg:''};
@@ -1448,7 +1469,7 @@ function endGame(winner,why){
     let dia=0;const prevStars=sp?(save.stars[G.cfg.level]||0):0,replay=sp&&save.cleared>=G.cfg.level;
     if(sp&&won){const L=G.cfg.level;const before=save.cleared;if(stars===3&&(save.stars[L]||0)<3)dia+=1; // first 3★ on a level: +1 💎
       save.cleared=Math.max(save.cleared,L);save.stars[L]=Math.max(save.stars[L]||0,stars);
-      for(let k=10;k<=100;k+=10)if(before<k&&save.cleared>=k)dia+=5; // every 10 levels cleared: +5 💎
+      for(let k=10;k<=300;k+=10)if(before<k&&save.cleared>=k)dia+=5; // every 10 levels cleared: +5 💎
       save.diamonds+=dia;persist();
       const nu=TANKS.filter(t=>t.unlock>before&&t.unlock<=save.cleared);if(nu.length)msg+=`<br><b style="color:#ffd34d">NEW TANK UNLOCKED: ${nu.map(t=>t.name).join(', ')}!</b><br><small>Buy it with coins or watch an ad to use it.</small>`;}
     dmTrack('play');if(won)dmTrack('win');if(sp&&won)dmTrack('star',stars);
@@ -1461,7 +1482,7 @@ function endGame(winner,why){
     save.coins+=earned;persist();
     lastEarned=earned;$('eDouble').style.display='inline-block';$('eDouble').disabled=false;$('eDouble').textContent=`📺 Watch ad · 2x coins (+${earned})`;
     $('endMsg').innerHTML=msg+`<br><b class="coinWin">🪙 +${earned} coins</b>${aiMul>1?` <small>(${save.ai==='elite'?'Elite':'Veteran'} bonus ×${aiMul})</small>`:''}${mvpMe?' <b class="coinWin">· 🏅 MVP +100</b>':''}${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
-    $('eNext').style.display=sp&&won&&G.cfg.level<100?'inline-block':'none';
+    $('eNext').style.display=sp&&won&&G.cfg.level<300?'inline-block':'none';
     $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
   },why==='base'?2900:1100);
@@ -1532,31 +1553,51 @@ $('tmCancel').onclick=()=>$('tankModal').classList.remove('show');
 $('tankModal').onclick=e=>{if(e.target.id==='tankModal')$('tankModal').classList.remove('show');};
 const WM_SEQ=[[258, 142, 0, 0], [212, 124, 0, 0], [162, 136, 0, 0], [118, 164, 0, 0], [76, 204, 0, 0], [96, 248, 0, 0], [148, 282, 0, 0], [212, 296, 0, 0], [264, 286, 0, 0], [291, 182, 0, 0], [596, 202, 0, 1], [542, 164, 1, 0], [394, 160, 0, 0], [364, 194, 0, 0], [364, 238, 0, 0], [386, 278, 0, 0], [430, 308, 0, 0], [480, 314, 0, 0], [526, 300, 0, 0], [576, 294, 0, 0], [612, 284, 0, 0], [502, 402, 0, 1], [556, 374, 0, 0], [628, 362, 0, 0], [704, 378, 0, 0], [758, 410, 0, 0], [782, 454, 0, 0], [756, 492, 0, 0], [686, 508, 0, 0], [600, 512, 1, 0], [522, 502, 0, 0], [478, 463, 0, 0], [154, 606, 0, 1], [214, 620, 1, 0], [278, 616, 0, 0], [330, 602, 0, 0], [364, 558, 0, 0], [340, 498, 0, 0], [290, 456, 0, 0], [226, 444, 0, 0], [154, 454, 0, 0], [110, 482, 0, 0], [97, 578, 0, 0], [138, 698, 0, 1], [198, 678, 0, 0], [280, 686, 0, 0], [344, 708, 0, 0], [388, 750, 0, 0], [404, 802, 0, 0], [350, 838, 0, 0], [278, 844, 0, 0], [198, 832, 1, 0], [132, 810, 0, 0], [94, 761, 0, 0], [650, 756, 0, 1], [734, 738, 0, 0], [824, 738, 0, 0], [898, 762, 0, 0], [948, 818, 0, 0], [902, 870, 0, 0], [824, 888, 0, 0], [730, 888, 0, 0], [658, 872, 0, 0], [607, 838, 0, 0], [700, 676, 0, 1], [774, 690, 1, 0], [866, 684, 0, 0], [940, 664, 0, 0], [988, 624, 0, 0], [962, 570, 0, 0], [900, 534, 0, 0], [820, 522, 0, 0], [744, 536, 0, 0], [682, 568, 0, 0], [637, 649, 0, 0], [1080, 302, 0, 1], [1020, 314, 0, 0], [954, 312, 0, 0], [894, 296, 0, 0], [854, 254, 0, 0], [864, 206, 0, 0], [910, 166, 0, 0], [966, 154, 0, 0], [1026, 170, 0, 0], [1128, 284, 0, 0], [1234, 222, 0, 1], [1272, 178, 0, 0], [1338, 166, 0, 0], [1410, 178, 0, 0], [1466, 214, 0, 0], [1484, 272, 0, 0], [1466, 322, 0, 0], [1396, 350, 0, 0], [1318, 352, 0, 0], [1254, 328, 1, 0], [1216, 283, 0, 0], [1198, 632, 0, 1], [1270, 620, 0, 0], [1350, 626, 0, 0], [1428, 670, 0, 0], [1442, 736, 0, 0], [1402, 778, 0, 0], [1324, 796, 0, 0], [1230, 794, 0, 0], [1158, 770, 1, 0], [1114, 726, 0, 0], [1137, 680, 0, 0]]; // [x,y,waypoint,jumpFromPrevRegion] along the road, on the world map art (1536x1024)
 const WM_NODES=WM_SEQ.filter(p=>!p[2]),WM_COVER=WM_SEQ.filter(p=>p[2]);
+// maps 2 & 3: 10 regions each, 9 stops ringed around the region's castle + the boss level at the castle
+function ringSeq(anchors){const seq=[];let prev=null;
+  anchors.forEach(([ax,ay,rx,ry],ri)=>{const a0=prev?Math.atan2(prev[1]-ay,prev[0]-ax):Math.PI*.8;
+    for(let i=0;i<9;i++){const a=a0+i*(5.0/8);seq.push([Math.round(ax+Math.cos(a)*rx),Math.round(ay+Math.sin(a)*ry),0,i===0&&ri>0?1:0]);}
+    seq.push([ax,ay+26,0,0]);prev=[ax,ay];});return seq;}
+const WMAPS=[
+ {name:'Terravex',img:()=>window.WORLDMAP,w:1536,h:1024,seq:WM_SEQ,nodes:WM_NODES,cover:WM_COVER},
+ {name:'Valtoria',img:()=>ASSETS.worldmap2,w:1448,h:1086,seq:ringSeq([[395,735,105,75],[230,530,120,80],[265,325,130,68],[705,330,130,80],[955,540,120,70],[670,715,125,80],[1110,760,120,60],[1260,560,95,80],[1250,315,110,80],[370,152,165,40]])},
+ {name:'Ferraxia',img:()=>ASSETS.worldmap3,w:1448,h:1086,seq:ringSeq([[235,748,125,52],[290,560,130,65],[240,370,120,70],[300,180,130,70],[650,790,120,55],[1080,790,130,60],[740,610,130,75],[1200,540,120,80],[1200,240,120,80],[790,430,120,70]])}];
+WMAPS.forEach(m=>{if(!m.nodes){m.nodes=m.seq;m.cover=[];}});
+let mapView=null; // which world map the level screen shows
 function renderLevels(){
-  let total=0;const next=Math.min(100,save.cleared+1);
+  const next=Math.min(300,save.cleared+1),maxMap=Math.min(2,Math.floor(save.cleared/100));
+  if(mapView===null||mapView>maxMap)mapView=Math.min(maxMap,save.mapView||0); // a new map is only shown after tapping "Move to the next map"
+  const M=WMAPS[mapView],off=mapView*100;let total=0;
   const star=(r)=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.48:r;d+=(i?'L':'M')+(Math.cos(a)*q).toFixed(1)+','+(Math.sin(a)*q).toFixed(1);}return d+'Z';};
-  let road='',done='',lvAt=0;const lvl=[];for(const p of WM_SEQ){lvAt+=p[2]?0:1;lvl.push(p[2]?lvAt+1:lvAt);}
-  for(let i=1;i<WM_SEQ.length;i++){const [x0,y0]=WM_SEQ[i-1],[x1,y1,,jump]=WM_SEQ[i];let d;
+  let road='',done='',lvAt=off;const lvl=[];for(const p of M.seq){lvAt+=p[2]?0:1;lvl.push(p[2]?lvAt+1:lvAt);}
+  for(let i=1;i<M.seq.length;i++){const [x0,y0]=M.seq[i-1],[x1,y1,,jump]=M.seq[i];let d;
     if(jump){const mx=(x0+x1)/2,my=(y0+y1)/2,dx=x1-x0,dy=y1-y0,k=.22;d=`M${x0},${y0}Q${mx-dy*k},${my+dx*k} ${x1},${y1}`;}else d=`M${x0},${y0}L${x1},${y1}`;
     if(lvl[i]<=next)done+=d;else road+=`<path d="${d}" class="rd${jump?' sea':''}"/>`;}
   let nodes=`${road}<path d="${done}" class="rdd"/>`;
-  for(const [x,y] of WM_COVER)nodes+=`<g transform="translate(${x},${y})"><circle r="14" fill="#3b2412" stroke="#d4a017" stroke-width="2.5"/><circle r="4" fill="#facc15"/></g>`;
-  for(let L=1;L<=100;L++){const [x,y]=WM_NODES[L-1],st=save.stars[L]||0;total+=st;const locked=L>next,done=L<next,boss=L%10===0;
+  for(const [x,y] of M.cover)nodes+=`<g transform="translate(${x},${y})"><circle r="14" fill="#3b2412" stroke="#d4a017" stroke-width="2.5"/><circle r="4" fill="#facc15"/></g>`;
+  for(let i=1;i<=100;i++){const L=off+i,[x,y]=M.nodes[i-1],st=save.stars[L]||0;total+=st;const locked=L>next,done=L<next,boss=L%10===0;
     const fill=locked?'#3b2412':done?'#f59e0b':'#dc2626',stroke=locked?'#a16207':'#fff7d6';
-    nodes+=`<g class="wnode${locked?' locked':''}" data-l="${L}" transform="translate(${x},${y})">`+(boss?`<path d="${star(22)}" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`:`<circle r="14" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`)+
-      `<text y="${boss?6:5}" class="nn${locked?' lk':''}"${L>99?' style="font-size:11px"':''}>${L}</text>`+(st?`<text y="${boss?34:27}" class="cs">${'★'.repeat(st)}</text>`:'')+`</g>`;}
-  const [cx,cy]=WM_NODES[next-1];
-  const xh=`<g transform="translate(${cx},${cy})" pointer-events="none"><g class="xh"><circle r="30" class="xr"/><circle r="19" class="xr thin"/>
+    nodes+=`<g class="wnode${locked?' locked':''}" data-l="${L}" transform="translate(${x},${y})">`+(boss?`<path d="${star(22)}" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`:`<circle r="14" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`)+
+      `<text y="${boss?6:5}" class="nn${locked?' lk':''}"${L>99?' style="font-size:10px"':''}>${L}</text>`+(st?`<text y="${boss?34:27}" class="cs">${'★'.repeat(st)}</text>`:'')+`</g>`;}
+  const onMap=next>off&&next<=off+100,[cx,cy]=onMap?M.nodes[next-off-1]:M.nodes[99];
+  const xh=onMap?`<g transform="translate(${cx},${cy})" pointer-events="none"><g class="xh"><circle r="30" class="xr"/><circle r="19" class="xr thin"/>
     <path d="M0,-44V-22M0,22V44M-44,0H-22M22,0H44" class="xl"/><path d="M-30,-30l8,0M-30,-30l0,8M30,-30l-8,0M30,-30l0,8M-30,30l8,0M-30,30l0,-8M30,30l-8,0M30,30l0,-8" class="xl thin"/></g>
-    <g transform="translate(0,${-52})"><rect x="-90" y="-15" width="180" height="26" rx="13" fill="#0f172ae6" stroke="#ef4444" stroke-width="2"/><text y="4" class="xt">Lv ${next} · ${cityOf(next)}</text></g></g>`;
-  const g=$('levelGrid');
-  g.innerHTML=`<svg viewBox="0 0 1536 1024" class="wsvg"><image href="${window.WORLDMAP}" width="1536" height="1024"/>${nodes}${xh}</svg>`;
+    <g transform="translate(0,${-52})"><rect x="-90" y="-15" width="180" height="26" rx="13" fill="#0f172ae6" stroke="#ef4444" stroke-width="2"/><text y="4" class="xt">Lv ${next} · ${cityOf(next)}</text></g></g>`:'';
+  const g=$('levelGrid'),ar=M.w/M.h;
+  g.innerHTML=`<svg viewBox="0 0 ${M.w} ${M.h}" class="wsvg"><image href="${M.img()}" width="${M.w}" height="${M.h}"/>${nodes}${xh}</svg>`;
   $('starCount').textContent=`★ ${total}/300`;
-  const sv=g.firstChild,fit=()=>{const h=g.clientHeight,w=Math.max(g.clientWidth,h*1.5,1100);sv.style.width=w+'px';sv.style.height=w/1.5+'px';
-    const k=w/1536;g.scrollLeft=cx*k-g.clientWidth/2;g.scrollTop=cy*k-g.clientHeight/2;};
+  // map switching: "Move to the next map" once the last level of this map is cleared
+  $('mapNext').style.display=mapView<2&&save.cleared>=(mapView+1)*100?'':'none';
+  $('mapNext').textContent=`Move to the next map · ${mapView<2?WMAPS[mapView+1].name:''} ▶`;
+  $('mapPrev').style.display=mapView>0?'':'none';$('mapPrev').textContent=`◀ ${mapView>0?WMAPS[mapView-1].name:''}`;
+  const sv=g.firstChild,fit=()=>{const h=g.clientHeight,w=Math.max(g.clientWidth,h*ar,1100);sv.style.width=w+'px';sv.style.height=w/ar+'px';
+    const k=w/M.w;g.scrollLeft=cx*k-g.clientWidth/2;g.scrollTop=cy*k-g.clientHeight/2;};
   requestAnimationFrame(fit);
   g.onclick=e=>{const el=e.target.closest('.wnode');if(!el||el.classList.contains('locked'))return;pending={mode:'sp',level:+el.dataset.l};openTankSelect();};
 }
+function goMap(i){mapView=i;save.mapView=i;persist();renderLevels();}
+$('mapNext').onclick=()=>goMap(mapView+1);
+$('mapPrev').onclick=()=>goMap(mapView-1);
 function openTankSelect(){
   const avail=TANKS.filter(isOwned);
   if(!selTank||!TBY[selTank]||!isOwned(TBY[selTank]))selTank=avail[avail.length-1].id;
@@ -1629,7 +1670,7 @@ function renderHome(){if($('bDaily'))renderDaily();$('profName').textContent=sav
 let avPick=null;
 $('bProfile').onclick=()=>{avPick=save.avatar;$('profIn').value=save.name;
   $('avGrid').innerHTML=TANKS.map(t=>`<button data-id="${t.id}" class="${t.id===avPick?'sel':''}"><img src="${SPRITES[t.id].top}" alt="${t.name}"></button>`).join('');
-  const st=Object.values(save.stars).reduce((a,b)=>a+b,0);$('profStats').textContent=`Missions cleared: ${save.cleared}/100 · ★ ${st} · Tanks owned: ${save.owned.length}/${NT}`;
+  const st=Object.values(save.stars).reduce((a,b)=>a+b,0);$('profStats').textContent=`Missions cleared: ${save.cleared}/300 · ★ ${st} · Tanks owned: ${save.owned.length}/${NT}`;
   $('profModal').classList.add('show');};
 $('avGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;avPick=b.dataset.id;$('avGrid').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};
 $('profSave').onclick=()=>{const n=$('profIn').value.trim().replace(/[<>]/g,'').slice(0,16);if(n)save.name=n;if(avPick)save.avatar=avPick;persist();renderHome();$('profModal').classList.remove('show');};

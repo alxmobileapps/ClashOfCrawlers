@@ -255,6 +255,8 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 @media (orientation:portrait){#eScore .psT{min-width:min(360px,92vw)}}
 @media (orientation:landscape) and (max-height:500px){.psNote{display:none}#ovEnd .btn{padding:6px 16px}}
 .ttl2{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+.mapsw{position:absolute;bottom:18px;z-index:5;box-shadow:0 4px 14px #000a}#mapNext{right:18px;animation:pulseBtn 1.2s infinite alternate}#mapPrev{left:18px}
+@keyframes pulseBtn{to{transform:scale(1.06)}}
 </style>
 </head>
 <body>
@@ -283,6 +285,8 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 <div class="screen" id="scrLevels">
   <div class="topbar"><button class="btn gray small" data-back="scrMenu">◀ Back</button><h2>World Campaign</h2><span id="starCount"></span></div>
   <div class="worldmap" id="levelGrid"></div>
+  <button class="btn gray small mapsw" id="mapPrev" style="display:none"></button>
+  <button class="btn green mapsw" id="mapNext" style="display:none"></button>
 </div>
 
 <div class="screen" id="scrTank">
