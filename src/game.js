@@ -270,9 +270,13 @@ function resize(){
   else{ // landscape: battle area runs the full screen height; left side = joystick, right side = FIRE + power-ups
     hud.style.top='';pb.style.top='';
     VW=Math.floor(Math.min(H,W-2*Math.max(130,W*.17)));VX=Math.floor((W-VW)/2);VY=Math.floor((H-VW)/2);
-    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};FIRE.y=Math.max(H*.62,H-FIRE.r-22);ringButtons(VY,H-6,W-6,VX+VW+6);}
+    const side=VX;JR=Math.min(78,Math.max(56,side*.34));JOY={x:Math.max(JR+12,side/2),y:Math.min(H-JR-12,H*.64)};FIRE={x:W-Math.max(60,side/2),y:0,r:Math.min(44,Math.max(36,side*.18))};FIRE.y=Math.max(H*.62,H-FIRE.r-22);ringButtons(VY,H-6,W-6,VX+VW+6);fitJoy();}
   setViewTiles();
 }
+// landscape: keep the joystick below the scoreboard (never under the player icons)
+function fitJoy(){if(portrait||!JOY)return;const h=$('hud');if(!h||getComputedStyle(h).display==='none')return;
+  const hb=h.getBoundingClientRect().bottom;if(!hb)return;const room=H-hb-8;
+  JR=Math.max(42,Math.min(JR,(room-12)/2));JOY.y=Math.max(hb+JR+6,Math.min(H-JR-10,JOY.y));}
 // the three power-up buttons sit on an arc around FIRE (left, up-left, up), kept inside the controls area
 function ringButtons(top,bottom,right,left){
   const br=Math.max(20,Math.min(25,FIRE.r*.56)),d=FIRE.r+br+26; // roomier spacing between the buttons
@@ -1419,7 +1423,7 @@ function updateHud(){
   const ml=Math.max(0,MATCH_T-G.time),clock=`${Math.floor(ml/60)}:${String(Math.floor(ml%60)).padStart(2,'0')}`;
   const mid=G.sudden?'⚡ SUDDEN DEATH':G.revealed?`${title} · ⏱${clock}`:`🎯 ${Math.max(0,10-kills(0)-kills(1))} kills / ${Math.floor(Math.max(0,REVEAL_T-G.time)/60)}:${String(Math.floor(Math.max(0,REVEAL_T-G.time)%60)).padStart(2,'0')}`;
   const H=$('hud');
-  if(H._g!==G){H._g=G; // build once per battle; tank pictures are set once, only the badges change
+  if(H._g!==G){H._g=G;setTimeout(fitJoy,0); // build once per battle; tank pictures are set once, only the badges change
     H.innerHTML=`<span class="hs0" id="hs0"></span><span class="hmid" id="hmid"></span><span class="hs1" id="hs1"></span><span class="hpl hp0" id="hpl0"></span><span class="hpl hp1" id="hpl1"></span>`;
     for(const tm of [0,1])$('hpl'+tm).innerHTML=G.tanks.map((t,i)=>t.team!==tm?'':`<i class="pc" id="pc${i}" style="border-color:${TEAM_COL[tm]}"><img src="${SPRITES[t.def.id].top}" alt=""><b id="pb${i}"></b><s class="php"><u id="ph${i}"></u></s></i>`).join('');
     }
