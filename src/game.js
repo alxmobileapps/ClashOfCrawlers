@@ -303,10 +303,10 @@ function playMusic(k){
 addEventListener('pointerdown',()=>{if(musicEl&&musicEl.paused&&save.music!==false&&!document.hidden)playMusic();}); // browsers only start audio after a tap
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(musicEl)musicEl.pause();}else playMusic();});
 // INCOMING!!! warning: first 3 seconds of the tactical-nuke clip (falls back to the synth siren)
-const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
+const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3'),champion2:new Audio('music/v_champion2.mp3'),champion3:new Audio('music/v_champion3.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
 // clips are also decoded into WebAudio: an <audio> element started from game code (not from a tap) is blocked on phones,
 // but the WebAudio context, once unlocked by a tap, can play any time (bot airstrikes, end of the intro, ...)
-const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion};
+const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion,champion2:ASSETS.clip_champion2,champion3:ASSETS.clip_champion3};
 function loadClips(){if(!AC)return;for(const k in CLIPURL){if(CLIPBUF[k])continue;CLIPBUF[k]=1;
   try{const b64=CLIPURL[k].split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); // decode in memory: no fetch needed
     new Promise((ok,no)=>{const r=AC.decodeAudioData(u.buffer,ok,no);if(r&&r.then)r.then(ok,no);}).then(buf=>{CLIPBUF[k]=buf;}).catch(()=>{delete CLIPBUF[k];});}catch(e){delete CLIPBUF[k];}}}
@@ -1588,7 +1588,7 @@ function renderLevels(){
   $('starCount').textContent=`★ ${total}/300`;
   // map switching: "Move to the next map" once the last level of this map is cleared
   $('mapNext').style.display=mapView<2&&save.cleared>=(mapView+1)*100?'':'none';
-  $('mapNext').textContent=`Move to the next map · ${mapView<2?WMAPS[mapView+1].name:''} ▶`;
+  $('mapNext').textContent=`${mapView<2?WMAPS[mapView+1].name:''} ▶`;$('mapNext').title='Move to the next map';
   $('mapPrev').style.display=mapView>0?'':'none';$('mapPrev').textContent=`◀ ${mapView>0?WMAPS[mapView-1].name:''}`;
   const sv=g.firstChild,fit=()=>{const h=g.clientHeight,w=Math.max(g.clientWidth,h*ar,1100);sv.style.width=w+'px';sv.style.height=w/ar+'px';
     const k=w/M.w;g.scrollLeft=cx*k-g.clientWidth/2;g.scrollTop=cy*k-g.clientHeight/2;};
@@ -1746,7 +1746,7 @@ $('pRetry').onclick=()=>{if(G&&G.cfg.lan)return;$('ovPause').classList.remove('s
 $('pQuit').onclick=()=>{if(G&&G.cfg.lan)lanLeave();quitToMenu();};
 function toTankSelect(cfg){pending=Object.assign({},cfg);selTank=cfg.tank;G=null;$('hud').style.display='none';$('pauseBtn').style.display='none';$('ovEnd').classList.remove('show');openTankSelect();}
 $('eRetry').onclick=()=>{if(G&&G.cfg.lan){lanBackToLobby();return;}toTankSelect(G.cfg);};
-$('eMenu').onclick=()=>{if(G&&G.cfg.lan){lanLeave();quitToMenu();return;}const sp=G&&G.cfg.mode==='sp',champ=sp&&G.cfg.level===100&&G.won;quitToMenu();if(sp){renderLevels();showScreen('scrLevels');if(champ)setTimeout(()=>playClip('champion'),400);}}; // beat Level 100: victory voice on the map
+$('eMenu').onclick=()=>{if(G&&G.cfg.lan){lanLeave();quitToMenu();return;}const sp=G&&G.cfg.mode==='sp',champ=sp&&G.won&&{100:'champion',200:'champion2',300:'champion3'}[G.cfg.level];quitToMenu();if(sp){renderLevels();showScreen('scrLevels');if(champ)setTimeout(()=>playClip(champ),400);}}; // beat Level 100: victory voice on the map
 $('eDouble').onclick=()=>{if(!lastEarned)return;$('eDouble').disabled=true;showRewardedAd(ok=>{if(!ok){$('eDouble').disabled=false;return;}save.coins+=lastEarned;persist();toast(`🪙 +${lastEarned} bonus coins`);lastEarned=0;$('eDouble').style.display='none';});};
 $('eNext').onclick=()=>toTankSelect(Object.assign({},G.cfg,{level:G.cfg.level+1}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paused&&!G.over&&!G.cfg.lan)togglePause();});
