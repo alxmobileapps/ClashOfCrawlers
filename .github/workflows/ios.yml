@@ -61,7 +61,7 @@ jobs:
             <key>method</key><string>app-store-connect</string>
             <key>teamID</key><string>$TEAM_ID</string>
             <key>signingStyle</key><string>manual</string>
-            <key>provisioningProfiles</key><dict><key>com.alxmobileapps.tankcity</key><string>$PROFILE_NAME</string></dict>
+            <key>provisioningProfiles</key><dict><key>com.alxmobileapps.clashofcrawlers</key><string>$PROFILE_NAME</string></dict>
           </dict></plist>
           PL
           xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/export.plist -exportPath $RUNNER_TEMP/out

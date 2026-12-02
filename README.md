@@ -18,7 +18,7 @@
    - **iOS build** → without signing secrets it only checks that the app compiles. With the secrets below it makes a signed `.ipa` for TestFlight.
 3. Secrets (repo → Settings → Secrets and variables → Actions), same ones you use for your other apps:
    - Android: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`
-   - iOS: `IOS_P12_BASE64`, `IOS_P12_PASSWORD`, `IOS_PROFILE_BASE64` (App Store profile for `com.alxmobileapps.tankcity`), `IOS_TEAM_ID`
+   - iOS: `IOS_P12_BASE64`, `IOS_P12_PASSWORD`, `IOS_PROFILE_BASE64` (App Store profile for `com.alxmobileapps.clashofcrawlers`), `IOS_TEAM_ID`
 
 The `android/` and `ios/` projects are already set up (Wi-Fi permissions, iOS local-network keys, AdMob TEST app ids). Game changes go in `src/`; the workflows rebuild `www/index.html` themselves.
 Orientation: the game works in both portrait and landscape, so no orientation lock is needed.

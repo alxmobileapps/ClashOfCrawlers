@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.alxmobileapps.tankcity"
+    namespace "com.alxmobileapps.clashofcrawlers"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.alxmobileapps.tankcity"
+        applicationId "com.alxmobileapps.clashofcrawlers"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")

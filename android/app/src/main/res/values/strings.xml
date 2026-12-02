@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Clash of Crawlers</string>
     <string name="title_activity_main">Clash of Crawlers</string>
-    <string name="package_name">com.alxmobileapps.tankcity</string>
-    <string name="custom_url_scheme">com.alxmobileapps.tankcity</string>
+    <string name="package_name">com.alxmobileapps.clashofcrawlers</string>
+    <string name="custom_url_scheme">com.alxmobileapps.clashofcrawlers</string>
 </resources>

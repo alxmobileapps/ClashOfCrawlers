@@ -1,4 +1,4 @@
-package com.alxmobileapps.tankcity;
+package com.alxmobileapps.clashofcrawlers;
 
 import com.getcapacitor.BridgeActivity;
 
