@@ -59,7 +59,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.alxmobileapps.clashofcrawlers
           releaseFiles: android/app/build/outputs/bundle/release/*.aab
-          track: alpha
+          tracks: alpha
           status: completed
       - name: Upload to Google Play as draft (app not published yet)
         if: steps.play.outputs.ok == '1' && steps.up.outcome == 'failure'
@@ -68,5 +68,5 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.alxmobileapps.clashofcrawlers
           releaseFiles: android/app/build/outputs/bundle/release/*.aab
-          track: alpha
+          tracks: alpha
           status: draft
