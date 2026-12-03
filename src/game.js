@@ -1874,7 +1874,9 @@ async function showRewardedAd(done){
   const C=window.Capacitor,AdMob=C&&C.Plugins&&C.Plugins.AdMob;
   if(AdMob&&C.isNativePlatform&&C.isNativePlatform()){
     let got=false,h=null;
-    try{if(!adReady){await AdMob.initialize({});adReady=true;}
+    try{if(!adReady){await AdMob.initialize({});
+        try{const ci=await AdMob.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await AdMob.showConsentForm();}catch(e){} // Google consent form where the law requires it (EEA/UK/CH)
+        adReady=true;}
       h=await AdMob.addListener('onRewardedVideoAdReward',()=>{got=true;});
       await AdMob.prepareRewardVideoAd({adId:ADMOB_REWARDED_ID[C.getPlatform()]||ADMOB_REWARDED_ID.android});
       const r=await AdMob.showRewardVideoAd();if(r&&r.amount!=null)got=true;
