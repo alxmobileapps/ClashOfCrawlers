@@ -45,3 +45,28 @@ jobs:
           path: |
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/bundle/release/*.aab
+      - name: Check Play Store key
+        id: play
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: if [ -n "$PLAY_JSON" ]; then echo "ok=1" >> $GITHUB_OUTPUT; fi
+      - name: Upload to Google Play (Closed testing)
+        id: up
+        if: steps.play.outputs.ok == '1'
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.alxmobileapps.clashofcrawlers
+          releaseFiles: android/app/build/outputs/bundle/release/*.aab
+          track: alpha
+          status: completed
+      - name: Upload to Google Play as draft (app not published yet)
+        if: steps.play.outputs.ok == '1' && steps.up.outcome == 'failure'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.alxmobileapps.clashofcrawlers
+          releaseFiles: android/app/build/outputs/bundle/release/*.aab
+          track: alpha
+          status: draft
