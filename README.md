@@ -7,7 +7,7 @@
 - 50 tanks (01 Falcon to 50 Starwarden), balanced with X = Speed + 1.5×HP + 3×Power (incl. secondary damage) + 20×shell speed = 7,500 (±10) for every tank; secondary damage (rail pierce, splash) is 20% (see tank_stats_balance.csv); weapons: cannon, rail, rocket, flame, toxic, shock, ice; 4 unlocked at start, 1 more every 2 levels
 
 ## Files
-- `www/index.html` – the whole game (one file, ready for Capacitor)
+- `www/index.html` – the game entry page; keep the adjacent art/ and music/ directories with it
 - `src/` – source: `game.js` (logic), `shell.html` (screens/UI), `sprites50.json` (tank card art + in-game sprites), `build.py` (rebuilds www/index.html)
 - `assets/sprites/` – card_XX.png (selection art), top_XX.png (in-game sprite) and side_XX.png (side view) for each tank
 
