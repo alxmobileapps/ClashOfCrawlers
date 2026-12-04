@@ -1746,7 +1746,7 @@ function endGame(winner,why){
       save.cleared=Math.max(save.cleared,L);save.stars[L]=Math.max(save.stars[L]||0,stars);
       for(let k=10;k<=300;k+=10)if(before<k&&save.cleared>=k)dia+=5; // every 10 levels cleared: +5 💎
       save.diamonds+=dia;persist();
-      const nu=TANKS.filter(t=>t.unlock>before&&t.unlock<=save.cleared);G.newTanks=nu;if(nu.length)msg+=`<br><b style="color:#ffd34d">NEW TANK UNLOCKED: ${nu.map(t=>t.name).join(', ')}!</b><br><small>Buy it with coins or watch an ad to use it.</small>`;}
+      const nu=TANKS.filter(t=>t.unlock>before&&t.unlock<=save.cleared);G.newTanks=nu;if(nu.length)msg+=`<br><b style="color:#ffd34d">NEW TANK UNLOCKED: ${nu.map(t=>t.name).join(', ')}!</b>`;}
     dmTrack('play');if(won)dmTrack('win');if(sp&&won)dmTrack('star',stars);
     const L0=sp?G.cfg.level:0;
     // pay: win 60+Level, +10 per NEW star (only the first time you earn it), replays of a cleared level pay half; loss 10+Level/10; Challenge 100 / 20
@@ -1760,7 +1760,7 @@ function endGame(winner,why){
     $('eNext').style.display=sp&&won&&G.cfg.level<300?'inline-block':'none';
     $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';$('eRetry').style.display=won&&!G.cfg.lan?'none':'';$('eUp').style.display=G.cfg.lan?'none':'';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
-    if(G.newTanks&&G.newTanks.length)setTimeout(()=>{if(G===g0&&$('ovEnd').classList.contains('show'))showNewTanks(G.newTanks);},1400);
+    if(G.newTanks&&G.newTanks.length){save.pendNew=[...new Set([...(save.pendNew||[]),...G.newTanks.map(t=>t.id)])];persist();} // shown on the next Choose Your Tank screen
   }
 }
 function showVictory(next){
@@ -1768,14 +1768,30 @@ function showVictory(next){
   setTimeout(()=>{v.classList.remove('show');next();},3000);
 }
 // NEW TANK UNLOCKED: the card zooms out from full screen into place
+// NEW TANK UNLOCKED: shown on Choose Your Tank; "Awesome!" flies the card into its spot in the tank list (one popup per tank)
 function showNewTanks(list){
-  let i=0;const m=$('ovNewTank');
-  const one=()=>{const t=list[i];$('ntCard').innerHTML=tankCard(t);
-    const c=$('ntCard');c.classList.remove('zoom');void c.offsetWidth;c.classList.add('zoom');
-    $('ntNext').textContent=i<list.length-1?'Next ▶':'Awesome!';m.classList.add('show');sfx('pw_star');};
-  $('ntNext').onclick=()=>{i++;if(i<list.length)one();else m.classList.remove('show');};
-  $('ntCard').onclick=()=>{m.classList.remove('show');openTankModal(list[i],'view');};
+  let i=0;const m=$('ovNewTank');if(!list.length)return;
+  const one=()=>{const t=list[i];$('ntCard').innerHTML=tankCard(t);const c=$('ntCard');c.style.visibility='';
+    c.classList.remove('zoom');void c.offsetWidth;c.classList.add('zoom');m.classList.remove('merging');
+    $('ntNext').textContent='Awesome!';$('ntNext').disabled=false;m.classList.add('show');sfx('pw_star');};
+  const done=id=>{save.pendNew=(save.pendNew||[]).filter(x=>x!==id);persist();};
+  $('ntNext').onclick=()=>{const t=list[i];$('ntNext').disabled=true;
+    mergeCard(t.id,()=>{done(t.id);i++;if(i<list.length)setTimeout(one,250);});};
+  $('ntCard').onclick=null;
   one();
+}
+function mergeCard(id,after){
+  const m=$('ovNewTank'),src=$('ntCard').querySelector('.card')||$('ntCard'),tgt=document.querySelector(`#tankGrid .card[data-id="${id}"]`);
+  if(!tgt){m.classList.remove('show');after();return;}
+  tgt.scrollIntoView({block:'center',behavior:'instant'});
+  const a=src.getBoundingClientRect(),b=tgt.getBoundingClientRect();
+  const cl=src.cloneNode(true);Object.assign(cl.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',margin:0,zIndex:60,
+    transformOrigin:'0 0',transition:'transform .65s cubic-bezier(.55,0,.25,1), opacity .2s .55s',pointerEvents:'none',boxShadow:'0 0 30px #facc15'});
+  document.body.appendChild(cl);$('ntCard').style.visibility='hidden';m.classList.add('merging');
+  sfx('pw_star');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{cl.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width},${b.height/a.height})`;}));
+  setTimeout(()=>{m.classList.remove('show','merging');cl.style.opacity='0';tgt.classList.remove('justNew');void tgt.offsetWidth;tgt.classList.add('justNew');
+    setTimeout(()=>{cl.remove();after();},300);},680);
 }
 // MVP of the winning team: 10 pts per kill, 0.5 pt per 1% of the enemy base destroyed, 3 pts per power-up picked up
 function mvpPts(t){const eb=G.bases[1-t.team];return t.kills*10+Math.round((t.baseDmg||0)/(eb.max||1)*100)*.5+(t.pups||0)*3;}
@@ -1907,6 +1923,7 @@ function openTankSelect(){
   q.oninput=draw;draw();
   g.onclick=e=>{const up=e.target.closest('[data-up]');if(up){openUpgradeFor(up.dataset.up,'scrTank');return;}const c=e.target.closest('.card');if(!c)return;openTankModal(TBY[c.dataset.id],'pick');};
   showScreen('scrTank');
+  const nu=(save.pendNew||[]).map(id=>TBY[id]).filter(Boolean);if(nu.length)setTimeout(()=>{if($('scrTank').classList.contains('show'))showNewTanks(nu);},450);
 }
 function drawMini(cv2,m){
   const s=6;cv2.width=ROWS*s;cv2.height=COLS*s;const c=cv2.getContext('2d');const th=m.theme;
@@ -2038,16 +2055,17 @@ const isIOS=()=>{const C=window.Capacitor;return !!(C&&C.getPlatform&&C.getPlatf
 let acct=null,cloudT=null,cloudBusy=false,cloudLast=0;
 // ONE ACTIVE DEVICE PER ACCOUNT: the cloud doc names the device that is signed in; another device can't use the account until it logs out there
 const MYDEV=(()=>{try{let d=localStorage.getItem('coc_dev');if(!d){d=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('coc_dev',d);}return d;}catch(e){return 'x';}})();
-const otherDev=c=>!!(c&&c.device&&c.device!==MYDEV);
+const LOCK_DAYS=7; // a device not seen for 7 days (lost / broken phone) no longer holds the account
+const otherDev=c=>!!(c&&c.device&&c.device!==MYDEV&&Date.now()-(c.seen||c.updated||0)<LOCK_DAYS*864e5);
 async function fbToken(){const r=await FA().getIdToken({forceRefresh:false});return r&&r.token;}
 async function cloudGet(){const tk=await fbToken();const r=await fetch(FS_DOC(acct.uid),{headers:{Authorization:'Bearer '+tk}});
   if(r.status===404)return null;if(!r.ok)throw Error('cloud '+r.status);const j=await r.json();const f=j.fields||{};
-  return f.data?{data:JSON.parse(f.data.stringValue),updated:+(f.updated&&f.updated.integerValue||0),device:f.device&&f.device.stringValue||''}:null;}
+  return f.data?{data:JSON.parse(f.data.stringValue),updated:+(f.updated&&f.updated.integerValue||0),device:f.device&&f.device.stringValue||'',seen:+(f.seen&&f.seen.integerValue||0)}:null;}
 async function cloudPut(release){if(!acct||cloudBusy)return;cloudBusy=true;try{const tk=await fbToken();
   try{const c=await cloudGet();if(otherDev(c)){cloudBusy=false;return kicked();}if(c&&c.updated>(save.cloudAt||0)){cloudBusy=false;return cloudNewer(c);}}catch(e){} // another device saved since our last sync: merge instead of overwriting it
   const now=Date.now();
   const r=await fetch(FS_DOC(acct.uid),{method:'PATCH',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},
-    body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(save)},updated:{integerValue:String(now)},level:{integerValue:String(save.cleared||0)},device:{stringValue:release?'':MYDEV}}})});
+    body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(save)},updated:{integerValue:String(now)},level:{integerValue:String(save.cleared||0)},device:{stringValue:release?'':MYDEV},seen:{integerValue:String(now)}}})});
   if(r.ok){cloudLast=now;save.cloudAt=now;save.localAt=now;try{localStorage.setItem('tankcity_v1',JSON.stringify(save));}catch(e){}}}catch(e){console.log('cloud save',e);}finally{cloudBusy=false;}
   if($('scrSettings').classList.contains('show'))renderAccount();}
 function cloudSoon(){if(!acct)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPut,15000);} // every save change reaches the cloud within ~15 s
@@ -2073,15 +2091,16 @@ function mergeSaves(a,b){ // progress only goes up: highest level, best stars, e
   return o;}
 let cloudPend=null,pullBusy=false;
 async function cloudPull(){if(!acct||pullBusy||cloudBusy||(G&&!G.over))return;pullBusy=true;
-  try{const c=await cloudGet();if(otherDev(c)){kicked();return;}if(!c){cloudSoon();}else if(c.updated>(save.cloudAt||0))cloudNewer(c);else if((save.localAt||0)>(save.cloudAt||0))cloudSoon();}catch(e){}finally{pullBusy=false;}}
+  try{const c=await cloudGet();if(otherDev(c)){kicked();return;}if(c&&(c.device!==MYDEV||Date.now()-c.seen>6*36e5))cloudClaim(); // keep this phone marked as the active one
+  if(!c){cloudSoon();}else if(c.updated>(save.cloudAt||0))cloudNewer(c);else if((save.localAt||0)>(save.cloudAt||0))cloudSoon();}catch(e){}finally{pullBusy=false;}}
 function refreshScreens(){try{const on=document.querySelector('.screen.show');if(on)showScreen(on.id);}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(cloudPull,800);});
 setInterval(()=>{if(!document.hidden)cloudPull();},60000);
 function applyCloud(d){const keep={sound:save.sound,music:save.music};for(const k of Object.keys(save))delete save[k];Object.assign(save,{cleared:0,stars:{},inv:{air:0,mine:0},tup:{},owned:[]},d,keep);_persist();try{renderHome();}catch(e){}} // same object, so every reference sees the loaded progress
 function inUseModal(){$('cloudModal').querySelector('.pmt').textContent='🔒 ACCOUNT IN USE';
-  $('cmBody').innerHTML='This account is signed in on another device.<br><br><b>Log out on that device first</b> (Options → Sign out), then sign in here.<br><br><small>Your progress on this phone is kept.</small>';
+  $('cmBody').innerHTML='This account is signed in on another device.<br><br><b>Log out on that device first</b> (Options → Sign out), then sign in here.<br><br><small>Your progress on this phone is kept. Lost that phone? The account frees up after 7 days without use.</small>';
   $('cmCloud').textContent='OK';$('cmLocal').style.display='none';$('cmCloud').onclick=()=>{$('cloudModal').classList.remove('show');};$('cloudModal').classList.add('show');}
-async function cloudClaim(){try{const tk=await fbToken();await fetch(FS_DOC(acct.uid)+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({fields:{device:{stringValue:MYDEV}}})});}catch(e){}}
+async function cloudClaim(){try{const tk=await fbToken();await fetch(FS_DOC(acct.uid)+'?updateMask.fieldPaths=device&updateMask.fieldPaths=seen',{method:'PATCH',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({fields:{device:{stringValue:MYDEV},seen:{integerValue:String(Date.now())}}})});}catch(e){}}
 async function kicked(){clearTimeout(cloudT);cloudT=null;const P=FA();try{if(P)await P.signOut();}catch(e){}setAcct(null);try{renderAccount();}catch(e){}inUseModal();}
 async function afterSignIn(){
   $('cloudModal').querySelector('.pmt').textContent='☁ CLOUD SAVE FOUND';$('cmCloud').textContent='Use cloud save';$('cmLocal').style.display='';

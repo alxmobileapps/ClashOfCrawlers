@@ -180,7 +180,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 @keyframes vSlam{0%{transform:scale(4) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
 @keyframes vPulse{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.06) rotate(-4deg)}}
 @keyframes vSpin{to{transform:rotate(360deg)}}@keyframes vFade{from{opacity:0}to{opacity:1}}
-#ovNewTank{gap:10px;background:#000c}
+#ovNewTank{gap:10px;background:#000c;transition:background .4s,backdrop-filter .4s}#ovNewTank.merging{background:#0000;backdrop-filter:none}#ovNewTank.merging .ntTitle,#ovNewTank.merging #ntNext{opacity:0;transition:opacity .25s}
+.card.justNew{animation:justNew 1.4s ease-out}@keyframes justNew{0%{transform:scale(1.12);box-shadow:0 0 0 3px #facc15,0 0 34px #facc15}100%{transform:scale(1);box-shadow:0 0 0 0 #facc1500}}
 .ntTitle{font:italic 900 min(8vw,34px) Impact,"Arial Black",sans-serif;color:#ffd34d;text-shadow:0 3px 0 #7a3e00,0 0 18px #facc1588;text-align:center}
 .ntCard{display:block!important;width:min(52vw,220px)}.ntCard .card{width:100%;margin:0;cursor:pointer;box-shadow:0 0 30px #facc1588}
 .ntCard.zoom{animation:ntZoom .9s cubic-bezier(.2,.9,.3,1.1) both}
