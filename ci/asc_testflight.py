@@ -43,3 +43,24 @@ for g in get(f'/apps/{app}/betaGroups')['data']:
     t = get(f"/betaGroups/{g['id']}/betaTesters?limit=200")['data']
     print('group', g['attributes']['name'], 'internal=', g['attributes'].get('isInternalGroup'),
           'allBuilds=', g['attributes'].get('hasAccessToAllBuilds'), 'testers=', [y['attributes'].get('email') for y in t])
+
+
+# --- optional: python3 ci/asc_testflight.py --add-tester EMAIL
+# Creates the internal TestFlight group "Team" (gets every build automatically) if the app has none,
+# and adds that App Store Connect user to it so builds show up in the TestFlight app.
+if '--add-tester' in sys.argv:
+    email = sys.argv[sys.argv.index('--add-tester') + 1].lower()
+    H = dict(headers(), **{'Content-Type': 'application/json'})
+    groups = [g for g in get(f'/apps/{app}/betaGroups')['data'] if g['attributes'].get('isInternalGroup')]
+    if groups:
+        grp = groups[0]
+    else:
+        r = requests.post(API + '/betaGroups', headers=H, timeout=60, json={'data': {'type': 'betaGroups',
+            'attributes': {'name': 'Team', 'isInternalGroup': True, 'hasAccessToAllBuilds': True},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': app}}}}})
+        print('create group:', r.status_code, r.text[:300])
+        grp = r.json()['data']
+    r = requests.post(API + '/betaTesters', headers=H, timeout=60, json={'data': {'type': 'betaTesters',
+        'attributes': {'email': email},
+        'relationships': {'betaGroups': {'data': [{'type': 'betaGroups', 'id': grp['id']}]}}}})
+    print('add tester:', email, r.status_code, r.text[:300])

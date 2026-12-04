@@ -27,6 +27,7 @@ def play():
     H = {'Authorization': 'Bearer ' + cred.token, 'Content-Type': 'application/json'}
     app = f'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PKG}'
     conv = {}
+    ver = {'v': '2022/02'}
 
     def money(cur, val):
         units = int(val); nanos = int(round((float(val) - units) * 1e9))
@@ -43,7 +44,8 @@ def play():
                    for rc, v in j.get('convertedRegionPrices', {}).items()]
             other = j.get('convertedOtherRegionsPrice', {})
             conv[price] = (cfg, other)
-            print(f'Play price {price} USD -> {len(cfg)} regions')
+            ver['v'] = (j.get('regionVersion') or {}).get('version') or ver['v']
+            print(f'Play price {price} USD -> {len(cfg)} regions (regions version {ver["v"]})')
         return conv[price]
 
     ok = 0
@@ -58,7 +60,7 @@ def play():
                 'purchaseOptions': [opt]}
         r = requests.patch(f"{app}/onetimeproducts/{p['id']}", headers=H, json=body, timeout=90,
                            params={'allowMissing': 'true', 'updateMask': 'listings,purchaseOptions',
-                                   'regionsVersion.version': '2022/02',
+                                   'regionsVersion.version': ver['v'],
                                    'latencyTolerance': 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT'})
         if r.ok:
             st = [o.get('state') for o in r.json().get('purchaseOptions', [])]
