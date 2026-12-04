@@ -33,6 +33,11 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        debug {
+            // the test APK from GitHub Actions is signed with the same key as the Play upload,
+            // so Google sign-in (registered fingerprints) works and updates install over each other
+            if (System.getenv("KEYSTORE_FILE")) signingConfig signingConfigs.release
+        }
     }
 }
 
