@@ -65,12 +65,12 @@ def play():
         if r.ok:
             st = [o.get('state') for o in r.json().get('purchaseOptions', [])]
             if 'ACTIVE' not in st:
-                a = requests.post(f"{app}/onetimeproducts/{p['id']}/purchaseOptions:batchUpdateStates", headers=H, timeout=60,
+                a = requests.post(f"{app}/oneTimeProducts/{p["id"]}/purchaseOptions:batchUpdateStates", headers=H, timeout=60,
                                   json={'requests': [{'activatePurchaseOptionRequest': {
                                       'packageName': PKG, 'productId': p['id'], 'purchaseOptionId': 'buy',
                                       'latencyTolerance': 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT'}}]})
                 if not a.ok:
-                    problems.append(f"Play activate {p['id']}: {a.status_code} {a.text[:300]}")
+                    problems.append(f"Play activate {p['id']}: {a.status_code} {a.text[:200]}")
                     print('!!', problems[-1]); continue
             ok += 1
         else:
