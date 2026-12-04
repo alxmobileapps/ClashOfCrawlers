@@ -1986,10 +1986,68 @@ $('bUpgrade').onclick=()=>{{const bk=$('scrUpgrade').querySelector('[data-back]'
 $('bMulti').onclick=()=>{$('playModal').classList.remove('show');audioInit();renderMaps();showScreen('scrMulti');};
 $('teamName').value=save.teamName||'';$('teamName').oninput=()=>{const v=$('teamName').value.toUpperCase().replace(/[^A-Z0-9 _-]/g,'').slice(0,12);if($('teamName').value!==v)$('teamName').value=v;save.teamName=v.trim();persist();};
 $('bGarage').onclick=()=>{renderGarage();showScreen('scrGarage');};
+
+// ================= ACCOUNT + CLOUD SAVE =================
+// Google sign-in (Android + iOS) / Apple sign-in (iOS) through @capacitor-firebase/authentication;
+// the whole save lives in Firestore (REST) at saves/{uid}, readable and writable only by that player.
+const FB_PROJECT='clash-of-crawlers',FS_DOC=uid=>`https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/saves/${uid}`;
+const FA=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.FirebaseAuthentication||null;};
+const isIOS=()=>{const C=window.Capacitor;return !!(C&&C.getPlatform&&C.getPlatform()==='ios');};
+let acct=null,cloudT=null,cloudBusy=false,cloudLast=0;
+async function fbToken(){const r=await FA().getIdToken({forceRefresh:false});return r&&r.token;}
+async function cloudGet(){const tk=await fbToken();const r=await fetch(FS_DOC(acct.uid),{headers:{Authorization:'Bearer '+tk}});
+  if(r.status===404)return null;if(!r.ok)throw Error('cloud '+r.status);const j=await r.json();const f=j.fields||{};
+  return f.data?{data:JSON.parse(f.data.stringValue),updated:+(f.updated&&f.updated.integerValue||0)}:null;}
+async function cloudPut(){if(!acct||cloudBusy)return;cloudBusy=true;try{const tk=await fbToken();const now=Date.now();
+  const r=await fetch(FS_DOC(acct.uid),{method:'PATCH',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},
+    body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(save)},updated:{integerValue:String(now)},level:{integerValue:String(save.cleared||0)}}})});
+  if(r.ok){cloudLast=now;save.cloudAt=now;try{localStorage.setItem('tankcity_v1',JSON.stringify(save));}catch(e){}}}catch(e){console.log('cloud save',e);}finally{cloudBusy=false;}
+  if($('scrSettings').classList.contains('show'))renderAccount();}
+function cloudSoon(){if(!acct)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPut,15000);} // every save change reaches the cloud within ~15 s
+const _persist=persist;persist=function(){_persist();cloudSoon();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&acct&&cloudT){clearTimeout(cloudT);cloudT=null;cloudPut();}});
+const fmtSave=s=>`Level ${s.cleared||0} · 🪙 ${(s.coins||0).toLocaleString()} · 💎 ${s.diamonds||0} · ${(s.owned||[]).length} tanks`;
+function applyCloud(d){const keep={sound:save.sound,music:save.music};for(const k of Object.keys(save))delete save[k];Object.assign(save,{cleared:0,stars:{},inv:{air:0,mine:0},tup:{},owned:[]},d,keep);_persist();try{renderHome();}catch(e){}} // same object, so every reference sees the loaded progress
+async function afterSignIn(){
+  try{const c=await cloudGet();
+    if(!c){await cloudPut();toast('☁ Progress saved to your account');return;}
+    const local=save,cd=c.data;
+    if((cd.cleared||0)===(local.cleared||0)&&(cd.coins||0)===(local.coins||0)&&(cd.diamonds||0)===(local.diamonds||0)){await cloudPut();toast('☁ Cloud save is up to date');return;}
+    $('cmBody').innerHTML=`<b>Cloud:</b> ${fmtSave(cd)}<br><small>saved ${new Date(c.updated).toLocaleString()}</small><br><br><b>This phone:</b> ${fmtSave(local)}`;
+    $('cloudModal').classList.add('show');
+    $('cmCloud').onclick=()=>{$('cloudModal').classList.remove('show');applyCloud(cd);save.cloudAt=c.updated;_persist();toast('☁ Cloud progress loaded');renderAccount();};
+    $('cmLocal').onclick=async()=>{$('cloudModal').classList.remove('show');await cloudPut();toast('☁ This phone\'s progress saved to your account');};
+  }catch(e){toast('☁ Could not reach the cloud save, try again later');}}
+function setAcct(u,prov){acct=u?{uid:u.uid,name:u.displayName||'',email:u.email||'',prov:prov||(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''}:null;}
+async function signIn(which){const P=FA();if(!P)return;try{
+    const r=which==='apple'?await P.signInWithApple():await P.signInWithGoogle();
+    if(!r||!r.user)return;setAcct(r.user,which==='apple'?'apple.com':'google.com');renderAccount();await afterSignIn();}
+  catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Sign-in failed: '+String(e&&e.message||e).slice(0,80));}renderAccount();}
+async function signOut(){const P=FA();if(acct){clearTimeout(cloudT);await cloudPut();}try{await P.signOut();}catch(e){}setAcct(null);renderAccount();toast('Signed out · your progress stays on this phone');}
+async function deleteAcct(){if(!acct)return;if(!confirmDel){confirmDel=true;renderAccount();return;}
+  try{const tk=await fbToken();await fetch(FS_DOC(acct.uid),{method:'DELETE',headers:{Authorization:'Bearer '+tk}});await FA().deleteUser();}
+  catch(e){toast('Could not delete right now: please sign in again, then retry');confirmDel=false;renderAccount();return;}
+  confirmDel=false;setAcct(null);renderAccount();toast('🗑 Account and cloud save deleted');}
+let confirmDel=false;
+function renderAccount(){const b=$('acctBox');if(!b)return;
+  if(!FA()){b.innerHTML='<div class="note">☁ Sign in to keep your progress safe and move it to a new phone. Available in the mobile app.</div>';return;}
+  if(!acct){b.innerHTML=`<div class="note">Sign in to save your progress (levels, coins, 💎, tanks, upgrades) in the cloud and get it back on a new phone.</div>
+      ${isIOS()?'<button class="btn asign" id="acApple"> Sign in with Apple</button>':''}<button class="btn gsign" id="acGoogle">G&nbsp; Sign in with Google</button>
+      <button class="btn gray small" id="acRestore">Restore purchases</button>`;
+    if($('acApple'))$('acApple').onclick=()=>signIn('apple');$('acGoogle').onclick=()=>signIn('google');$('acRestore').onclick=restoreBuys;return;}
+  const when=save.cloudAt?new Date(save.cloudAt).toLocaleString():'not yet';
+  b.innerHTML=`<div class="who">${acct.prov==='apple.com'?'':'G '}${esc(acct.name||acct.email||'Signed in')}<small>${esc(acct.email||'')}</small><small>☁ Last cloud save: ${when}</small></div>
+    <button class="btn green" id="acSave">☁ Save to cloud now</button><button class="btn blue" id="acLoad">⬇ Load from cloud</button>
+    <button class="btn gray small" id="acRestore">Restore purchases</button><button class="btn gray small" id="acOut">Sign out</button>
+    <button class="btn ${confirmDel?'danger':'gray'} small" id="acDel">${confirmDel?'Tap again to DELETE account + cloud save':'Delete account'}</button>`;
+  $('acSave').onclick=async()=>{clearTimeout(cloudT);await cloudPut();toast(save.cloudAt?'☁ Saved':'☁ Could not save, try again');};
+  $('acLoad').onclick=afterSignIn;$('acRestore').onclick=restoreBuys;$('acOut').onclick=signOut;$('acDel').onclick=deleteAcct;}
+(async()=>{const P=FA();if(!P)return;try{const r=await P.getCurrentUser();if(r&&r.user){setAcct(r.user);}}catch(e){}})();
 function renderSettings(){
   document.querySelectorAll('#aiSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ai===save.ai));
   document.querySelectorAll('#sndSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===save.sound));
   document.querySelectorAll('#musSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===(save.music!==false)));
+  confirmDel=false;renderAccount();
 }
 $('bSettings').onclick=()=>{renderSettings();showScreen('scrSettings');};
 document.querySelectorAll('#aiSeg button').forEach(b=>b.onclick=()=>{save.ai=b.dataset.ai;save.aiSet=true;persist();renderSettings();});

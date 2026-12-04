@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "331620704090",
+    "project_id": "clash-of-crawlers",
+    "storage_bucket": "clash-of-crawlers.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:331620704090:android:0189430b6ce2ed29cf1d63",
+        "android_client_info": {
+          "package_name": "com.alxmobileapps.clashofcrawlers"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "331620704090-mkp9d8k8gla7el4aicf80ddjn1p7pi6a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alxmobileapps.clashofcrawlers",
+            "certificate_hash": "c15ffe95ca3a2fc1a762a81cf67fc59b521b2370"
+          }
+        },
+        {
+          "client_id": "331620704090-thf1hoooc13jgbhn6td1baj7p3b0pep8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alxmobileapps.clashofcrawlers",
+            "certificate_hash": "08015ace9c1a552bd6d5e97a5f479951553d059a"
+          }
+        },
+        {
+          "client_id": "331620704090-b8635rib35dc1v5mfsi17j5m74finas2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUpncrG8eABt0uHUDHlI9zGXWt32__-AI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "331620704090-b8635rib35dc1v5mfsi17j5m74finas2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

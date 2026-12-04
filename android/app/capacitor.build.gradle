@@ -10,6 +10,10 @@ android {
 apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
 dependencies {
     implementation project(':capacitor-community-admob')
+    implementation project(':capacitor-firebase-authentication')
+    implementation project(':capacitor-app')
+    implementation "com.android.billingclient:billing:9.0.0"
+    implementation "androidx.core:core:1.9.0"
     implementation "org.jmdns:jmdns:3.5.5"
 }
 apply from: "../../node_modules/cordova-plugin-websocket-server/src/android/websocket-server.gradle"

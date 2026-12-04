@@ -35,6 +35,9 @@ jobs:
         env:
           IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
           IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           KC=$RUNNER_TEMP/build.keychain
           security create-keychain -p tmp "$KC"
@@ -45,7 +48,15 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -k tmp "$KC"
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          echo "$IOS_PROFILE_BASE64" | base64 -d > $RUNNER_TEMP/app.mobileprovision
+          # Sign in with Apple: turn the capability on for the App ID and make a fresh profile that includes it
+          # (App Store Connect API). If that is not possible, fall back to the stored profile without it.
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests || python3 -m pip install --quiet pyjwt cryptography requests
+          if [ -n "$ASC_KEY_P8" ] && P12_PATH=$RUNNER_TEMP/cert.p12 python3 ci/asc_profile.py $RUNNER_TEMP/app.mobileprovision; then
+            echo "APPLE_SIGNIN=1" >> $GITHUB_ENV
+          else
+            echo "::warning::Could not make a Sign in with Apple profile - using the stored profile"
+            echo "$IOS_PROFILE_BASE64" | base64 -d > $RUNNER_TEMP/app.mobileprovision
+          fi
           UUID=$(security cms -D -i $RUNNER_TEMP/app.mobileprovision | plutil -extract UUID raw -)
           NAME=$(security cms -D -i $RUNNER_TEMP/app.mobileprovision | plutil -extract Name raw -)
           cp $RUNNER_TEMP/app.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
@@ -60,6 +71,7 @@ jobs:
           import re
           p='ios/App/App.xcodeproj/project.pbxproj';s=open(p).read()
           add='CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $TEAM_ID; CODE_SIGN_IDENTITY = "Apple Distribution"; "CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution"; PROVISIONING_PROFILE_SPECIFIER = "$PROFILE_NAME";'
+          if "${APPLE_SIGNIN:-}"=="1": add+=' CODE_SIGN_ENTITLEMENTS = App/App.entitlements;'
           s=re.sub(r'(PRODUCT_BUNDLE_IDENTIFIER = [^;]+;)',lambda m:m.group(1)+' '+add,s)
           s=re.sub(r'\n\s*(CODE_SIGN_STYLE|DEVELOPMENT_TEAM|CODE_SIGN_IDENTITY|PROVISIONING_PROFILE_SPECIFIER) = [^;]+;(?=\n)','',s)
           open(p,'w').write(s)

@@ -206,6 +206,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 .tmName{font:900 24px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.5px;text-align:center;margin:4px 0 6px;color:#fff}
 .tm img{background:radial-gradient(circle at 50% 45%,#4a5a80,#1e263a);max-height:38vh}@media (orientation:landscape){.tm img{max-height:62vh;height:auto;width:min(40vw,300px)}}
 
+.acct{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:420px;margin:0 auto;text-align:center}
+.acct .who{background:#0006;border-radius:12px;padding:10px 14px;width:100%;box-sizing:border-box;font-weight:800}.acct .who small{display:block;font-weight:600;opacity:.7;margin-top:2px}
+.acct .note{font-size:12px;opacity:.75;max-width:340px}.acct .btn{margin:0;min-width:240px}
+.btn.gsign{background:#fff;color:#1f1f1f}.btn.asign{background:#000;color:#fff;border:1px solid #555}.btn.danger{background:linear-gradient(180deg,#ef4444,#b91c1c)}
 .adspin{width:54px;height:54px;border-radius:50%;border:6px solid #ffffff22;border-top-color:#facc15;animation:adspin .8s linear infinite}@keyframes adspin{to{transform:rotate(360deg)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .tm img{width:100%;max-height:52vh;object-fit:contain;border-radius:12px}
@@ -375,6 +379,8 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
   <div class="seg" id="sndSeg"><button data-s="1"><b>On</b></button><button data-s="0"><b>Off</b></button></div>
   <div class="section">Music</div>
   <div class="seg" id="musSeg"><button data-m="1"><b>On</b></button><button data-m="0"><b>Off</b></button></div>
+  <div class="section">Account &amp; cloud save</div>
+  <div class="acct" id="acctBox"></div>
   <div class="credits">Music: "Industrial Cinematic" and "Crossing the Chasm" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (creativecommons.org/licenses/by/4.0/) · battle music by genzbeats (Pixabay)</div>
 </div>
 
@@ -475,6 +481,14 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
   <div id="ntName" class="ntName"></div>
   <div class="ntSub">Tap the card to buy it, or watch an ad to try it in battle</div>
   <button class="btn green" id="ntNext">Awesome!</button>
+</div>
+<div class="overlay" id="cloudModal" style="z-index:32">
+  <div class="pm">
+    <div class="pmt">☁ CLOUD SAVE FOUND</div>
+    <div id="cmBody" style="text-align:center;line-height:1.5"></div>
+    <button class="btn green" id="cmCloud">Use cloud save</button>
+    <button class="btn gray" id="cmLocal">Keep this phone's progress</button>
+  </div>
 </div>
 <div class="overlay" id="ovEnd">
   <h1 id="endTitle">VICTORY</h1>
