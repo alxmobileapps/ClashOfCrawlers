@@ -2020,7 +2020,9 @@ async function afterSignIn(){
   }catch(e){toast('☁ Could not reach the cloud save, try again later');}}
 function setAcct(u,prov){acct=u?{uid:u.uid,name:u.displayName||'',email:u.email||'',prov:prov||(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''}:null;}
 async function signIn(which){const P=FA();if(!P)return;try{
-    const r=which==='apple'?await P.signInWithApple():await P.signInWithGoogle();
+    let r;if(which==='apple')r=await P.signInWithApple();
+    else{try{r=await P.signInWithGoogle();}catch(e){ // Android Credential Manager can report "No credentials available": fall back to the classic Google account picker
+      if(/cancel/i.test(String(e&&e.message)))throw e;r=await P.signInWithGoogle({useCredentialManager:false});}}
     if(!r||!r.user)return;setAcct(r.user,which==='apple'?'apple.com':'google.com');renderAccount();await afterSignIn();}
   catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Sign-in failed: '+String(e&&e.message||e).slice(0,80));}renderAccount();}
 async function signOut(){const P=FA();if(acct){clearTimeout(cloudT);await cloudPut();}try{await P.signOut();}catch(e){}setAcct(null);renderAccount();toast('Signed out · your progress stays on this phone');}

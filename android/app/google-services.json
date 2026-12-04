@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "331620704090-1efq4ju5e59oghmuereeqss5t2ldn5le.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alxmobileapps.clashofcrawlers",
+            "certificate_hash": "26ce7b5469851f8627bc392094d90f8827792faf"
+          }
+        },
+        {
           "client_id": "331620704090-mkp9d8k8gla7el4aicf80ddjn1p7pi6a.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -45,6 +53,13 @@
             {
               "client_id": "331620704090-b8635rib35dc1v5mfsi17j5m74finas2.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "331620704090-crqneodk7ruocdu5u57ktkh62cho17il.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.alxmobileapps.clashofcrawlers"
+              }
             }
           ]
         }
