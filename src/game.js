@@ -450,6 +450,16 @@ function playIncoming(){playClip('incoming','siren');}
 // tiny synth: tone(wave, from Hz, to Hz, volume, duration, delay) and noise(volume, duration, delay, filter Hz)
 function tone(w,f0,f1,v,d,dl){const t=AC.currentTime+(dl||0);const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.connect(g);g.connect(AC.destination);
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.03);}
+
+// ---- metallic "clank" for menu buttons (everything outside the battlefield)
+function uiClank(){if(save.sound===false)return;audioInit();if(!AC)return;
+  const f=820*(.97+Math.random()*.06);
+  [[1,.06,.22],[1.52,.045,.16],[2.37,.035,.11],[3.11,.025,.08],[4.2,.015,.05]].forEach(([r,v,d])=>tone('sine',f*r,f*r*.995,v,d)); // inharmonic partials = struck metal
+  tone('triangle',190,120,.05,.05);noise(.05,.025,0,7000);} // body thud + strike transient
+function uiTarget(el){for(;el&&el!==document.body;el=el.parentElement){
+  if(el.id==='pauseBtn')return null; // battlefield controls keep their own sounds
+  if(el.tagName==='BUTTON'||el.tagName==='SELECT'||el.tagName==='LABEL'||el.onclick||el.getAttribute('role')==='button'||(el.tagName==='INPUT'&&/checkbox|radio/.test(el.type)))return el;}return null;}
+addEventListener('click',e=>{const el=uiTarget(e.target);if(!el||el.disabled)return;if(!el.closest('.screen,.overlay,.modal'))return;uiClank();},true);
 let NOISE=null;
 function noise(v,d,dl,fq){const t=AC.currentTime+(dl||0);if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=NOISE.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
   const src=AC.createBufferSource();src.buffer=NOISE;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fq||1200;const g=AC.createGain();src.connect(f);f.connect(g);g.connect(AC.destination);
@@ -2119,7 +2129,7 @@ function loop(now){
 }
 resize();requestAnimationFrame(loop);[300,1000,2500].forEach(ms=>setTimeout(resize,ms));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(resize,150);});
 // test hooks
-window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,shotSfx,shellSize,setAC:a=>{AC=a;},TANKS,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),damageTest:(o,d,s)=>damageTank(o,d,s),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
+window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,uiClank,shotSfx,shellSize,setAC:a=>{AC=a;},TANKS,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),damageTest:(o,d,s)=>damageTank(o,d,s),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
 // ================= REWARDED ADS =================
 // In the app: AdMob rewarded ad via @capacitor-community/admob. Replace these Google TEST ids with your own Rewarded ad unit ids.
 const ADMOB_REWARDED_ID={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-3940256099942544/1712485313'};
