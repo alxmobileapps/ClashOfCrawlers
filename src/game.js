@@ -1782,7 +1782,7 @@ function openTankModal(t0,mode){
   const t=upDef(t0),w=weapon(t),locked=!isUnlocked(t0)&&!isOwned(t0);
   $('tmImg').src=SPRITES[t0.id].thumb;
   const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
-  $('tmInfo').innerHTML=`<div class="tmName">${t0.name}</div><div class="tmTags"><span>${RNAME[t.roleKey]}</span><span>${CNAME[t.cls]}</span>${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
+  $('tmInfo').innerHTML=`<div class="tmName">${t0.name}</div>${isOwned(t0)?'':'<div class="tmNoUp">⬆ Buy this tank to unlock upgrades</div>'}<div class="tmTags"><span>${RNAME[t.roleKey]}</span><span>${CNAME[t.cls]}</span>${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
     <div class="tmW">${WNAME[t.kind]}</div>
     <div class="tmStats">${row('HP in battle',t.gHP)}${row('Damage / shot',Math.round(w.dmg))}${row('Shots / sec',(1/w.cd).toFixed(1))}${row('Speed',t.gSpd.toFixed(1)+' tiles/s')}</div>
     ${locked?`<div class="tmLock">🔒 Clear Level ${t.unlock} to unlock, or unlock it now with 💎</div>`:!isOwned(t0)?`<div class="tmBuyInfo">Unlocked! Buy it to keep it forever, or watch an ad to use it for 1 battle.</div>`:''}`;
@@ -1797,7 +1797,7 @@ function openTankModal(t0,mode){
   $('tmCancel').textContent=mode==='pick'&&!locked?'Cancel':'Close';
   // ⬆ Upgrade straight from the big card (Garage, Store, pre-round picker); Back returns to that screen
   const scr=document.querySelector('.screen.show'),back=scr?scr.id:'scrMenu';
-  $('tmUp').style.display=$('ovEnd').classList.contains('show')?'none':'inline-block';
+  $('tmUp').style.display=$('ovEnd').classList.contains('show')||!isOwned(t0)?'none':'inline-block'; // only tanks you own can be upgraded
   $('tmUp').onclick=()=>{$('tankModal').classList.remove('show');openUpgradeFor(t0.id,back);};
   $('tmBuy').onclick=()=>{if(save.coins<t0.price||own)return;save.coins-=t0.price;save.owned.push(t0.id);persist();sfx('pw_star');toast(`🎉 ${t0.name} is yours!`);
     if($('scrTank').classList.contains('show'))$('tankSearch').oninput();renderGarage();if($('scrUpgrade').classList.contains('show'))renderUpgrades();openTankModal(t0,mode);};
