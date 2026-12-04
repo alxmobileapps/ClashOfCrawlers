@@ -1127,6 +1127,8 @@ function isCharging(t){if(NET.role==='client'&&G&&G.cfg.lan&&!t.isPlayer)return 
 function damageTank(o,dmg,src){
   if(!o.alive||o.shieldT>0)return;
   if(isCharging(o))dmg*=2; // holding a charge leaves you exposed: double damage taken
+  if(G.revealed&&inHomeShield(o)){dmg*=.4; // 🛡 inside its own base's shield ring a tank takes 60% less damage
+    const by=src&&src.owner;if(by&&by.isPlayer&&!(G.homeNoteT>G.time)){G.homeNoteT=G.time+4;toastGame('🛡 Enemy armor is boosted near their base (-60% damage)!','C');}}
   o.hp-=dmg;o.flash=.12;
   sfx(o.isPlayer?'hurt':(src&&src.owner&&src.owner.isPlayer)?'hitEnemy':'hit');
   if(src&&src.kind==='toxic')o.slowT=2;
@@ -1678,7 +1680,6 @@ function update(dt){
       if(tankBlocked(t,t.x,t.y)){ /* nowhere free yet: try again shortly */ t.respawnT=.3;} else {if(t.nextDef){t.def=t.nextDef;t.w=weapon(t.def);t.nextDef=null;t.ai.path=[];}t.stars=0;t.maxHp=Math.round(t.def.gHP*(t.team===1?G.eMul:1));if(t.isPlayer)sfx('spawn');t.ai.defRoll=Math.random()<.75;t.alive=true;t.hp=t.maxHp;t.shieldT=3;t.dir=t.team?3:1;t.ang=t.dir*Math.PI/2;t.vel=0;t.ai.path=[];}}}continue;}
     {const tg=t.dir*Math.PI/2;t.ang=t.ang===undefined?tg:t.ang;let df=((tg-t.ang)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;t.ang+=df*Math.min(1,dt*22);}
     if(t.puff>0)t.puff=Math.max(0,t.puff-dt*5.5);
-    if(G.revealed&&t.alive&&inHomeShield(t))t.shieldT=Math.max(t.shieldT,.3); // 🛡 inside your own base's shield ring: protected like after a respawn
     t.cool-=dt;t.shieldT-=dt;t.rapidT-=dt;t.slowT-=dt;t.stunT-=dt;t.frozenT-=dt;t.speedT-=dt;t.invisT-=dt;t.bigShield-=dt;t.revealT=(t.revealT||0)-dt;t.flash-=dt;
     if(tileStuck(t.x,t.y)){t.stuckT=(t.stuckT||0)+dt;if(t.stuckT>.4){unstick(t);t.stuckT=0;}}else t.stuckT=0; // never stay trapped inside a wall/shield
     if(t.speedT>0&&t.moving&&Math.random()<.5)G.parts.push({x:t.x-DX[t.dir]*.45,y:t.y-DY[t.dir]*.45,vx:0,vy:0,life:.3,max:.3,c:'rgba(103,232,249,.55)',s:.18});
@@ -1849,6 +1850,7 @@ function drawTank(t){
   const im=battleImage(SPRITES[t.def.id].top);if(fxOk(im)){ctx.shadowColor=rc;ctx.shadowBlur=lowGraphics?0:T*.35;const S=s*(im.naturalWidth>128?im.naturalWidth/128:1);ctx.drawImage(im,-S/2,-S/2,S,S);ctx.shadowBlur=0;} /* tanks 51-100: bigger canvas so the hull matches the others */
   if(t.flash>0&&fxOk(im)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;ctx.drawImage(im,-s/2,-s/2,s,s);}
   ctx.restore();
+  if(G.revealed&&t.alive&&inHomeShield(t)&&!(t.shieldT>0)){ctx.save();ctx.strokeStyle=`rgba(147,197,253,${.45+.2*Math.sin(G.time*5)})`;ctx.lineWidth=Math.max(2,T*.06);ctx.beginPath();ctx.arc(x,y,T*.62,0,6.3);ctx.stroke();ctx.restore();} // 🛡 home armor (-60% damage)
   if(t.shieldT>0){const big=t.bigShield>0;drawElecShield(x,y,T*(big?.74:.66),big);} // glowing blue electric shield (stronger when it comes from the power-up)
   if(isCharging(t)){ctx.save();ctx.strokeStyle=`rgba(239,68,68,${.55+.4*Math.sin(G.time*18)})`;ctx.lineWidth=Math.max(2,T*.07);ctx.setLineDash([T*.1,T*.07]);ctx.beginPath();ctx.arc(x,y,T*.7,0,6.3);ctx.stroke();ctx.restore();}
   if(t.frozenT>0){ctx.fillStyle='rgba(148,163,184,.5)';ctx.beginPath();ctx.arc(x,y,T*.55,0,6.3);ctx.fill();ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);}
@@ -2596,7 +2598,7 @@ function loop(now){
 }
 resize();requestAnimationFrame(loop);
 // test hooks
-window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
+window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),damageTest:(o,d,s)=>damageTank(o,d,s),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
 // ================= REWARDED ADS =================
 // In the app: AdMob rewarded ad via @capacitor-community/admob. Replace these Google TEST ids with your own Rewarded ad unit ids.
 const ADMOB_REWARDED_ID={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-3940256099942544/1712485313'};
