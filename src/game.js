@@ -1795,7 +1795,7 @@ function note(msg,side){
 function toastGame(s,side){note(s,side);}
 
 // ================= MENUS =================
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));if(id==='scrMenu')renderHome();
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));if(id==='scrMenu')renderHome();if(id==='scrLevels')renderLevels();
   if(['scrMenu','scrGarage','scrUpgrade','scrStore','scrSettings'].includes(id))playMusic('garage');else if(id==='scrLevels')playMusic('map');} // Home + Garage/Upgrades/Store/Settings: Industrial Cinematic
 let pending=null,selTank=null,selMap=0;
 const WNAME={shell:'Cannon',rail:'Railgun · pierces',rocket:'Rockets · splash',flame:'Flamethrower · short range',toxic:'Toxic shells · splash + slow',shock:'Shock cannon · stuns',ice:'Ice shells · slows'};
