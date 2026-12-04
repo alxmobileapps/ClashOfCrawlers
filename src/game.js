@@ -1770,7 +1770,7 @@ function showVictory(next){
 // NEW TANK UNLOCKED: the card zooms out from full screen into place
 function showNewTanks(list){
   let i=0;const m=$('ovNewTank');
-  const one=()=>{const t=list[i];$('ntCard').innerHTML=tankCard(t);$('ntName').textContent=t.name;
+  const one=()=>{const t=list[i];$('ntCard').innerHTML=tankCard(t);
     const c=$('ntCard');c.classList.remove('zoom');void c.offsetWidth;c.classList.add('zoom');
     $('ntNext').textContent=i<list.length-1?'Next ▶':'Awesome!';m.classList.add('show');sfx('pw_star');};
   $('ntNext').onclick=()=>{i++;if(i<list.length)one();else m.classList.remove('show');};
@@ -1791,7 +1791,7 @@ function renderEndScore(mvp){
 }
 function togglePause(){if(G&&G.cfg.lan&&!G.over){$('ovPause').classList.toggle('show');renderPauseScore();return;} // Wi-Fi: the battle keeps running for everyone
   if(!G||G.over||G.cut)return;G.paused=!G.paused;$('ovPause').classList.toggle('show',G.paused);if(G.paused)renderPauseScore();}
-function quitToMenu(){G=null;$('hud').style.display='none';$('pauseBtn').style.display='none';$('ovPause').classList.remove('show');$('ovEnd').classList.remove('show');showScreen('scrMenu');}
+function quitToMenu(){if(cloudPend){const c=cloudPend;cloudPend=null;setTimeout(()=>cloudNewer(c),300);}G=null;$('hud').style.display='none';$('pauseBtn').style.display='none';$('ovPause').classList.remove('show');$('ovEnd').classList.remove('show');showScreen('scrMenu');}
 function toast(s){note(s,'C');}
 // notifications: one at a time per side - RIGHT = your team's news, LEFT = enemy news, centre = match info
 function note(msg,side){
@@ -2036,29 +2036,63 @@ const FB_PROJECT='clash-of-crawlers',FS_DOC=uid=>`https://firestore.googleapis.c
 const FA=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.FirebaseAuthentication||null;};
 const isIOS=()=>{const C=window.Capacitor;return !!(C&&C.getPlatform&&C.getPlatform()==='ios');};
 let acct=null,cloudT=null,cloudBusy=false,cloudLast=0;
+// ONE ACTIVE DEVICE PER ACCOUNT: the cloud doc names the device that is signed in; another device can't use the account until it logs out there
+const MYDEV=(()=>{try{let d=localStorage.getItem('coc_dev');if(!d){d=Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('coc_dev',d);}return d;}catch(e){return 'x';}})();
+const otherDev=c=>!!(c&&c.device&&c.device!==MYDEV);
 async function fbToken(){const r=await FA().getIdToken({forceRefresh:false});return r&&r.token;}
 async function cloudGet(){const tk=await fbToken();const r=await fetch(FS_DOC(acct.uid),{headers:{Authorization:'Bearer '+tk}});
   if(r.status===404)return null;if(!r.ok)throw Error('cloud '+r.status);const j=await r.json();const f=j.fields||{};
-  return f.data?{data:JSON.parse(f.data.stringValue),updated:+(f.updated&&f.updated.integerValue||0)}:null;}
-async function cloudPut(){if(!acct||cloudBusy)return;cloudBusy=true;try{const tk=await fbToken();const now=Date.now();
+  return f.data?{data:JSON.parse(f.data.stringValue),updated:+(f.updated&&f.updated.integerValue||0),device:f.device&&f.device.stringValue||''}:null;}
+async function cloudPut(release){if(!acct||cloudBusy)return;cloudBusy=true;try{const tk=await fbToken();
+  try{const c=await cloudGet();if(otherDev(c)){cloudBusy=false;return kicked();}if(c&&c.updated>(save.cloudAt||0)){cloudBusy=false;return cloudNewer(c);}}catch(e){} // another device saved since our last sync: merge instead of overwriting it
+  const now=Date.now();
   const r=await fetch(FS_DOC(acct.uid),{method:'PATCH',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},
-    body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(save)},updated:{integerValue:String(now)},level:{integerValue:String(save.cleared||0)}}})});
-  if(r.ok){cloudLast=now;save.cloudAt=now;try{localStorage.setItem('tankcity_v1',JSON.stringify(save));}catch(e){}}}catch(e){console.log('cloud save',e);}finally{cloudBusy=false;}
+    body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(save)},updated:{integerValue:String(now)},level:{integerValue:String(save.cleared||0)},device:{stringValue:release?'':MYDEV}}})});
+  if(r.ok){cloudLast=now;save.cloudAt=now;save.localAt=now;try{localStorage.setItem('tankcity_v1',JSON.stringify(save));}catch(e){}}}catch(e){console.log('cloud save',e);}finally{cloudBusy=false;}
   if($('scrSettings').classList.contains('show'))renderAccount();}
 function cloudSoon(){if(!acct)return;clearTimeout(cloudT);cloudT=setTimeout(cloudPut,15000);} // every save change reaches the cloud within ~15 s
-const _persist=persist;persist=function(){_persist();cloudSoon();};
+const _persist=persist;persist=function(){if(acct)save.localAt=Date.now();_persist();cloudSoon();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&acct&&cloudT){clearTimeout(cloudT);cloudT=null;cloudPut();}});
 const fmtSave=s=>`Level ${s.cleared||0} · 🪙 ${(s.coins||0).toLocaleString()} · 💎 ${s.diamonds||0} · ${(s.owned||[]).length} tanks`;
+// a save from another device is newer than what this phone last synced
+function cloudNewer(c){
+  if(G&&!G.over){cloudPend=c;return;} // never swap progress in the middle of a battle: done when the battle ends
+  const dirty=(save.localAt||0)>(save.cloudAt||0);
+  if(!dirty){applyCloud(c.data);save.cloudAt=c.updated;save.localAt=c.updated;_persist();toast('☁ Synced with your other device');try{renderAccount();}catch(e){}refreshScreens();return;}
+  // both devices changed since the last sync: keep the best of both
+  const m=mergeSaves(save,c.data);applyCloud(m);save.cloudAt=c.updated;save.localAt=Date.now();_persist();refreshScreens();
+  clearTimeout(cloudT);cloudT=setTimeout(cloudPut,500);toast('☁ Progress merged from your other device');}
+function mergeSaves(a,b){ // progress only goes up: highest level, best stars, every tank owned, highest upgrades; wallet from the newer save
+  const newer=(b.localAt||0)>=(a.localAt||0)?b:a,older=newer===a?b:a;const o=Object.assign({},older,newer);
+  o.cleared=Math.max(a.cleared||0,b.cleared||0);if(a.level!=null||b.level!=null)o.level=Math.max(a.level||0,b.level||0);
+  o.coins=newer.coins;o.diamonds=newer.diamonds;
+  for(const k of ['owned','fullups','bundles'])o[k]=[...new Set([...(a[k]||[]),...(b[k]||[])])]; // bought on either phone = owned
+  o.stars={...(a.stars||{})};for(const k in b.stars||{})o.stars[k]=Math.max(o.stars[k]||0,b.stars[k]);
+  o.tup={};for(const src of [a.tup||{},b.tup||{}])for(const id in src){o.tup[id]=o.tup[id]||{};for(const k in src[id]){const v=src[id][k];o.tup[id][k]=typeof v==='number'?Math.max(o.tup[id][k]||0,v):v;}}
+  for(const k of ['xp','wins','kills','games','best','bestWave','ach'])if(typeof a[k]==='number'||typeof b[k]==='number')o[k]=Math.max(a[k]||0,b[k]||0);
+  return o;}
+let cloudPend=null,pullBusy=false;
+async function cloudPull(){if(!acct||pullBusy||cloudBusy||(G&&!G.over))return;pullBusy=true;
+  try{const c=await cloudGet();if(otherDev(c)){kicked();return;}if(!c){cloudSoon();}else if(c.updated>(save.cloudAt||0))cloudNewer(c);else if((save.localAt||0)>(save.cloudAt||0))cloudSoon();}catch(e){}finally{pullBusy=false;}}
+function refreshScreens(){try{const on=document.querySelector('.screen.show');if(on)showScreen(on.id);}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(cloudPull,800);});
+setInterval(()=>{if(!document.hidden)cloudPull();},60000);
 function applyCloud(d){const keep={sound:save.sound,music:save.music};for(const k of Object.keys(save))delete save[k];Object.assign(save,{cleared:0,stars:{},inv:{air:0,mine:0},tup:{},owned:[]},d,keep);_persist();try{renderHome();}catch(e){}} // same object, so every reference sees the loaded progress
+function inUseModal(){$('cloudModal').querySelector('.pmt').textContent='🔒 ACCOUNT IN USE';
+  $('cmBody').innerHTML='This account is signed in on another device.<br><br><b>Log out on that device first</b> (Options → Sign out), then sign in here.<br><br><small>Your progress on this phone is kept.</small>';
+  $('cmCloud').textContent='OK';$('cmLocal').style.display='none';$('cmCloud').onclick=()=>{$('cloudModal').classList.remove('show');};$('cloudModal').classList.add('show');}
+async function cloudClaim(){try{const tk=await fbToken();await fetch(FS_DOC(acct.uid)+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({fields:{device:{stringValue:MYDEV}}})});}catch(e){}}
+async function kicked(){clearTimeout(cloudT);cloudT=null;const P=FA();try{if(P)await P.signOut();}catch(e){}setAcct(null);try{renderAccount();}catch(e){}inUseModal();}
 async function afterSignIn(){
-  try{const c=await cloudGet();
-    if(!c){await cloudPut();toast('☁ Progress saved to your account');return;}
+  $('cloudModal').querySelector('.pmt').textContent='☁ CLOUD SAVE FOUND';$('cmCloud').textContent='Use cloud save';$('cmLocal').style.display='';
+  try{const c=await cloudGet();if(otherDev(c)){await kicked();return;}if(c)await cloudClaim(); // this device now holds the account
+    if(!c){save.cloudAt=0;await cloudPut();toast('☁ Progress saved to your account');return;}
     const local=save,cd=c.data;
-    if((cd.cleared||0)===(local.cleared||0)&&(cd.coins||0)===(local.coins||0)&&(cd.diamonds||0)===(local.diamonds||0)){await cloudPut();toast('☁ Cloud save is up to date');return;}
+    if((cd.cleared||0)===(local.cleared||0)&&(cd.coins||0)===(local.coins||0)&&(cd.diamonds||0)===(local.diamonds||0)){save.cloudAt=c.updated;await cloudPut();toast('☁ Cloud save is up to date');return;}
     $('cmBody').innerHTML=`<b>Cloud:</b> ${fmtSave(cd)}<br><small>saved ${new Date(c.updated).toLocaleString()}</small><br><br><b>This phone:</b> ${fmtSave(local)}`;
     $('cloudModal').classList.add('show');
-    $('cmCloud').onclick=()=>{$('cloudModal').classList.remove('show');applyCloud(cd);save.cloudAt=c.updated;_persist();toast('☁ Cloud progress loaded');renderAccount();};
-    $('cmLocal').onclick=async()=>{$('cloudModal').classList.remove('show');await cloudPut();toast('☁ This phone\'s progress saved to your account');};
+    $('cmCloud').onclick=()=>{$('cloudModal').classList.remove('show');applyCloud(cd);save.cloudAt=c.updated;save.localAt=c.updated;_persist();toast('☁ Cloud progress loaded');renderAccount();refreshScreens();};
+    $('cmLocal').onclick=async()=>{$('cloudModal').classList.remove('show');save.cloudAt=c.updated;await cloudPut();toast('☁ This phone\'s progress saved to your account');};
   }catch(e){toast('☁ Could not reach the cloud save, try again later');}}
 function setAcct(u,prov){acct=u?{uid:u.uid,name:u.displayName||'',email:u.email||'',prov:prov||(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''}:null;}
 async function signIn(which){const P=FA();if(!P)return;try{
@@ -2067,7 +2101,7 @@ async function signIn(which){const P=FA();if(!P)return;try{
       if(/cancel/i.test(String(e&&e.message)))throw e;r=await P.signInWithGoogle({useCredentialManager:false});}}
     if(!r||!r.user)return;setAcct(r.user,which==='apple'?'apple.com':'google.com');renderAccount();await afterSignIn();}
   catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Sign-in failed: '+String(e&&e.message||e).slice(0,80));}renderAccount();}
-async function signOut(){const P=FA();if(acct){clearTimeout(cloudT);await cloudPut();}try{await P.signOut();}catch(e){}setAcct(null);renderAccount();toast('Signed out · your progress stays on this phone');}
+async function signOut(){const P=FA();if(acct){clearTimeout(cloudT);for(let i=0;i<25&&cloudBusy;i++)await new Promise(r=>setTimeout(r,200));await cloudPut(true);}try{await P.signOut();}catch(e){}setAcct(null);renderAccount();toast('Signed out · your progress stays on this phone');}
 async function deleteAcct(){if(!acct)return;if(!confirmDel){confirmDel=true;renderAccount();return;}
   try{const tk=await fbToken();await fetch(FS_DOC(acct.uid),{method:'DELETE',headers:{Authorization:'Bearer '+tk}});await FA().deleteUser();}
   catch(e){toast('Could not delete right now: please sign in again, then retry');confirmDel=false;renderAccount();return;}
@@ -2086,7 +2120,7 @@ function renderAccount(){const b=$('acctBox');if(!b)return;
     <button class="btn ${confirmDel?'danger':'gray'} small" id="acDel">${confirmDel?'Tap again to DELETE account + cloud save':'Delete account'}</button>`;
   $('acSave').onclick=async()=>{clearTimeout(cloudT);await cloudPut();toast(save.cloudAt?'☁ Saved':'☁ Could not save, try again');};
   $('acLoad').onclick=afterSignIn;$('acRestore').onclick=restoreBuys;$('acOut').onclick=signOut;$('acDel').onclick=deleteAcct;}
-(async()=>{const P=FA();if(!P)return;try{const r=await P.getCurrentUser();if(r&&r.user){setAcct(r.user);}}catch(e){}})();
+(async()=>{const P=FA();if(!P)return;try{const r=await P.getCurrentUser();if(r&&r.user){setAcct(r.user);cloudPull();}}catch(e){}})();
 function renderSettings(){
   document.querySelectorAll('#aiSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ai===save.ai));
   document.querySelectorAll('#sndSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===save.sound));
@@ -2129,7 +2163,7 @@ function loop(now){
 }
 resize();requestAnimationFrame(loop);[300,1000,2500].forEach(ms=>setTimeout(resize,ms));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(resize,150);});
 // test hooks
-window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,uiClank,shotSfx,shellSize,setAC:a=>{AC=a;},TANKS,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),damageTest:(o,d,s)=>damageTank(o,d,s),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
+window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,uiClank,cloudPull,cloudPut,signOut:()=>signOut(),signInTest:async()=>{setAcct({uid:'u1'});await afterSignIn();},shotSfx,shellSize,setAC:a=>{AC=a;},TANKS,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),damageTest:(o,d,s)=>damageTank(o,d,s),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
 // ================= REWARDED ADS =================
 // In the app: AdMob rewarded ad via @capacitor-community/admob. Replace these Google TEST ids with your own Rewarded ad unit ids.
 const ADMOB_REWARDED_ID={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-3940256099942544/1712485313'};
