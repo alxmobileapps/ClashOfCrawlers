@@ -78,8 +78,28 @@ const isOwned=t=>save.owned.includes(t.id);
 const diaPrice=t=>({3000:50,5000:80,8000:120,12000:200,15000:250,20000:330})[t.price]||0; // 💎 unlock-now price (skips the level requirement)
 const NT=TANKS.length;
 const isUnlocked=t=>save.cleared>=t.unlock;
-const IMG={},SIDE={};
-for(const t of TANKS){const a=new Image();a.src=SPRITES[t.id].top;IMG[t.id]=a;const b=new Image();b.src=SPRITES[t.id].side;SIDE[t.id]=b;}
+const battleImages=new Map();
+function battleImage(url){
+  if(!url)return null;
+  let image=battleImages.get(url);
+  if(!image){
+    image=new Image();
+    image.src=url;
+    battleImages.set(url,image);
+  }
+  return image;
+}
+function warmBattleArt(tanks,wave){
+  const ids=new Set(tanks.map(t=>t.def.id));
+  if(wave)for(const type of wave.types)ids.add(type.id);
+  battleImages.clear();
+  for(const id of ids){
+    for(const url of [SPRITES[id].top,SPRITES[id].side,ASSETS['fx_b_'+id],ASSETS['fx_p_'+id]]){
+      const image=battleImage(url);
+      if(image&&image.decode)image.decode().catch(()=>{});
+    }
+  }
+}
 
 // ---- BALANCE (owner's formula):  X = Speed + 1.5*HP + 3*Power(incl. secondary damage) + 20*shell speed  -> every tank starts at X = 7,500 (+/-10)
 //      secondary damage is 20%: rail pierce = Power x1.10 (20% to a 2nd tank, ~half the time); splash = Power x(.85 + .85*.2*min(1,radius/2)); shell speed: shell 10, heavy 11, rail 20, rocket 7.5, flame 8, shock 12, toxic 9, ice 10
@@ -227,7 +247,18 @@ function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.im
 
 function blankMap(){return{g:new Uint8Array(COLS*ROWS),h:new Uint8Array(COLS*ROWS)};}
 const idx=(c,r)=>r*COLS+c;
-function setT(m,c,r,v){if(c<0||r<0||c>=COLS||r>=ROWS)return;m.g[idx(c,r)]=v;m.h[idx(c,r)]=v===BR||v===ST?2:0;}
+const terrainSection=8;
+const sectionColumns=Math.ceil(COLS/terrainSection);
+function markTerrain(m,c,r){
+  if(!m.changedSections)return;
+  // Include neighbouring tile outlines and the shadow extending past their edges.
+  for(let y=Math.max(0,r-2);y<=Math.min(ROWS-1,r+2);y+=1){
+    for(let x=Math.max(0,c-2);x<=Math.min(COLS-1,c+2);x+=1){
+      m.changedSections.add(Math.floor(y/terrainSection)*sectionColumns+Math.floor(x/terrainSection));
+    }
+  }
+}
+function setT(m,c,r,v){if(c<0||r<0||c>=COLS||r>=ROWS)return;markTerrain(m,c,r);m.g[idx(c,r)]=v;m.h[idx(c,r)]=v===BR||v===ST?2:0;}
 function mirror(m){for(let r=0;r<ROWS;r++)for(let c=0;c<HALF;c++)setT(m,COLS-1-c,r,m.g[idx(c,r)]);}
 function finishMap(m){
   // spawns clear
@@ -279,8 +310,24 @@ let AIRB={x:0,y:0,r:28},MINEB={x:0,y:0,r:28},INVB={x:0,y:0,r:26},JR=80,VX=0,VY=0
 let SAFE_T=null,CMPL=false,MMR={x:0,y:0,w:0,h:0};
 let SAFE_LR=null;function safeLR(){if(SAFE_LR===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(d);const cs=getComputedStyle(d);SAFE_LR=[parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingRight)||0];d.remove();}return SAFE_LR;}
 function safeTop(){if(SAFE_T===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);SAFE_T=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();}return SAFE_T;}
+let lowGraphics=false;
+let sampleMs=0,sampleFrames=0,slowWindows=0;
+function trackFrame(ms){
+  if(!G||G.paused||G.over||document.hidden||ms>250){
+    sampleMs=0;sampleFrames=0;slowWindows=0;return;
+  }
+  if(lowGraphics)return;
+  sampleMs+=ms;sampleFrames++;
+  if(sampleMs<1000)return;
+  slowWindows=sampleMs/sampleFrames>23?slowWindows+1:0;
+  sampleMs=0;sampleFrames=0;
+  if(slowWindows>=3){
+    lowGraphics=true;
+    resize();
+  }
+}
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;
+  DPR=Math.min(window.devicePixelRatio||1,lowGraphics?1.5:2.5);W=innerWidth;H=innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
   portrait=H>W;CMPL=false;SAFE_LR=null;const hud=$('hud'),pb=$('pauseBtn');
   // split screen / small window = not enough room for battlefield + scoreboard + controls: hide the scoreboard, give the room to the battle
@@ -346,8 +393,11 @@ const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/r
 // but the WebAudio context, once unlocked by a tap, can play any time (bot airstrikes, end of the intro, ...)
 const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion,champion2:ASSETS.clip_champion2,champion3:ASSETS.clip_champion3,oneminute:ASSETS.clip_oneminute};
 function loadClips(){if(!AC)return;for(const k in CLIPURL){if(CLIPBUF[k])continue;CLIPBUF[k]=1;
-  try{const b64=CLIPURL[k].split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); // decode in memory: no fetch needed
-    new Promise((ok,no)=>{const r=AC.decodeAudioData(u.buffer,ok,no);if(r&&r.then)r.then(ok,no);}).then(buf=>{CLIPBUF[k]=buf;}).catch(()=>{delete CLIPBUF[k];});}catch(e){delete CLIPBUF[k];}}}
+  fetch(CLIPURL[k]).then(response=>{
+    if(!response.ok)throw Error('Audio unavailable');
+    return response.arrayBuffer();
+  }).then(bytes=>AC.decodeAudioData(bytes)).then(buf=>{CLIPBUF[k]=buf;}).catch(()=>{delete CLIPBUF[k];});
+}}
 let clipsPrimed=false;
 addEventListener('pointerdown',()=>{if(clipsPrimed)return;clipsPrimed=true;for(const k in CLIPS){const a=CLIPS[k];a.muted=true;const pr=a.play();if(pr)pr.then(()=>{a.pause();a.currentTime=0;a.muted=false;}).catch(()=>{a.muted=false;});}},{capture:true});
 function playClip(k,fallback){if(!save.sound)return;
@@ -445,6 +495,8 @@ function startGame(cfg){
     e.ai.role=cfg.mode==='sp'&&L<30?'attack':(s===0?'attack':'hunt');
     tanks.push(e);
   }
+  warmBattleArt(tanks,wave);
+  battleImage(ASSETS.incoming_anim);
   const AIL={rookie:{sk:.7,add:0,dmg:.75},veteran:{sk:1,add:.1,dmg:1.05},elite:{sk:1,add:.2,dmg:1.15}}[save.ai]||{sk:.7,add:0,dmg:.75};
   const foeSkill=save.ai==='elite'?Math.max(.9,Math.min(1,skill*AIL.sk+AIL.add)):Math.min(1,skill*AIL.sk+AIL.add);
   for(const t of tanks)if(!t.isPlayer){
@@ -459,6 +511,7 @@ function startGame(cfg){
   for(const t of tanks)if(t.team===1){t.maxHp=t.hp=Math.round(t.def.gHP*eMul);}
   G={cfg,m,tanks,player:pl,aiDmg:AIL.dmg,botCharge:{rookie:0,veteran:.35,elite:.55}[save.ai]||0,eMul,queue:wave?wave.queue:null,waveTotal:wave?20:0,waveRefill:()=>{const q=[];for(const tp of wave.types)for(let n=0;n<tp.n;n++)q.push(tp.id);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}return q;},waveTypes:wave?wave.types:null,bullets:[],parts:[],powers:[],pwT:5.5,revealed:false,bases:[0,1].map(tm=>({hp:10000,max:10000,team:tm,sh:0,shMax:0,lastHit:-99,hits:[],defUntil:0,flash:0})),fort:[0,0],sight:[0,0],
      shieldHit:[],beams:[],bolts:[],strikes:[],mines:[],over:false,paused:false,time:0,shake:0,dirty:1,layer:null,top:null,msgT:0,msg:''};
+  m.changedSections=new Set();
   input.queued=-1;pl.vel=0;
   if(cfg.mode==='sp'&&save.inv){pl.air=Math.min(capOf(pl,'calls'),save.inv.air||0);pl.mines=Math.min(capOf(pl,'mine'),save.inv.mine||0);pl.invis=Math.min(capOf(pl,'invis'),save.inv.invis||0);}
   setViewTiles();G.dirty=1;{const h=VT/2;camU=Math.min(ROWS-h,Math.max(h,pl.y));camV=Math.min(COLS-h,Math.max(h,COLS-pl.x));}
@@ -515,10 +568,10 @@ function fire(t,charge){
   if(c>0)t.puff=1;
   t.cool=w.cd*(t.rapidT>0?.5:1)*(!t.isPlayer&&t.team===1?1+.6*(1-t.ai.skill):1);
   // muzzle flash
-  for(let i=0;i<3;i++)G.parts.push({x:b.x,y:b.y,vx:DX[t.dir]*2+(Math.random()-.5)*2,vy:DY[t.dir]*2+(Math.random()-.5)*2,life:.15,max:.15,c:'#fff3b0',s:.18});
+  for(let i=0;i<(lowGraphics?1:3);i++)G.parts.push({x:b.x,y:b.y,vx:DX[t.dir]*2+(Math.random()-.5)*2,vy:DY[t.dir]*2+(Math.random()-.5)*2,life:.15,max:.15,c:'#fff3b0',s:.18});
 }
 function boom(x,y,size,color){
-  for(let i=0;i<14*size;i++){const a=Math.random()*6.28,s=Math.random()*3*size;G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.4,max:.7,c:color||['#ffd34d','#ff7a1a','#ff3b3b','#fff'][i%4],s:.12+Math.random()*.2*size});}
+  for(let i=0;i<(lowGraphics?6:14)*size;i++){const a=Math.random()*6.28,s=Math.random()*3*size;G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.4,max:.7,c:color||['#ffd34d','#ff7a1a','#ff3b3b','#fff'][i%4],s:.12+Math.random()*.2*size});}
 }
 function isCharging(t){if(NET.role==='client'&&G&&G.cfg.lan&&!t.isPlayer)return !!t.netCharge;return t.isPlayer?(input.charging&&input.chargeT>.25):t.remote?!!t.rin.charging:(t.ai.chargeGoal>0&&t.ai.chargeT>.25);}
 function damageTank(o,dmg,src){
@@ -530,7 +583,7 @@ function damageTank(o,dmg,src){
   if(src&&src.kind==='ice')o.slowT=2.5;
   if(src&&src.kind==='shock')o.stunT=.35;
   if(o.hp<=0){o.diedAt=G.time;if(o.isPlayer){boom(o.x,o.y,2.6);boom(o.x,o.y,1.6,'#fff');addWave(o.x,o.y,2.4,'255,170,60');addWave(o.x,o.y,1.4,'255,255,255');G.shake=.6;
-      for(let i=0;i<24;i++)G.parts.push({x:o.x+(Math.random()-.5)*.8,y:o.y+(Math.random()-.5)*.8,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,life:1.4+Math.random()*.4,max:1.8,c:i%3?'rgba(60,60,70,.55)':'rgba(255,140,40,.7)',s:.25+Math.random()*.3});}
+      for(let i=0;i<(lowGraphics?10:24);i++)G.parts.push({x:o.x+(Math.random()-.5)*.8,y:o.y+(Math.random()-.5)*.8,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,life:1.4+Math.random()*.4,max:1.8,c:i%3?'rgba(60,60,70,.55)':'rgba(255,140,40,.7)',s:.25+Math.random()*.3});}
     o.alive=false;o.stars=0;o.ai.chargeGoal=0;o.lives--;o.deaths++;o.respawnT=respawnOf(o); // 5s, the player can upgrade it down to 3s
     if(o.team===1&&G.queue){if(!G.queue.length)G.queue=G.waveRefill();o.nextDef=TBY[G.queue.shift()];}
     boom(o.x,o.y,1.6);sfx('boom');G.shake=.35;if(G.sudden&&!G.over)finishMatch(o.team===0?1:0,'sudden'); // ⚡ sudden death: first kill wins
@@ -539,7 +592,7 @@ function damageTank(o,dmg,src){
 function hitBrick(c,r,amount){
   const i=idx(c,r);G.m.h[i]=Math.max(0,G.m.h[i]-amount);
   if(G.m.h[i]<=0){G.m.g[i]=E;for(let k=0;k<6;k++)G.parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:.4,max:.4,c:G.m.theme.b,s:.16});}
-  G.dirty=1;
+  markTerrain(G.m,c,r);G.dirty=1;
 }
 function baseTeamAt(c){return c<COLS/2?0:1;}
 // ---- HIDDEN BASES: revealed after 10 kills (both teams together) or 3 minutes.
@@ -600,7 +653,7 @@ function updateBaseBoom(dt){
     boom(x,y,1.2+Math.random()*.8);G.waves.push({x,y,r:.2,max:1.3,a:.7});sfx('boom');G.shake=Math.max(G.shake,.35);}}
   if(!B.big&&B.t>=1.1){B.big=true;sfx('boom');G.shake=1.1;G.flash=.9;
     boom(cx,cy,4.5);boom(cx,cy,3,'#ffffff');
-    for(let i=0;i<46;i++){const a=Math.random()*6.28,sp=3+Math.random()*7;G.parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.8+Math.random()*.7,max:1.5,c:['#3b2f2f','#5b4636','#7c6a58',G.m.theme.b][i%4],s:.1+Math.random()*.14});}
+    for(let i=0;i<(lowGraphics?20:46);i++){const a=Math.random()*6.28,sp=3+Math.random()*7;G.parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.8+Math.random()*.7,max:1.5,c:['#3b2f2f','#5b4636','#7c6a58',G.m.theme.b][i%4],s:.1+Math.random()*.14});}
     G.waves.push({x:cx,y:cy,r:.3,max:5.5,a:1},{x:cx,y:cy,r:.1,max:3.5,a:.9});
     for(const [c,r] of G.bases[B.team].ring){if(G.m.g[idx(c,r)]===BR)setT(G.m,c,r,E);}G.dirty=1;}
   if(B.t>1.1&&Math.random()<dt*14)G.parts.push({x:cx+(Math.random()-.5)*1.6,y:cy+(Math.random()-.5)*1.6,vx:(Math.random()-.5)*.6+.8,vy:(Math.random()-.5)*.6,life:1.4,max:1.4,c:'rgba(70,70,80,.55)',s:.3+Math.random()*.25});
@@ -752,7 +805,7 @@ function drawJets(){
   for(const s of G.strikes.concat(G.flyout||[])){if(s.t<0)continue;const p=s.t/3;
     for(const [off,lead] of [[[0,0]],[[-1.8,-.6],[1.8,-.6]],[[-3.2,-1.2],[0,0],[3.2,-1.2]]][(s.planes||3)-1]){
       const jx=(s.cx-9+18*p+lead)*T,jy=(s.cy+off)*T,L=T*2.6; // jets are 2x bigger
-      const art=FXP[s.tid||(s.u&&s.u.def.id)];
+      const art=battleImage(ASSETS['fx_p_'+(s.tid||(s.u&&s.u.def.id))]);
       if(fxOk(art)){const h=L*1.15,w=h*art.naturalWidth/art.naturalHeight; // the caller tank's own plane, nose pointing the way it flies
         ctx.save();ctx.translate(jx-T*.9,jy+T*.7);ctx.rotate(Math.PI/2);ctx.globalAlpha=.25;ctx.filter='brightness(0)';ctx.drawImage(art,-w/2,-h/2,w,h);ctx.restore(); // shadow
         ctx.save();ctx.translate(jx,jy);ctx.rotate(Math.PI/2);ctx.drawImage(art,-w/2,-h/2,w,h);ctx.restore();continue;}
@@ -1157,15 +1210,38 @@ function renderLayer(){
   const m=G.m,th=m.theme;
   if(!G.layer){G.layer=document.createElement('canvas');}
   const ls=Math.min(DPR,6000/(T*COLS)); // keep under iOS canvas limits
-  const L=G.layer;L.width=Math.round(T*COLS*ls);L.height=Math.round(T*ROWS*ls);
-  const c2=L.getContext('2d');c2.setTransform(ls,0,0,ls,0,0);
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){c2.fillStyle=(r+c)%2?th.g:th.g2;c2.fillRect(c*T,r*T,T+.5,T+.5);}
-  const R=rng(7);c2.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<120;i++){c2.beginPath();c2.arc(R()*COLS*T,R()*ROWS*T,T*.04+R()*T*.04,0,6.3);c2.fill();}
-  const grp=v=>v===BR?1:v===ST?2:v===WA?3:v===SH?4:0;
-  const same=(c,r,g)=>c>=0&&r>=0&&c<COLS&&r<ROWS&&grp(m.g[idx(c,r)])===g;
-  // draw water first, then solid blocks (so shadows fall on ground/water)
-  for(const pass of [3,1,2,4])for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const v=m.g[idx(c,r)];const g=grp(v);if(g!==pass)continue;
-    drawTile(c2,v,m.h[idx(c,r)],c*T,r*T,T,th,{u:same(c,r-1,g),d:same(c,r+1,g),l:same(c-1,r,g),r:same(c+1,r,g)});}
+  const L=G.layer,w=Math.round(T*COLS*ls),h=Math.round(T*ROWS*ls);
+  const full=G.layerTile!==T||G.layerScale!==ls||L.width!==w||L.height!==h;
+  if(full){L.width=w;L.height=h;G.layerTile=T;G.layerScale=ls;}
+  const c2=L.getContext('2d');
+  function paint(c0,r0,c1,r1){
+    c2.save();
+    // Clip in backing pixels so adjacent updates meet at exactly the same edge.
+    c2.setTransform(1,0,0,1,0,0);
+    const px=n=>Math.round(n*T*ls);
+    c2.beginPath();c2.rect(px(c0),px(r0),px(c1)-px(c0),px(r1)-px(r0));c2.clip();
+    c2.setTransform(ls,0,0,ls,0,0);
+    c0=Math.max(0,c0-1);r0=Math.max(0,r0-1);
+    c1=Math.min(COLS,c1+1);r1=Math.min(ROWS,r1+1);
+    for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++){c2.fillStyle=(r+c)%2?th.g:th.g2;c2.fillRect(c*T,r*T,T+.5,T+.5);}
+    const R=rng(7);c2.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<120;i++){c2.beginPath();c2.arc(R()*COLS*T,R()*ROWS*T,T*.04+R()*T*.04,0,6.3);c2.fill();}
+    const grp=v=>v===BR?1:v===ST?2:v===WA?3:v===SH?4:0;
+    const same=(c,r,g)=>c>=0&&r>=0&&c<COLS&&r<ROWS&&grp(m.g[idx(c,r)])===g;
+    // draw water first, then solid blocks (so shadows fall on ground/water)
+    for(const pass of [3,1,2,4])for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++){const v=m.g[idx(c,r)];const g=grp(v);if(g!==pass)continue;
+      drawTile(c2,v,m.h[idx(c,r)],c*T,r*T,T,th,{u:same(c,r-1,g),d:same(c,r+1,g),l:same(c-1,r,g),r:same(c+1,r,g)});}
+    c2.restore();
+  }
+  if(full){
+    for(let r=0;r<ROWS;r+=terrainSection)for(let c=0;c<COLS;c+=terrainSection){
+      m.changedSections.add(Math.floor(r/terrainSection)*sectionColumns+Math.floor(c/terrainSection));
+    }
+  }
+  for(const key of m.changedSections){
+    const c=(key%sectionColumns)*terrainSection,r=Math.floor(key/sectionColumns)*terrainSection;
+    paint(c,r,Math.min(COLS,c+terrainSection),Math.min(ROWS,r+terrainSection));
+  }
+  m.changedSections.clear();
   G.dirty=0;
 }
 function drawBase(team){
@@ -1200,8 +1276,8 @@ function drawTank(t){
   if(t.puff>0){const k=Math.sin(t.puff*Math.PI);const sc=1+.16*k;ctx.scale(sc,sc*(1+.04*k));}
   if(t.def.stealth)ctx.globalAlpha=t.team===0?.8:.55;
   if(t.invisT>0)ctx.globalAlpha=.4+.1*Math.sin(G.time*12);
-  const im=IMG[t.def.id];if(im.complete){ctx.shadowColor=rc;ctx.shadowBlur=T*.35;const S=s*(im.naturalWidth>128?im.naturalWidth/128:1);ctx.drawImage(im,-S/2,-S/2,S,S);ctx.shadowBlur=0;} /* tanks 51-100: bigger canvas so the hull matches the others */
-  if(t.flash>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;ctx.drawImage(im,-s/2,-s/2,s,s);}
+  const im=battleImage(SPRITES[t.def.id].top);if(fxOk(im)){ctx.shadowColor=rc;ctx.shadowBlur=lowGraphics?0:T*.35;const S=s*(im.naturalWidth>128?im.naturalWidth/128:1);ctx.drawImage(im,-S/2,-S/2,S,S);ctx.shadowBlur=0;} /* tanks 51-100: bigger canvas so the hull matches the others */
+  if(t.flash>0&&fxOk(im)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;ctx.drawImage(im,-s/2,-s/2,s,s);}
   ctx.restore();
   if(t.shieldT>0){ // glowing blue electric shield (stronger when it comes from the power-up)
     const big=t.bigShield>0,R=T*(big?.74:.66),pulse=.5+.5*Math.sin(G.time*18);ctx.save();
@@ -1219,8 +1295,6 @@ function drawTank(t){
   if(t.slowT>0){ctx.fillStyle='rgba(132,255,58,.35)';ctx.beginPath();ctx.arc(x,y,T*.5,0,6.3);ctx.fill();}
 }
 // each tank's own shell + airstrike plane art (fx_b_tXX / fx_p_tXX); tanks without art keep the drawn look
-const FXB={},FXP={};
-for(const k in ASSETS){const m=k.match(/^fx_([bp])_(t\d+)$/);if(m){const im=new Image();im.src=ASSETS[k];(m[1]==='b'?FXB:FXP)[m[2]]=im;}}
 const fxOk=im=>im&&im.complete&&im.naturalWidth>0;
 function drawBulletArt(b,im){ // art points up (nose at the top, flame trail below); turn it to the travel direction
   const big=b.big||1,h=T*(b.kind==='rocket'||b.kind==='rail'?1.15:.95)*big,w=h*im.naturalWidth/im.naturalHeight;
@@ -1230,7 +1304,8 @@ function drawBulletArt(b,im){ // art points up (nose at the top, flame trail bel
   if(b.charge&&Math.random()<.7)G.parts.push({x:b.x,y:b.y,vx:0,vy:0,life:.25,max:.25,c:'#fdba74',s:.1*b.big});}
 function drawBullet(b){
   const x=b.x*T,y=b.y*T;
-  if(b.kind!=='flame'&&fxOk(FXB[b.tid]))return drawBulletArt(b,FXB[b.tid]);
+  const art=b.kind!=='flame'&&battleImage(ASSETS['fx_b_'+b.tid]);
+  if(fxOk(art))return drawBulletArt(b,art);
   if(b.charge){const r=T*.13*b.big;ctx.save();ctx.shadowColor='#fbbf24';ctx.shadowBlur=18;const g=ctx.createRadialGradient(x,y,0,x,y,r*1.4);g.addColorStop(0,'#fff');g.addColorStop(.45,'#fde047');g.addColorStop(1,'rgba(249,115,22,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*1.4,0,6.3);ctx.fill();ctx.restore();
     if(Math.random()<.7)G.parts.push({x:b.x,y:b.y,vx:0,vy:0,life:.25,max:.25,c:'#fdba74',s:.1*b.big});return;}
   if(b.kind==='flame'){const k=b.trav/b.range;ctx.fillStyle=`rgba(255,${Math.floor(200-150*k)},40,${.85-.6*k})`;ctx.beginPath();ctx.arc(x,y,T*(.14+.28*k),0,6.3);ctx.fill();return;}
@@ -1243,7 +1318,10 @@ function drawBullet(b){
 }
 function drawBushes(){
   const th=G.m.theme;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(G.m.g[idx(c,r)]===BU){
+  const half=VT/2+1;
+  const c0=Math.max(0,Math.floor(COLS-camV-half)),c1=Math.min(COLS,Math.ceil(COLS-camV+half));
+  const r0=Math.max(0,Math.floor(camU-half)),r1=Math.min(ROWS,Math.ceil(camU+half));
+  for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++)if(G.m.g[idx(c,r)]===BU){
     const x=c*T,y=r*T;
     ctx.fillStyle='rgba(20,40,20,.35)';for(const [a,b,rr2] of [[.25,.25,.3],[.75,.25,.3],[.25,.75,.3],[.75,.75,.3]]){ctx.beginPath();ctx.arc(x+a*T,y+b*T,rr2*T,0,6.3);ctx.fill();}
     ctx.fillStyle=th.u;for(const [a,b,rr2] of [[.25,.25,.27],[.75,.25,.27],[.25,.75,.27],[.75,.75,.27],[.5,.5,.3]]){ctx.beginPath();ctx.arc(x+a*T,y+b*T,rr2*T,0,6.3);ctx.fill();}
@@ -1253,7 +1331,10 @@ function drawBushes(){
 }
 function drawWater(){
   const th=G.m.theme;ctx.strokeStyle=th.w2;ctx.lineWidth=Math.max(1,T*.06);
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(G.m.g[idx(c,r)]===WA){
+  const half=VT/2+1;
+  const c0=Math.max(0,Math.floor(COLS-camV-half)),c1=Math.min(COLS,Math.ceil(COLS-camV+half));
+  const r0=Math.max(0,Math.floor(camU-half)),r1=Math.min(ROWS,Math.ceil(camU+half));
+  for(let r=r0;r<r1;r++)for(let c=c0;c<c1;c++)if(G.m.g[idx(c,r)]===WA){
     const x=c*T,y=r*T;const ph=G.time*2+c*.9+r*.6;
     for(let k=0;k<2;k++){const yy=y+T*(.3+.4*k)+Math.sin(ph+k)*T*.05;ctx.beginPath();ctx.moveTo(x+T*.15,yy);ctx.quadraticCurveTo(x+T*.35,yy-T*.1,x+T*.5,yy);ctx.quadraticCurveTo(x+T*.65,yy+T*.1,x+T*.85,yy);ctx.stroke();}
   }
@@ -1335,7 +1416,7 @@ function render(){
   ctx.fillStyle='#141a2e';ctx.fillRect(0,0,W,H);
   if(!G)return;
   updateCamera();
-  if(G.dirty||!G.layer){renderLayer();G.dirty2=1;}
+  if(G.dirty||!G.layer||G.layerScale!==Math.min(DPR,6000/(T*COLS))){renderLayer();G.dirty2=1;}
   // frame
   if(!portrait){ctx.fillStyle='#0b1022';roundRect(VX-6,VY-6,VW+12,VW+12,10);ctx.fill();}
   ctx.save();ctx.beginPath();ctx.rect(VX,VY,VW,VW);ctx.clip();
@@ -1438,7 +1519,7 @@ function drawShout(text,side,age,col,bg){
   lines.forEach((l,i)=>{const y=(i-(lines.length-1)/2)*fs*1.05+2;ctx.fillText(l,0,y);});
   ctx.restore();
 }
-const INC_AN=new Image();INC_AN.src=ASSETS.incoming_anim;const INC_FW=279,INC_FH=112,INC_N=93; // animated crosshair (93 frames, 30ms each, 10 per row)
+const INC_FW=279,INC_FH=112,INC_N=93; // animated crosshair (93 frames, 30ms each, 10 per row)
 // layout of the INCOMING scene, computed on the fully-open band so nothing moves while it opens
 function airLayout(C,im){
   const gF=Math.min(H*.42,300),ar=im.complete&&im.naturalWidth?im.naturalHeight/im.naturalWidth:.6,L={ar};
@@ -1460,9 +1541,9 @@ function drawAirCut(C){
   if(!C.snap){C.snap=document.createElement('canvas');C.snap.width=cv.width;C.snap.height=cv.height;C.snap.getContext('2d').drawImage(cv,0,0);}
   const t=C.t,open=t<.35?t/.35:t>C.dur-.35?(C.dur-t)/.35:1,e=open<.5?2*open*open:1-Math.pow(-2*open+2,2)/2;
   const gap=Math.min(H*.42,300)*e;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
-  const im=SIDE[C.tank],Lo=airLayout(C,im);
+  const im=battleImage(SPRITES[C.tank].side),Lo=airLayout(C,im);
   // animated crosshair, always whole, right beside the tank
-  const drawSight=lighten=>{if(!INC_AN.complete||!INC_AN.naturalWidth)return;const f=Math.floor(t/.03)%INC_N;ctx.save();if(lighten)ctx.globalCompositeOperation='lighten';if(C.team)ctx.filter='sepia(1) saturate(6) hue-rotate(-50deg)';
+  const drawSight=lighten=>{const INC_AN=battleImage(ASSETS.incoming_anim);if(!fxOk(INC_AN))return;const f=Math.floor(t/.03)%INC_N;ctx.save();if(lighten)ctx.globalCompositeOperation='lighten';if(C.team)ctx.filter='sepia(1) saturate(6) hue-rotate(-50deg)';
     ctx.drawImage(INC_AN,(f%10)*INC_FW,Math.floor(f/10)*INC_FH,INC_FW,INC_FH,Lo.cx-Lo.cw/2,Lo.cy-Lo.ch/2,Lo.cw,Lo.ch);ctx.restore();};
   drawSight(false);
   // top half slides up, bottom half slides down
@@ -1472,7 +1553,7 @@ function drawAirCut(C){
   const a=Math.min(1,(e-.4)/.4);ctx.globalAlpha=a;
   // the caller's tank (side view) with a speech burst coming out of it
   const ar0=Lo.ar,sz=Lo.sz,tx=Lo.tx,ty=Lo.ty,slide=(1-a)*-60;
-  if(im.complete){ctx.save();ctx.shadowColor=C.team?'#ef4444':'#38bdf8';ctx.shadowBlur=24;ctx.drawImage(im,tx-sz/2+slide,ty-sz*ar0/2,sz,sz*ar0);ctx.restore();}
+  if(fxOk(im)){ctx.save();ctx.shadowColor=C.team?'#ef4444':'#38bdf8';ctx.shadowBlur=24;ctx.drawImage(im,tx-sz/2+slide,ty-sz*ar0/2,sz,sz*ar0);ctx.restore();}
   ctx.fillStyle='#fff';ctx.font=`900 ${Math.max(11,Math.min(16,sz*.08))}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(TBY[C.tank].name.toUpperCase(),tx,Math.min(ty+sz*ar0/2+Math.max(9,sz*.05),H/2+gap/2-10));
   // speech burst sized to fit INCOMING!!! (text stays inside the spikes), kept clear of the crosshair
   let fs=46;ctx.font=`italic 900 ${fs}px Impact,"Arial Black",sans-serif`;let tw=ctx.measureText('INCOMING!!!').width;
@@ -1856,7 +1937,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.paus
 // ================= LOOP =================
 let last=performance.now();
 function loop(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const elapsed=now-last;last=now;
+  trackFrame(elapsed);
+  const dt=Math.min(.05,elapsed/1000);
   document.body.classList.toggle('incut',!!(G&&G.cut)); // hide the scoreboard during the diagonal split-screen scenes (round start, airstrike)
   if(NET.role==='client')clientUpdate(dt);else{update(dt);if(NET.role==='host')hostTick(dt);}
   render();
@@ -2110,7 +2193,7 @@ function applySnap(s){
   // map
   const setTile=(i,g,h)=>{const j=MI(i);if(G.m.g[j]===g&&G.m.h[j]===h)return;
     if(G.m.g[j]===BR&&g===E){const c=j%COLS,r=(j-c)/COLS;for(let k=0;k<6;k++)G.parts.push({x:c+.5,y:r+.5,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:.4,max:.4,c:G.m.theme.b,s:.16});}
-    G.m.g[j]=g;G.m.h[j]=h;G.dirty=1;};
+    G.m.g[j]=g;G.m.h[j]=h;markTerrain(G.m,j%COLS,Math.floor(j/COLS));G.dirty=1;};
   if(s.tg)for(let i=0;i<s.tg.length;i++)setTile(i,s.tg[i],s.th[i]);
   if(s.td)for(let i=0;i<s.td.length;i+=3)setTile(s.td[i],s.td[i+1],s.td[i+2]);
   // tanks
