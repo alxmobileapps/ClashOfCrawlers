@@ -580,7 +580,7 @@ function startGame(cfg){
   // enemy HP/damage: eased in over the first 30 levels (60% -> 100%), then +0.5% per level
   const eMul=cfg.mode==='sp'?(L<30?.6+.4*(L-1)/29:1)*(1+.005*(Math.min(L,100)-1))*(L>200?1.2:L>100?1.1:1):1; // Valtoria +10%, Ferraxia +20% enemy HP & damage
   for(const t of tanks)if(t.team===1){t.maxHp=t.hp=Math.round(t.def.gHP*eMul);}
-  G={cfg,m,tanks,player:pl,aiDmg:AIL.dmg,botCharge:{rookie:0,veteran:.35,elite:.55}[save.ai]||0,eMul,queue:wave?wave.queue:null,waveTotal:wave?20:0,waveRefill:()=>{const q=[];for(const tp of wave.types)for(let n=0;n<tp.n;n++)q.push(tp.id);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}return q;},waveTypes:wave?wave.types:null,bullets:[],parts:[],powers:[],pwT:5.5,revealed:false,bases:[0,1].map(tm=>({hp:10000,max:10000,team:tm,sh:0,shMax:0,lastHit:-99,hits:[],defUntil:0,flash:0})),fort:[0,0],sight:[0,0],
+  G={cfg,m,tanks,player:pl,aiDmg:AIL.dmg,botCharge:{rookie:0,veteran:.35,elite:.55}[save.ai]||0,eMul,queue:wave?wave.queue:null,waveTotal:wave?20:0,waveRefill:()=>{const q=[];for(const tp of wave.types)for(let n=0;n<tp.n;n++)q.push(tp.id);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}return q;},waveTypes:wave?wave.types:null,bullets:[],parts:[],powers:[],pwT:5.5,revealed:false,bases:[0,1].map(tm=>({hp:5000,max:5000,team:tm,sh:0,shMax:0,lastHit:-99,hits:[],defUntil:0,flash:0})),fort:[0,0],sight:[0,0],
      shieldHit:[],beams:[],bolts:[],strikes:[],mines:[],over:false,paused:false,time:0,shake:0,dirty:1,layer:null,top:null,msgT:0,msg:''};
   m.changedSections=new Set();
   input.queued=-1;pl.vel=0;
@@ -684,7 +684,7 @@ function revealBases(){
   placeBase(0,bx0,by0);placeBase(1,bx1,by1);
   for(const o of G.tanks)if(o.alive&&tileStuck(o.x,o.y))unstick(o); // safety: nobody may end up inside a wall or shield
   // the team ahead on kills gets 50% more base HP; a tie keeps them equal
-  for(const bs of G.bases){const lead=bs.team===0?k0>k1:k1>k0;bs.max=bs.hp=lead?15000:10000;}
+  for(const bs of G.bases){const lead=bs.team===0?k0>k1:k1>k0;bs.max=bs.hp=lead?7500:5000;}
   G.dirty=1;sfx('pw_star');G.shake=.4;
   note('🎯 Bases revealed · '+(k0===k1?'tied on kills, mirrored spots':k0>k1?'you lead: deeper base, +50% HP':'enemy leads: deeper base, +50% HP'),'C');
 }
