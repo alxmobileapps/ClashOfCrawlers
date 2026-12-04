@@ -352,7 +352,7 @@ let W=0,H=0,DPR=1,T=32;
 let AIRB={x:0,y:0,r:28},MINEB={x:0,y:0,r:28},INVB={x:0,y:0,r:26},JR=80,VX=0,VY=0,VW=300,VT=7,camU=7,camV=19,portrait=false,JOY={x:0,y:0},FIRE={x:0,y:0,r:40};
 let SAFE_T=null,CMPL=false,MMR={x:0,y:0,w:0,h:0};
 let SAFE_LR=null;function safeLR(){if(SAFE_LR===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(d);const cs=getComputedStyle(d);SAFE_LR=[parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingRight)||0];d.remove();}return SAFE_LR;}
-function safeTop(){if(SAFE_T===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);SAFE_T=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();}return SAFE_T;}
+function safeTop(){if(SAFE_T===null){const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top)';document.body.appendChild(d);const v=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();if(!v)return 0;SAFE_T=v;}return SAFE_T;}
 let lowGraphics=false;
 let sampleMs=0,sampleFrames=0,slowWindows=0;
 function trackFrame(ms){
@@ -372,7 +372,7 @@ function trackFrame(ms){
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,lowGraphics?1.5:2.5);W=innerWidth;H=innerHeight;
   cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
-  portrait=H>W;CMPL=false;SAFE_LR=null;const hud=$('hud'),pb=$('pauseBtn');
+  portrait=H>W;CMPL=false;SAFE_LR=null;SAFE_T=null;const hud=$('hud'),pb=$('pauseBtn');
   // split screen / small window = not enough room for battlefield + scoreboard + controls: hide the scoreboard, give the room to the battle
   const compact=false; // (small-window layout switched off)
   document.body.classList.toggle('compact',compact);
@@ -454,6 +454,34 @@ let NOISE=null;
 function noise(v,d,dl,fq){const t=AC.currentTime+(dl||0);if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const a=NOISE.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
   const src=AC.createBufferSource();src.buffer=NOISE;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=fq||1200;const g=AC.createGain();src.connect(f);f.connect(g);g.connect(AC.destination);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);src.start(t);src.stop(t+d+.02);}
+// ---- shot sounds: every tank's shell has its own voice; bigger shell = deeper sound, charged release = heavier blast
+const SHOT_SZ={};
+function shellSize(tid){ // ~0.7 (tiny bullet) .. ~1.6 (huge shell), from the shell art's size and the gun class
+  if(SHOT_SZ[tid])return SHOT_SZ[tid];const d=TBY[tid];if(!d)return 1;
+  const im=battleImage(ASSETS['fx_b_'+tid]);const ok=im&&im.complete&&im.naturalWidth>0;
+  const hf=(d.kind==='rocket'||d.kind==='rail')?1.15:.95,ratio=ok?im.naturalWidth/im.naturalHeight:.39;
+  let sz=Math.sqrt(hf*hf*ratio/(.95*.95*.39))*({fast:.8,normal:1,heavy:1.3,flame:1}[d.cls]||1);
+  sz=Math.max(.65,Math.min(1.7,sz));if(ok)SHOT_SZ[tid]=sz;return sz;}
+function shotVol(x,y,mine){if(mine)return 1;const p=G&&G.player;if(!p)return .5;const d=Math.hypot(x-p.x,y-p.y);return d>10?0:.55*(1-d/10);}
+function shotSfx(tid,kind,c,x,y,mine){
+  if(!save.sound||!AC)return;const v=shotVol(x,y,mine);if(v<.04)return;
+  const sz=shellSize(tid)*(c>0?1+.5*c:1),p=Math.pow(1/sz,1.4); // p: pitch multiplier, lower for big shells
+  const now=AC.currentTime;if(!mine&&!c){shotSfx.n=(shotSfx.t>now-.05)?(shotSfx.n||0)+1:0;shotSfx.t=now;if(shotSfx.n>2)return;} // don't let a crowd of bots machine-gun the speakers
+  const a=1.5*v*Math.min(1.3,.75+.35*sz); // big guns are a bit louder too
+  switch(kind){
+    case 'rocket':noise(.09*a,.24,0,1100*p);tone('sawtooth',160*p,460*p,.035*a,.2);tone('sine',90*p,45*p,.07*a,.16);break;
+    case 'rail':tone('sawtooth',1900*p,260*p,.05*a,.13);tone('sine',3400*p,700*p,.03*a,.11);noise(.04*a,.06,0,5000);break;
+    case 'shock':for(let i=0;i<3;i++)tone('square',(700+Math.random()*700)*p,(300+Math.random()*300)*p,.035*a,.035,i*.03);noise(.05*a,.09,0,4000*p);break;
+    case 'ice':tone('triangle',1500*p,2300*p,.04*a,.08);tone('sine',2500*p,1700*p,.03*a,.12,.02);noise(.03*a,.06,0,6000);break;
+    case 'toxic':tone('sine',260*p,680*p,.05*a,.09);tone('sine',520*p,220*p,.04*a,.1,.05);noise(.03*a,.08,0,900*p);break;
+    case 'flame':noise(.06*a,.14,0,2600*p);tone('sawtooth',110*p,80*p,.02*a,.12);break;
+    default:noise(.10*a,.1,0,2000*p);tone('square',250*p,85*p,.05*a,.08);tone('sine',125*p,48*p,.09*a,.13);} // shell / cannon
+  if(c>0){ // released energy: deeper the bigger the shell and the fuller the charge
+    const q=p*(1-.35*c);
+    tone('sawtooth',210*q,38,(.09+.08*c)*a,.3+.3*c);noise((.11+.1*c)*a,.28+.25*c,0,1300*q);tone('square',820*q,240*q,.05*a,.16);
+    tone('sine',95*q,28,(.12+.1*c)*a,.4+.3*c,.02);
+    if(c>=1){tone('triangle',1600,3200,.04*a,.25);noise(.08*a,.5,.08,600*q);} // full charge: extra crack + rumble
+  }}
 function sfx(type){
   if(!save.sound||!AC)return;
   switch(type){
@@ -559,7 +587,7 @@ function startGame(cfg){
   if(cfg.mode==='sp'&&save.inv){pl.air=Math.min(capOf(pl,'calls'),save.inv.air||0);pl.mines=Math.min(capOf(pl,'mine'),save.inv.mine||0);pl.invis=Math.min(capOf(pl,'invis'),save.inv.invis||0);}
   setViewTiles();G.dirty=1;{const h=VT/2;camU=Math.min(ROWS-h,Math.max(h,pl.y));camV=Math.min(COLS-h,Math.max(h,COLS-pl.x));}
   startCut('Bases are hidden until 10 tanks are destroyed or 3 minutes pass',()=>{sfx('spawn');playClip('rollout');},true); // "Tanks roll out" plays right after the diagonal intro // "Tanks roll out!" at the start of every round
-  showScreen(null);$('hud').style.display='flex';$('pauseBtn').style.display='block';
+  showScreen(null);$('hud').style.display='flex';$('pauseBtn').style.display='block';resize();
   const AIN={rookie:'Rookie',veteran:'Veteran',elite:'Elite'}[save.ai]||'Rookie';
   toast((cfg.mode==='sp'?`Lv ${L} · ${cityOf(L)}, ${regionOf(L)}`:`${m.name}`)+(cfg.lan?' · 📶 Wi-Fi battle':` · AI: ${AIN}`));
 }
@@ -605,7 +633,7 @@ function fire(t,charge){
     G.shake=Math.max(G.shake,.15+.2*c);
   }
   G.bullets.push(b);
-  if(c>0)sfx('bigshot');else if(w.kind!=='flame'||Math.random()<.25)sfx('shoot');
+  if(c>0||w.kind!=='flame'||Math.random()<.35)shotSfx(t.def.id,w.kind,c,t.x,t.y,t.isPlayer);
   t.revealT=1.5;
   t.puff=w.kind==='flame'&&!c?Math.max(t.puff||0,.5):1;
   if(c>0)t.puff=1;
@@ -1720,7 +1748,7 @@ function endGame(winner,why){
     lastEarned=earned;$('eDouble').style.display='inline-block';$('eDouble').disabled=false;$('eDouble').textContent=`📺 Watch ad · 2x coins (+${earned})`;
     $('endMsg').innerHTML=msg+`<br><b class="coinWin">🪙 +${earned} coins</b>${aiMul>1?` <small>(${save.ai==='elite'?'Elite':'Veteran'} bonus ×${aiMul})</small>`:''}${mvpMe?' <b class="coinWin">· 🏅 MVP +100</b>':''}${dia?` <b class="diaWin">💎 +${dia}</b>`:''}`;
     $('eNext').style.display=sp&&won&&G.cfg.level<300?'inline-block':'none';
-    $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';$('eUp').style.display=G.cfg.lan?'none':'';
+    $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';$('eRetry').style.display=won&&!G.cfg.lan?'none':'';$('eUp').style.display=G.cfg.lan?'none':'';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
     if(G.newTanks&&G.newTanks.length)setTimeout(()=>{if(G===g0&&$('ovEnd').classList.contains('show'))showNewTanks(G.newTanks);},1400);
   }
@@ -2089,9 +2117,9 @@ function loop(now){
   hudT-=dt;if(hudT<=0){hudT=.2;updateHud();}
   requestAnimationFrame(loop);
 }
-resize();requestAnimationFrame(loop);
+resize();requestAnimationFrame(loop);[300,1000,2500].forEach(ms=>setTimeout(resize,ms));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(resize,150);});
 // test hooks
-window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),damageTest:(o,d,s)=>damageTank(o,d,s),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
+window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,shotSfx,shellSize,setAC:a=>{AC=a;},TANKS,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),damageTest:(o,d,s)=>damageTank(o,d,s),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
 // ================= REWARDED ADS =================
 // In the app: AdMob rewarded ad via @capacitor-community/admob. Replace these Google TEST ids with your own Rewarded ad unit ids.
 const ADMOB_REWARDED_ID={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-3940256099942544/1712485313'};
@@ -2366,6 +2394,7 @@ function applySnap(s){
   // shells (moved forward locally between snapshots)
   const old=new Set(G.bullets.map(b=>b.id));
   G.bullets=s.b.map(([id,x,y,dir,spd,kind,charge,big,trav,range,team,tid])=>{const b={id,x:MX(x),y,dir:MD(dir),spd,kind,charge:charge||undefined,big:big||undefined,trav,range,team:TM(team),life:0,tid};
+    if(!old.has(id)&&trav<1.5&&(kind!=='flame'||charge||Math.random()<.35)){const me=G.player;shotSfx(tid,kind,charge||0,b.x,b.y,!!(me&&me.def.id===tid&&Math.hypot(me.x-b.x,me.y-b.y)<1.6));}
     if(!old.has(id))for(let i=0;i<3;i++)G.parts.push({x:b.x,y:b.y,vx:DX[b.dir]*2+(Math.random()-.5)*2,vy:DY[b.dir]*2+(Math.random()-.5)*2,life:.15,max:.15,c:'#fff3b0',s:.18});
     return b;});
   G.powers=s.p.map(([x,y,k,t])=>({x:MX(x),y,p:PW.find(q=>q.k===k)||PW[0],t,born:0}));
