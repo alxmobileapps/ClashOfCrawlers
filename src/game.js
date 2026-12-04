@@ -9,13 +9,15 @@ const E=0, BR=1, ST=2, WA=3, BU=4, SH=5, BASE=9;
 const DX=[0,1,0,-1], DY=[-1,0,1,0];
 const TEAM_COL=['#22d3ee','#ff3b5c'];
 const TEAM_NAME=['BLUE','RED'];
+// Challenge: the player's own team can carry a custom name (Settings is per device; other Wi-Fi players see BLUE/RED)
+const teamLabel=tm=>tm===0&&G&&G.cfg.mode==='mp'&&save.teamName?save.teamName:TEAM_NAME[tm];
 const $=id=>document.getElementById(id);
 
 // ================= SAVE =================
 let save={cleared:0,stars:{},sound:true,ai:'veteran',inv:{air:0,mine:0}};
 try{const s=JSON.parse(localStorage.getItem('tankcity_v1'));if(s)save=Object.assign(save,s);}catch(e){}
 save.coins=save.coins||0;save.diamonds=save.diamonds||0;if(!save.gift0){save.gift0=1;save.coins+=100;save.diamonds+=5;} // welcome gift: 100 coins + 5 diamonds
-if(!save.aiSet){save.ai='veteran';} /* Veteran is the default bot level until the player picks one */
+if(!save.aiSet){save.ai='elite';} /* Elite is the default bot level until the player picks one */
 save.name=save.name||'Commander';save.avatar=save.avatar||'t01';save.tup=save.tup||{}; // every upgrade belongs to one tank: save.tup[tankId][key]=level
 function persist(){try{localStorage.setItem('tankcity_v1',JSON.stringify(save));}catch(e){}}
 
@@ -240,6 +242,47 @@ const MP_MAPS=[
 ['Twin Lakes',[
 '.............','..GG....BB...','..GG.WWWBB...','.....WWW.....','.BB..WWW..S..','.BB.......S..','.....BBGG....',
 '.....BBGG....','.BB.......S..','.BB..WWW..S..','.....WWW.....','..GG.WWWBB...','..GG....BB...','.............']],
+// ---- 20 more arenas (Dec 2026)
+['Canyon',[
+'.............','.SSS....SSS..','.....BB......','.B...BB...B..','.B.SSSSSS.B..','.B........B..','...GG...GG...','...GG...GG...','.B........B..','.B.SSSSSS.B..','.B...BB...B..','.....BB......','.SSS....SSS..','.............']],
+['Crossfire',[
+'.............','.B.B.B.B.B.B.','.............','..S.......S..','..S.BBBBB.S..','..S.B...B....','....B.G.B....','....B.G.B....','..S.B...B....','..S.BBBBB.S..','..S.......S..','.............','.B.B.B.B.B.B.','.............']],
+['Delta',[
+'.............','..WW....WW...','..WW.BB.WW...','.....BB......','.BB.......WW.','.BB..SS...WW.','.....SS......','.....SS......','.BB..SS...WW.','.BB.......WW.','.....BB......','..WW.BB.WW...','..WW....WW...','.............']],
+['Forest Run',[
+'..GGG...GGG..','..GGG.B.GGG..','......B......','.GG.BBBBB.GG.','.GG.......GG.','....GG.GG....','.B..GG.GG..B.','.B..GG.GG..B.','....GG.GG....','.GG.......GG.','.GG.BBBBB.GG.','......B......','..GGG.B.GGG..','..GGG...GGG..']],
+['Bunkers',[
+'.............','.BBB..BBB....','.B.B..B.B..S.','...........S.','..BBB..BBB...','..B.B..B.B...','.............','.............','..B.B..B.B...','..BBB..BBB...','...........S.','.B.B..B.B..S.','.BBB..BBB....','.............']],
+['Moat',[
+'.............','....WWWWW....','....W...W....','..B.W.S.W.B..','..B.......B..','..B.BBBBB.B..','.............','.............','..B.BBBBB.B..','..B.......B..','..B.W.S.W.B..','....W...W....','....WWWWW....','.............']],
+['Pillars',[
+'.............','..S..S..S..S.','.............','.B..B..B..B..','.............','..S..S..S..S.','.............','.............','..S..S..S..S.','.............','.B..B..B..B..','.............','..S..S..S..S.','.............']],
+['Labyrinth',[
+'.............','.BBBBB.BBBBB.','.B.........B.','.B.BBB.BBB.B.','.....B.B.....','.SSS.B.B.SSS.','.............','.............','.SSS.B.B.SSS.','.....B.B.....','.B.BBB.BBB.B.','.B.........B.','.BBBBB.BBBBB.','.............']],
+['Oasis',[
+'.............','.GG.......GG.','.GG..WWW..GG.','....WWWWW....','..B.WWWWW.B..','..B..WWW..B..','.............','.............','..B..WWW..B..','..B.WWWWW.B..','....WWWWW....','.GG..WWW..GG.','.GG.......GG.','.............']],
+['Railway',[
+'.............','.SSSSSS.SSSS.','.............','.BBBBBB.BBBB.','.............','.GGGGGG.GGGG.','.............','.............','.GGGGGG.GGGG.','.............','.BBBBBB.BBBB.','.............','.SSSSSS.SSSS.','.............']],
+['Swamp',[
+'...WW...WW...','.G.WW.G.WW.G.','.G....G....G.','...BB...BB...','.W.BB.W.BB.W.','.W....W....W.','.....GGG.....','.....GGG.....','.W....W....W.','.W.BB.W.BB.W.','...BB...BB...','.G....G....G.','.G.WW.G.WW.G.','...WW...WW...']],
+['Citadel',[
+'.............','.......BBBB..','.......B..B..','..SS...B..B..','..SS.......S.','......BBB..S.','......B......','......B......','......BBB..S.','..SS.......S.','..SS...B..B..','.......B..B..','.......BBBB..','.............']],
+['Spiral',[
+'.............','.BBBBBBBB....','........B....','.SSSSS..B.BB.','.S...S..B..B.','.S.B.S.....B.','...B....BBBB.','...B....BBBB.','.S.B.S.....B.','.S...S..B..B.','.SSSSS..B.BB.','........B....','.BBBBBBBB....','.............']],
+['Archipelago',[
+'.............','.WW...WW...W.','.WW.B.WW.B.W.','.....B...B...','...WW...WW...','.B.WW.B.WW.B.','.............','.............','.B.WW.B.WW.B.','...WW...WW...','.....B...B...','.WW.B.WW.B.W.','.WW...WW...W.','.............']],
+['Gauntlet',[
+'.............','.SSSSSSSSSS..','.............','..BB..BB..BB.','..BB..BB..BB.','.............','.GG..GG..GG..','.GG..GG..GG..','.............','..BB..BB..BB.','..BB..BB..BB.','.............','.SSSSSSSSSS..','.............']],
+['Fork',[
+'.............','......B......','.....BBB.....','.B..BB.BB..B.','.B.BB...BB.B.','...B.....B...','.............','.............','...B.....B...','.B.BB...BB.B.','.B..BB.BB..B.','.....BBB.....','......B......','.............']],
+['Hedgerow',[
+'.............','.GGGGG.GGGGG.','.............','..BBB.S.BBB..','.............','.GGGGG.GGGGG.','.............','.............','.GGGGG.GGGGG.','.............','..BBB.S.BBB..','.............','.GGGGG.GGGGG.','.............']],
+['Quarry',[
+'.............','..SS..BB..SS.','..SS..BB..SS.','.............','.BB..SS..BB..','.BB..SS..BB..','.............','.............','.BB..SS..BB..','.BB..SS..BB..','.............','..SS..BB..SS.','..SS..BB..SS.','.............']],
+['Twin Towers',[
+'.............','..BBB...BBB..','..BSB...BSB..','..BBB...BBB..','.............','....GG.GG....','....GG.GG....','....GG.GG....','....GG.GG....','.............','..BBB...BBB..','..BSB...BSB..','..BBB...BBB..','.............']],
+['Last Stand',[
+'.............','.S.S.S.......','.......BB.WW.','.B.B...BB.WW.','.B.B.........','.......SS.GG.','.......SS.GG.','.......SS.GG.','.......SS.GG.','.B.B.........','.B.B...BB.WW.','.......BB.WW.','.S.S.S.......','.............']],
 ];
 const CH={'.':E,'B':BR,'S':ST,'W':WA,'G':BU};
 
@@ -388,10 +431,10 @@ function playMusic(k){
 addEventListener('pointerdown',()=>{if(musicEl&&musicEl.paused&&save.music!==false&&!document.hidden)playMusic();}); // browsers only start audio after a tap
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(musicEl)musicEl.pause();}else playMusic();});
 // INCOMING!!! warning: first 3 seconds of the tactical-nuke clip (falls back to the synth siren)
-const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3'),champion2:new Audio('music/v_champion2.mp3'),champion3:new Audio('music/v_champion3.mp3'),oneminute:new Audio('music/v_oneminute.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
+const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3'),champion2:new Audio('music/v_champion2.mp3'),champion3:new Audio('music/v_champion3.mp3'),oneminute:new Audio('music/v_oneminute.mp3'),victory:new Audio('music/v_victory.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
 // clips are also decoded into WebAudio: an <audio> element started from game code (not from a tap) is blocked on phones,
 // but the WebAudio context, once unlocked by a tap, can play any time (bot airstrikes, end of the intro, ...)
-const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion,champion2:ASSETS.clip_champion2,champion3:ASSETS.clip_champion3,oneminute:ASSETS.clip_oneminute};
+const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion,champion2:ASSETS.clip_champion2,champion3:ASSETS.clip_champion3,oneminute:ASSETS.clip_oneminute,victory:ASSETS.clip_victory};
 function loadClips(){if(!AC)return;for(const k in CLIPURL){if(CLIPBUF[k])continue;CLIPBUF[k]=1;
   fetch(CLIPURL[k]).then(response=>{
     if(!response.ok)throw Error('Audio unavailable');
@@ -665,6 +708,13 @@ function updateFx(dt){
 }
 // energy bubble soaks damage first, recharges after 6s without hits.
 // 5+ hits within 6s puts that team's AI into defensive mode until 3s after the last hit.
+// 🛡 a base can't be damaged while one of its own tanks is near it (inside one screen, 9x9 tiles): kill the defenders first
+const GUARD_R=4.5;
+const guardsOf=tm=>{const b=G.bases[tm];return G.tanks.filter(o=>o.alive&&o.team===tm&&Math.abs(o.x-b.cx)<=GUARD_R&&Math.abs(o.y-b.cy)<=GUARD_R);};
+const baseGuarded=tm=>G.revealed&&guardsOf(tm).length>0;
+function guardedHit(b){ // shot bounced off the guard shield
+  sfx('steel');const o=b.owner;
+  if(o&&o.isPlayer&&!(G.guardNoteT>G.time)){G.guardNoteT=G.time+3;toastGame('🛡 Kill nearby enemy tanks first!','C');}}
 function hitBase(bs,dmg){
   bs.hp=Math.max(0,bs.hp-dmg);bs.flash=.2; // no bubble, no healing (never below 0)
   if(bs.team===0){G.alert=.9;if(!G.over&&!(G.attackVoiceT>G.time)){G.attackVoiceT=G.time+15;playClip('attack');}} // voice warning, max once per 15 s
@@ -701,7 +751,7 @@ function updateBullets(dt){
         if(v===BR){hitBrick(cc,rr,b.brick);hitWall=true;sfx('brick');}
         else if(v===ST){if(b.steel){hitBrick(cc,rr,1);}else sfx('steel');hitWall=true;}
         else if(v===SH){sfx('steel');hitWall=true;G.shieldHit.push({c:cc,r:rr,t:.25});}
-        else if(v===BASE){const bt=baseTeamAt(cc);hitWall=true;if(bt!==b.team){const bs=G.bases[bt];if(b.owner)b.owner.baseDmg=(b.owner.baseDmg||0)+Math.min(Math.max(0,bs.hp),b.dmg*.4);hitBase(bs,b.dmg*.4);G.shake=.25;boom(b.x,b.y,.6);if(bs.hp<=0&&!G.over){bs.hp=0;bs.sh=0;startBaseBoom(bt);endGame(1-bt,'base');}}}
+        else if(v===BASE){const bt=baseTeamAt(cc);hitWall=true;if(bt!==b.team&&baseGuarded(bt)){guardedHit(b);}else if(bt!==b.team){const bs=G.bases[bt];if(b.owner)b.owner.baseDmg=(b.owner.baseDmg||0)+Math.min(Math.max(0,bs.hp),b.dmg*.4);hitBase(bs,b.dmg*.4);G.shake=.25;boom(b.x,b.y,.6);if(bs.hp<=0&&!G.over){bs.hp=0;bs.sh=0;startBaseBoom(bt);endGame(1-bt,'base');}}}
       }
       if(hitWall){b.dead=1;if(b.splash)explodeSplash(b,b.x,b.y);else if(b.kind!=='flame')boom(b.x,b.y,.3);break;}
       for(const o of G.tanks){if(!o.alive||o.team===b.team)continue;
@@ -833,7 +883,7 @@ function updateMines(dt){
   G.mines=G.mines.filter(m=>!m.dead);
 }
 function drawMines(){
-  for(const m of G.mines){if(m.team!==0)continue; // enemy mines stay invisible
+  for(const m of G.mines){if(m.team!==0&&m.arm<=-.2)continue; // a new mine shows to everyone for 1 s after it is dropped (arm starts at .8), then enemy mines go invisible
     const x=m.x*T,y=m.y*T,r=T*.24;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(x-T*.04,y+T*.03,r,0,6.3);ctx.fill();
     ctx.fillStyle='#374151';ctx.beginPath();ctx.arc(x,y,r,0,6.3);ctx.fill();ctx.strokeStyle='#9ca3af';ctx.lineWidth=Math.max(1,T*.04);ctx.stroke();
     for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.fillStyle='#4b5563';ctx.fillRect(x+Math.cos(a)*r-T*.03,y+Math.sin(a)*r-T*.03,T*.06,T*.06);}
@@ -930,13 +980,14 @@ function botUpdate(t,dt){
     for(let k=0;k<20;k++){const c=t.team?3+Math.floor(Math.random()*(HALF-3)):COLS-1-(3+Math.floor(Math.random()*(HALF-3))),r=Math.floor(Math.random()*ROWS);if(G.m.g[idx(c,r)]===E){ai.wp=[c,r];break;}}}
   const enemyBase=G.revealed?baseTiles(1-t.team):[ai.wp||[HALF,10]];
   const ebx=G.revealed?BX(1-t.team):-99,eby=G.revealed?BYt(1-t.team):-99;
+  const eGuard=baseGuarded(1-t.team); // enemy base shielded by a nearby defender: go for the defenders, not the base
   // 1) shoot at aligned enemies
   const detect=3.5+ai.skill*2+(t.w.kind==='rail'?2:0);
   let seen=false;ai.ignoreT=(ai.ignoreT||0)-dt;
   if(ai.ignoreT<=0)for(const o of foes){
     const dd=Math.hypot(o.x-t.x,o.y-t.y);
     if(dd>(o.def.stealth?3:detect)||dd>t.w.range+.5)continue;
-    if(roleOf(t)==='base'&&dd>3.2)continue;
+    if(roleOf(t)==='base'&&dd>3.2&&!eGuard)continue;
     let dir=-1;const al=ai.tgt===o&&ai.aimHold>0?.6:.4; // keep aiming a moment at the same target (no shaking on the edge of the line)
     if(Math.abs(o.y-t.y)<al)dir=o.x>t.x?1:3;else if(Math.abs(o.x-t.x)<al)dir=o.y>t.y?2:0;
     if(dir<0)continue;
@@ -949,7 +1000,7 @@ function botUpdate(t,dt){
   }
   if(!seen){ai.seeT=0;ai.need=.25+(1-ai.skill)*(.6+.4*Math.random());}
   // 2) shoot at enemy base if aligned
-  {if(Math.abs(t.y-eby)<1.0&&Math.abs(t.x-ebx)<9&&lineClear(t.x,t.y,ebx+(ebx>t.x?-.5:1.5),t.y,t.w.steel)>=0&&lineClear(t.x,t.y,ebx+(ebx>t.x?-.5:1.5),t.y,t.w.steel)<=2){t.dir=ebx>t.x?1:3;t.wantFire=true;return;}}
+  if(!eGuard){if(Math.abs(t.y-eby)<1.0&&Math.abs(t.x-ebx)<9&&lineClear(t.x,t.y,ebx+(ebx>t.x?-.5:1.5),t.y,t.w.steel)>=0&&lineClear(t.x,t.y,ebx+(ebx>t.x?-.5:1.5),t.y,t.w.steel)<=2){t.dir=ebx>t.x?1:3;t.wantFire=true;return;}}
   // stuck / wander
   if(ai.wander>0){ai.wander-=dt;t.wantDir=ai.wdir;if(Math.random()<.04)t.wantFire=true;return;}
   // 3) plan
@@ -966,7 +1017,7 @@ function botUpdate(t,dt){
     for(const job of PRIO[myRole]){
       if(job==='def'&&threats.length){goals=[[Math.floor(threats[0].x),Math.floor(threats[0].y)]];break;}
       if(job==='kill'&&known.length){goals=[[Math.floor(known[0].x),Math.floor(known[0].y)]];break;}
-      if(job==='base'){goals=enemyBase;break;}
+      if(job==='base'){if(eGuard){const gs=guardsOf(1-t.team).sort((a,b)=>dist(a,t.x,t.y)-dist(b,t.x,t.y));goals=[[Math.floor(gs[0].x),Math.floor(gs[0].y)]];}else goals=enemyBase;break;}
     }
     if(ai.elite&&(goals===enemyBase||ai.lowHp)){ // Elite detours for a close power-up (repair first when hurt)
       const full=k=>(k==='air'&&t.air>=capOf(t,'calls'))||(k==='invis'&&(t.invis||0)>=capOf(t,'invis'))||(k==='mine'&&t.mines>=capOf(t,'mine'))||(k==='star'&&t.stars>=capOf(t,'star'))||(k==='fort'&&!G.revealed)||(k==='homefix'&&(!G.revealed||G.bases[t.team].hp>=G.bases[t.team].max*.9));
@@ -988,7 +1039,7 @@ function botUpdate(t,dt){
       if(hx>=0&&vy>=0&&(ai.lastDir===hx||ai.lastDir===vy))dir=ai.lastDir;}
     ai.lastDir=dir;
     const adjacent=Math.abs(ddx)+Math.abs(ddy)<1.25;
-    if(adjacent&&(v===BR||(v===ST&&t.w.steel)||(v===BASE&&baseTeamAt(nc)!==t.team))){t.dir=dir;t.wantFire=true;return;}
+    if(adjacent&&(v===BR||(v===ST&&t.w.steel)||(v===BASE&&baseTeamAt(nc)!==t.team&&!eGuard))){t.dir=dir;t.wantFire=true;return;}
     if(v===BASE){ai.path=[];break;}
     t.wantDir=dir;break;
   }
@@ -1264,6 +1315,15 @@ function zap(x1,y1,x2,y2,a){ // jagged lightning line
   ctx.restore();
 }
 const roleCol=t=>t.isPlayer?'#facc15':t.team?'#ff3b5c':'#22d3ee';
+function drawElecShield(x,y,R,big){const pulse=.5+.5*Math.sin(G.time*18);ctx.save();
+    const g=ctx.createRadialGradient(x,y,R*.4,x,y,R*1.25);g.addColorStop(0,'rgba(59,130,246,0)');g.addColorStop(.7,`rgba(59,130,246,${(big?.35:.22)+.12*pulse})`);g.addColorStop(1,'rgba(147,197,253,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R*1.25,0,6.3);ctx.fill();
+    ctx.shadowColor='#3b82f6';ctx.shadowBlur=big?22:14;ctx.strokeStyle=`rgba(191,219,254,${.55+.35*pulse})`;ctx.lineWidth=Math.max(2,T*(big?.07:.05));ctx.beginPath();ctx.arc(x,y,R,0,6.3);ctx.stroke();
+    for(let k=0;k<(big?7:5);k++){const a0=Math.random()*6.28,len=.7+Math.random()*1.3;ctx.strokeStyle=k%2?'#ffffff':'#60a5fa';ctx.lineWidth=Math.max(1.5,T*(big?.06:.045));ctx.beginPath();
+      for(let i=0;i<=8;i++){const a=a0+len*i/8,rr=R+(Math.random()-.5)*T*.22;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.stroke();}
+    for(let k=0;k<(big?3:1);k++)if(Math.random()<.6){const a=Math.random()*6.28;ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);
+      ctx.lineTo(x+Math.cos(a)*(R+T*.3)+(Math.random()-.5)*T*.25,y+Math.sin(a)*(R+T*.3)+(Math.random()-.5)*T*.25);ctx.stroke();}
+    ctx.restore();}
 function drawTank(t){
   const x=t.x*T,y=t.y*T,s=T*1.3;
   ctx.save();ctx.translate(x,y);
@@ -1279,16 +1339,7 @@ function drawTank(t){
   const im=battleImage(SPRITES[t.def.id].top);if(fxOk(im)){ctx.shadowColor=rc;ctx.shadowBlur=lowGraphics?0:T*.35;const S=s*(im.naturalWidth>128?im.naturalWidth/128:1);ctx.drawImage(im,-S/2,-S/2,S,S);ctx.shadowBlur=0;} /* tanks 51-100: bigger canvas so the hull matches the others */
   if(t.flash>0&&fxOk(im)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;ctx.drawImage(im,-s/2,-s/2,s,s);}
   ctx.restore();
-  if(t.shieldT>0){ // glowing blue electric shield (stronger when it comes from the power-up)
-    const big=t.bigShield>0,R=T*(big?.74:.66),pulse=.5+.5*Math.sin(G.time*18);ctx.save();
-    const g=ctx.createRadialGradient(x,y,R*.4,x,y,R*1.25);g.addColorStop(0,'rgba(59,130,246,0)');g.addColorStop(.7,`rgba(59,130,246,${(big?.35:.22)+.12*pulse})`);g.addColorStop(1,'rgba(147,197,253,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R*1.25,0,6.3);ctx.fill();
-    ctx.shadowColor='#3b82f6';ctx.shadowBlur=big?22:14;ctx.strokeStyle=`rgba(191,219,254,${.55+.35*pulse})`;ctx.lineWidth=Math.max(2,T*(big?.07:.05));ctx.beginPath();ctx.arc(x,y,R,0,6.3);ctx.stroke();
-    for(let k=0;k<(big?7:5);k++){const a0=Math.random()*6.28,len=.7+Math.random()*1.3;ctx.strokeStyle=k%2?'#ffffff':'#60a5fa';ctx.lineWidth=Math.max(1.5,T*(big?.06:.045));ctx.beginPath();
-      for(let i=0;i<=8;i++){const a=a0+len*i/8,rr=R+(Math.random()-.5)*T*.22;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.stroke();}
-    for(let k=0;k<(big?3:1);k++)if(Math.random()<.6){const a=Math.random()*6.28;ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);
-      ctx.lineTo(x+Math.cos(a)*(R+T*.3)+(Math.random()-.5)*T*.25,y+Math.sin(a)*(R+T*.3)+(Math.random()-.5)*T*.25);ctx.stroke();}
-    ctx.restore();}
+  if(t.shieldT>0){const big=t.bigShield>0;drawElecShield(x,y,T*(big?.74:.66),big);} // glowing blue electric shield (stronger when it comes from the power-up)
   if(isCharging(t)){ctx.save();ctx.strokeStyle=`rgba(239,68,68,${.55+.4*Math.sin(G.time*18)})`;ctx.lineWidth=Math.max(2,T*.07);ctx.setLineDash([T*.1,T*.07]);ctx.beginPath();ctx.arc(x,y,T*.7,0,6.3);ctx.stroke();ctx.restore();}
   if(t.frozenT>0){ctx.fillStyle='rgba(148,163,184,.5)';ctx.beginPath();ctx.arc(x,y,T*.55,0,6.3);ctx.fill();ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);}
   if(t.stunT>0){ctx.strokeStyle='#bae6fd';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<6;i++){ctx.lineTo(x+(Math.random()-.5)*T,y+(Math.random()-.5)*T);}ctx.stroke();}
@@ -1429,6 +1480,7 @@ function render(){
   ctx.drawImage(G.layer,0,0,T*COLS,T*ROWS);
   drawWater();
   drawBase(0);drawBase(1);
+  if(G.revealed&&!G.over)for(let tm=0;tm<2;tm++)if(G.bases[tm].hp>0&&baseGuarded(tm))drawElecShield(G.bases[tm].cx*T,G.bases[tm].cy*T,T*1.5,true); // 🛡 a defender is near: base can't be hurt
   if(G.revealed)for(const bs of G.bases){if(bs.sh<=0)continue;const cx=bs.cx*T,cy=bs.cy*T,R=T*1.45;const k=bs.sh/bs.shMax;
     const g=ctx.createRadialGradient(cx,cy,R*.55,cx,cy,R);const col=bs.team?'255,120,150':'120,210,255';
     g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.75,`rgba(${col},${.2+.2*k+bs.flash})`);g.addColorStop(1,`rgba(255,255,255,${.35+.3*k+bs.flash*2})`);
@@ -1601,8 +1653,8 @@ function updateHud(){
     H._p=portrait;
     for(const tm of [0,1])$('hpl'+tm).innerHTML=G.tanks.map((t,i)=>t.team!==tm?'':`<i class="pc" id="pc${i}" style="border-color:${TEAM_COL[tm]}"><img src="${SPRITES[t.def.id].top}" alt=""><b id="pb${i}"></b><s class="php"><u id="ph${i}"></u></s></i>`).join('');
     }
-  $('hs0').innerHTML=`<span style="color:${TEAM_COL[0]}">BLUE ${bar(0)} 💀${kills(0)}</span>`;$('hmid').textContent=mid;
-  $('hs1').innerHTML=`<span style="color:${TEAM_COL[1]}">💀${kills(1)} ${bar(1)} RED</span>`;
+  $('hs0').innerHTML=`<span style="color:${TEAM_COL[0]}">${esc(teamLabel(0))} ${bar(0)} 💀${kills(0)}</span>`;$('hmid').textContent=mid;
+  $('hs1').innerHTML=`<span style="color:${TEAM_COL[1]}">💀${kills(1)} ${bar(1)} ${teamLabel(1)}</span>`;
   G.tanks.forEach((t,i)=>{const el=$('pc'+i);if(!el)return;
     el.classList.toggle('dead',!t.alive);el.classList.toggle('me',!!t.isPlayer);
     const img=el.firstChild;if(img.dataset.id!==t.def.id){img.src=SPRITES[t.def.id].top;img.dataset.id=t.def.id;}
@@ -1621,7 +1673,7 @@ function renderPauseScore(){
   if(!G)return;const el=$('pScore');
   const kills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
   el.innerHTML=[0,1].map(tm=>{const bs=G.bases[tm];
-    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${tm?'RED':'BLUE'} <b>${kills(tm)}</b><small>${G.revealed?`Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}%`:'Base hidden'}</small></div>`+
+    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${esc(teamLabel(tm))} <b>${kills(tm)}</b><small>${G.revealed?`Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}%`:'Base hidden'}</small></div>`+
       G.tanks.filter(t=>t.team===tm).map(t=>`<div class="psR ${t.isPlayer?'me':''}"><img src="${SPRITES[t.def.id].top}" alt=""><span><b>${esc(pName(t))}</b><small>${esc(t.def.name)} ${playerBadges(t)}</small></span><em>${t.kills}<small>K</small> ${t.deaths}<small>D</small></em></div>`).join('')+'</div>';}).join('');
 }
 
@@ -1631,9 +1683,12 @@ let lastEarned=0;
 function finishMatch(w,why){if(G.over)return;if(!G.revealed){G.revealPending=true;revealBases();}const bs=G.bases[1-w];bs.hp=0;bs.sh=0;startBaseBoom(1-w);endGame(w,why);}
 function endGame(winner,why){
   if(G.over)return;G.over=true;
-  setTimeout(()=>{
+  const g0=G;
+  // a win: after the enemy base blows up, a big VICTORY!!! with its voice line, then the result screen
+  setTimeout(()=>{if(G!==g0)return;if(winner===0){showVictory(()=>{if(G===g0)showResult();});}else showResult();},why==='base'?2900:1100);
+  function showResult(){
     const sp=G.cfg.mode==='sp';const won=winner===0,draw=winner===-1;G.won=won;
-    if(won)playClip('win');else if(!draw)playClip(why==='time'?'timelose':'lose');else sfx('lose'); // lost on time: its own voice line
+    if(!won&&!draw)playClip(why==='time'?'timelose':'lose');else if(draw)sfx('lose'); // lost on time: its own voice line
     $('endTitle').textContent=won?'VICTORY!':draw?'DRAW':'DEFEAT';
     $('endTitle').style.color=won?'#4ade80':draw?'#facc15':'#ff4d6d';
     let stars=0;
@@ -1649,7 +1704,7 @@ function endGame(winner,why){
       save.cleared=Math.max(save.cleared,L);save.stars[L]=Math.max(save.stars[L]||0,stars);
       for(let k=10;k<=300;k+=10)if(before<k&&save.cleared>=k)dia+=5; // every 10 levels cleared: +5 💎
       save.diamonds+=dia;persist();
-      const nu=TANKS.filter(t=>t.unlock>before&&t.unlock<=save.cleared);if(nu.length)msg+=`<br><b style="color:#ffd34d">NEW TANK UNLOCKED: ${nu.map(t=>t.name).join(', ')}!</b><br><small>Buy it with coins or watch an ad to use it.</small>`;}
+      const nu=TANKS.filter(t=>t.unlock>before&&t.unlock<=save.cleared);G.newTanks=nu;if(nu.length)msg+=`<br><b style="color:#ffd34d">NEW TANK UNLOCKED: ${nu.map(t=>t.name).join(', ')}!</b><br><small>Buy it with coins or watch an ad to use it.</small>`;}
     dmTrack('play');if(won)dmTrack('win');if(sp&&won)dmTrack('star',stars);
     const L0=sp?G.cfg.level:0;
     // pay: win 60+Level, +10 per NEW star (only the first time you earn it), replays of a cleared level pay half; loss 10+Level/10; Challenge 100 / 20
@@ -1663,7 +1718,22 @@ function endGame(winner,why){
     $('eNext').style.display=sp&&won&&G.cfg.level<300?'inline-block':'none';
     $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';$('eUp').style.display=G.cfg.lan?'none':'';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
-  },why==='base'?2900:1100);
+    if(G.newTanks&&G.newTanks.length)setTimeout(()=>{if(G===g0&&$('ovEnd').classList.contains('show'))showNewTanks(G.newTanks);},1400);
+  }
+}
+function showVictory(next){
+  const v=$('ovVictory');v.classList.remove('show');void v.offsetWidth;v.classList.add('show');playClip('victory','win');
+  setTimeout(()=>{v.classList.remove('show');next();},3000);
+}
+// NEW TANK UNLOCKED: the card zooms out from full screen into place
+function showNewTanks(list){
+  let i=0;const m=$('ovNewTank');
+  const one=()=>{const t=list[i];$('ntCard').innerHTML=tankCard(t);$('ntName').textContent=t.name;
+    const c=$('ntCard');c.classList.remove('zoom');void c.offsetWidth;c.classList.add('zoom');
+    $('ntNext').textContent=i<list.length-1?'Next ▶':'Awesome!';m.classList.add('show');sfx('pw_star');};
+  $('ntNext').onclick=()=>{i++;if(i<list.length)one();else m.classList.remove('show');};
+  $('ntCard').onclick=()=>{m.classList.remove('show');openTankModal(list[i],'view');};
+  one();
 }
 // MVP of the winning team: 10 pts per kill, 0.5 pt per 1% of the enemy base destroyed, 3 pts per power-up picked up
 function mvpPts(t){const eb=G.bases[1-t.team];return t.kills*10+Math.round((t.baseDmg||0)/(eb.max||1)*100)*.5+(t.pups||0)*3;}
@@ -1672,7 +1742,7 @@ function renderEndScore(mvp){
   const kills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
   const pct=t=>Math.round((t.baseDmg||0)/(G.bases[1-t.team].max||1)*100);
   $('eScore').innerHTML=[0,1].map(tm=>{const bs=G.bases[tm];
-    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${tm?'RED':'BLUE'} <b>${kills(tm)}</b><small>Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}% left</small></div>`+
+    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${esc(teamLabel(tm))} <b>${kills(tm)}</b><small>Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}% left</small></div>`+
       `<div class="psC"><span></span><i>K</i><i>D</i><i>🏰</i><i>⚡</i></div>`+
       G.tanks.filter(t=>t.team===tm).map(t=>`<div class="psR ${t.isPlayer?'me':''} ${t===mvp?'mvp':''}"><img src="${SPRITES[t.def.id].top}" alt=""><span><b>${t===mvp?'🏅 ':''}${esc(pName(t))}</b><small>${esc(t.def.name)}${t===mvp?' · MVP':''}</small></span><i>${t.kills}</i><i>${t.deaths}</i><i>${pct(t)}%</i><i>${t.pups||0}</i></div>`).join('')+'</div>';}).join('')
     +`<div class="psNote">🏰 enemy base destroyed · ⚡ power-ups · 🏅 MVP of the winning team: kills ×10 + base% ×0.5 + power-ups ×3 · real-player MVP +100 coins</div>`;
@@ -1700,15 +1770,19 @@ const WNAME={shell:'Cannon',rail:'Railgun · pierces',rocket:'Rockets · splash'
 const RNAME={def:'🛡 Defense first',kill:'⚔ Kill first',base:'💥 Destroy base first'};
 const CNAME={fast:'Fast',normal:'Balanced',heavy:'Heavy',flame:'Close-range'};
 function tankCard(t,_l,sel){
-  const locked=!isUnlocked(t)&&!isOwned(t),avail=!locked&&!isOwned(t);
-  return `<div class="card ${locked?'locked':''} ${avail?'avail':''} ${sel?'sel':''}" data-id="${t.id}"><img src="${SPRITES[t.id].card}" alt="${t.name}" loading="lazy"><div class="rl">${RNAME[t.roleKey].split(' ')[0]} ${WNAME[t.kind].split(' · ')[0]}</div>${locked?`<div class="lockmsg">🔒 Level ${t.unlock}</div>`:avail?`<div class="buymsg">🪙 ${t.price.toLocaleString()} · 📺</div>`:''}</div>`;
+  // one uniform card for every tank: art (tank only), name, the REAL battle stats, then lock / price / upgrade
+  const locked=!isUnlocked(t)&&!isOwned(t),own=isOwned(t),avail=!locked&&!own,u=upDef(t),w=weapon(u);
+  const foot=locked?`<div class="cft lk">🔒 Level ${t.unlock}</div>`:avail?`<div class="cft buy">🪙 ${t.price.toLocaleString()} <small>· 📺</small></div>`:`<button class="cft cup" data-up="${t.id}">⬆ UPGRADE</button>`;
+  return `<div class="card ${locked?'locked':''} ${avail?'avail':''} ${sel?'sel':''}" data-id="${t.id}"><div class="cimg"><img src="${SPRITES[t.id].thumb}" alt="${t.name}" loading="lazy"></div><div class="cnm"${t.name.length>12?' style="font-size:8.5px"':t.name.length>9?' style="font-size:9.5px"':''}>${t.name}</div><div class="cst"><span><i>❤</i>${u.gHP}</span><span><i>💥</i>${Math.round(w.dmg)}</span><span><i>»</i>${u.gSpd.toFixed(1)}</span></div><div class="cwp">${WNAME[t.kind].split(' · ')[0]}</div>${foot}</div>`;
 }
+// ⬆ UPGRADE on a card: open that tank's upgrades, Back returns to the screen the card was on
+function openUpgradeFor(id,back){upTank=id;renderUpgrades();const bk=$('scrUpgrade').querySelector('[data-back]');if(bk)bk.dataset.back=back;showScreen('scrUpgrade');}
 // tap a card -> big card with details, then OK / Cancel
 function openTankModal(t0,mode){
   const t=upDef(t0),w=weapon(t),locked=!isUnlocked(t0)&&!isOwned(t0);
-  $('tmImg').src=SPRITES[t0.id].card;
+  $('tmImg').src=SPRITES[t0.id].thumb;
   const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
-  $('tmInfo').innerHTML=`<div class="tmTags"><span>${RNAME[t.roleKey]}</span><span>${CNAME[t.cls]}</span>${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
+  $('tmInfo').innerHTML=`<div class="tmName">${t0.name}</div><div class="tmTags"><span>${RNAME[t.roleKey]}</span><span>${CNAME[t.cls]}</span>${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
     <div class="tmW">${WNAME[t.kind]}</div>
     <div class="tmStats">${row('HP in battle',t.gHP)}${row('Damage / shot',Math.round(w.dmg))}${row('Shots / sec',(1/w.cd).toFixed(1))}${row('Speed',t.gSpd.toFixed(1)+' tiles/s')}</div>
     ${locked?`<div class="tmLock">🔒 Clear Level ${t.unlock} to unlock, or unlock it now with 💎</div>`:!isOwned(t0)?`<div class="tmBuyInfo">Unlocked! Buy it to keep it forever, or watch an ad to use it for 1 battle.</div>`:''}`;
@@ -1785,7 +1859,7 @@ function openTankSelect(){
     const list=ORDER.filter(id=>{const t=TBY[id];return !f||t.name.toLowerCase().includes(f)||String(t.no).padStart(2,'0').includes(f)||WNAME[t.kind].toLowerCase().includes(f)||RNAME[t.roleKey].toLowerCase().includes(f);});
     g.innerHTML=list.length?list.map(id=>tankCard(TBY[id],!isUnlocked(TBY[id]),id===selTank)).join(''):'<div style="opacity:.7;padding:20px">No tank matches "'+f.replace(/[<>&"]/g,'')+'"</div>';};
   q.oninput=draw;draw();
-  g.onclick=e=>{const c=e.target.closest('.card');if(!c)return;openTankModal(TBY[c.dataset.id],'pick');};
+  g.onclick=e=>{const up=e.target.closest('[data-up]');if(up){openUpgradeFor(up.dataset.up,'scrTank');return;}const c=e.target.closest('.card');if(!c)return;openTankModal(TBY[c.dataset.id],'pick');};
   showScreen('scrTank');
 }
 function drawMini(cv2,m){
@@ -1800,10 +1874,10 @@ function renderMaps(){
 }
 function renderGarage(){
   $('garageGrid').innerHTML=ORDER.map(id=>tankCard(TBY[id],!isUnlocked(TBY[id]),false)).join('');
-  $('garageGrid').onclick=e=>{const c=e.target.closest('.card');if(c)openTankModal(TBY[c.dataset.id],'view');};
+  $('garageGrid').onclick=e=>{const up=e.target.closest('[data-up]');if(up){openUpgradeFor(up.dataset.up,'scrGarage');return;}const c=e.target.closest('.card');if(c)openTankModal(TBY[c.dataset.id],'view');};
   $('garageCount').textContent=`${TANKS.filter(isOwned).length}/${NT} owned`;
 }
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showScreen(b.dataset.back));
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const to=b.dataset.back;showScreen(to);if(to==='scrGarage')renderGarage();else if(to==='scrTank'&&$('tankSearch').oninput)$('tankSearch').oninput();});
 // ================= DAILY REWARD + DAILY MISSIONS =================
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
 const dayNum=n=>{const y=Math.floor(n/10000),m=Math.floor(n/100)%100,d=n%100;return Math.round(Date.UTC(y,m-1,d)/864e5);};
@@ -1906,6 +1980,7 @@ $('playModal').onclick=e=>{if(e.target.id==='playModal')$('playModal').classList
 $('bPlaySP').onclick=()=>{$('playModal').classList.remove('show');audioInit();renderLevels();showScreen('scrLevels');};
 $('bUpgrade').onclick=()=>{{const bk=$('scrUpgrade').querySelector('[data-back]');if(bk)bk.dataset.back='scrMenu';}upTank=upTank||selTank||'t01';renderUpgrades();showScreen('scrUpgrade');};
 $('bMulti').onclick=()=>{$('playModal').classList.remove('show');audioInit();renderMaps();showScreen('scrMulti');};
+$('teamName').value=save.teamName||'';$('teamName').oninput=()=>{const v=$('teamName').value.toUpperCase().replace(/[^A-Z0-9 _-]/g,'').slice(0,12);if($('teamName').value!==v)$('teamName').value=v;save.teamName=v.trim();persist();};
 $('bGarage').onclick=()=>{renderGarage();showScreen('scrGarage');};
 function renderSettings(){
   document.querySelectorAll('#aiSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ai===save.ai));
@@ -1948,26 +2023,38 @@ function loop(now){
 }
 resize();requestAnimationFrame(loop);
 // test hooks
-window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),buildSP,buildMP,reachable,update,MP_MAPS,save};
+window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
 // ================= REWARDED ADS =================
 // In the app: AdMob rewarded ad via @capacitor-community/admob. Replace these Google TEST ids with your own Rewarded ad unit ids.
 const ADMOB_REWARDED_ID={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-3940256099942544/1712485313'};
 let adReady=false;
 async function showRewardedAd(done){
   const C=window.Capacitor,AdMob=C&&C.Plugins&&C.Plugins.AdMob;
+  // "Loading ad" window while the ad is fetched; Cancel gives up (no reward, nothing starts)
+  let cancelled=false;const L=$('adLoad');L.classList.add('show');$('adLoadCancel').onclick=()=>{cancelled=true;L.classList.remove('show');};
   if(AdMob&&C.isNativePlatform&&C.isNativePlatform()){
-    let got=false,h=null;
+    let got=false,shown=false;const hs=[];
     try{if(!adReady){await AdMob.initialize({});
         try{const ci=await AdMob.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await AdMob.showConsentForm();}catch(e){} // Google consent form where the law requires it (EEA/UK/CH)
         adReady=true;}
-      h=await AdMob.addListener('onRewardedVideoAdReward',()=>{got=true;});
+      if(cancelled)return;
+      // the reward can arrive while the ad is still on screen: only continue once the ad is CLOSED
+      let closed;const closedP=new Promise(r=>closed=r);
+      hs.push(await AdMob.addListener('onRewardedVideoAdReward',()=>{got=true;}));
+      hs.push(await AdMob.addListener('onRewardedVideoAdDismissed',()=>closed()));
+      hs.push(await AdMob.addListener('onRewardedVideoAdFailedToShow',()=>closed()));
       await AdMob.prepareRewardVideoAd({adId:ADMOB_REWARDED_ID[C.getPlatform()]||ADMOB_REWARDED_ID.android});
+      if(cancelled){hs.forEach(h=>{try{h.remove()}catch(e){}});return;}
+      L.classList.remove('show');shown=true;
       const r=await AdMob.showRewardVideoAd();if(r&&r.amount!=null)got=true;
-    }catch(e){toast('📺 No ad available right now, try again later');}
-    try{h&&h.remove&&h.remove();}catch(e){}
-    if(!got)toast('📺 Watch the whole ad to get the tank');
+      await closedP;
+    }catch(e){L.classList.remove('show');if(!cancelled&&!shown)toast('📺 No ad available right now, try again later');}
+    hs.forEach(h=>{try{h.remove()}catch(e){}});
+    if(cancelled)return;
+    if(!got&&shown)toast('📺 Watch the whole ad to get the reward');
     done(got);return;}
-  // web / test build: a 5-second stand-in ad
+  // web / test build: a short "loading", then a 5-second stand-in ad
+  await new Promise(r=>setTimeout(r,800));if(cancelled)return;L.classList.remove('show');
   const m=$('adModal');let n=5;$('adCount').textContent=n;$('adClaim').disabled=true;m.classList.add('show');
   const iv=setInterval(()=>{n--;$('adCount').textContent=Math.max(0,n);if(n<=0){clearInterval(iv);$('adClaim').disabled=false;}},1000);
   $('adClaim').onclick=()=>{m.classList.remove('show');done(true);};
@@ -1992,7 +2079,7 @@ function renderUpgrades(){
   const list=ORDER.map(id=>TBY[id]).sort((a,b)=>isOwned(b)-isOwned(a));if(!TBY[upTank])upTank=list[0].id;
   const d0=TBY[upTank],d=upDef(d0),mine=isOwned(d0);
   $('upTanks').innerHTML=list.map(t=>`<button class="upTk${t.id===upTank?' sel':''}${isOwned(t)?'':' lk'}" data-id="${t.id}"><img src="${SPRITES[t.id].top}" alt="${t.name}">${isOwned(t)?'':'<i>🔒</i>'}</button>`).join('');
-  $('upTankInfo').innerHTML=`<img class="upSide" src="${SPRITES[d0.id].side}" alt=""><b>${d0.name}</b><span>HP ${d.hp.toLocaleString()} · Power ${d.pow.toLocaleString()} · Speed ${d.spd.toLocaleString()}</span>`;
+  $('upTankInfo').innerHTML=`<img class="upSide" src="${SPRITES[d0.id].side}" alt=""><b>${d0.name}</b><span>❤ HP ${d.gHP} · 💥 Damage ${Math.round(weapon(d).dmg)} · » Speed ${d.gSpd.toFixed(1)}</span>`;
   if(!mine){const lv=isUnlocked(d0),dp=diaPrice(d0);
     $('upTankInfo').innerHTML+=`<div class="upLock">🔒 ${lv?'Unlocked at your level · buy it to upgrade':`Unlocks at Level ${d0.unlock}`}</div><div class="upLockBtns">
       <button class="btn small gray" data-upspec="1">Specs</button>${lv?`<button class="btn small tmbuy" data-upbuy="c" ${save.coins<d0.price?'disabled':''}>🪙 Buy · ${d0.price.toLocaleString()}</button>`:`<button class="btn small tmbuy dia" data-upbuy="d" ${save.diamonds<dp?'disabled':''}>💎 Unlock now · ${dp}</button>`}</div>`;}

@@ -172,6 +172,40 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 .seg button b{font-size:18px;font-style:italic}.seg button small{font-size:12px;opacity:.75}
 .seg button.on{border-color:#ffb020;background:linear-gradient(180deg,#3a4663,#2a3350);box-shadow:0 0 0 3px #ffb02055}
 .tm{width:min(92vw,420px);max-height:94vh;overflow-y:auto;background:linear-gradient(180deg,#2d3854,#1b2236);border:2px solid #ffb020;border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;animation:pop .18s ease-out}
+.tnInput{width:min(80vw,260px);padding:10px 14px;border-radius:12px;border:2px solid #38bdf8;background:#0b1022;color:#38bdf8;font:900 18px sans-serif;text-align:center;text-transform:uppercase;letter-spacing:1px}.tnInput::placeholder{color:#38bdf866}
+#ovVictory{z-index:24;background:radial-gradient(circle at 50% 50%,#000a 0,#000d 70%);backdrop-filter:none;overflow:hidden;pointer-events:none}
+.vRays{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(from 0deg,#facc1533 0 6deg,transparent 6deg 18deg);animation:vSpin 6s linear infinite,vFade .5s ease-out both;-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+.vWord{position:relative;font:italic 900 min(14.5vw,110px)/1 Impact,"Arial Black",sans-serif;letter-spacing:2px;color:#ffe066;background:linear-gradient(180deg,#fff7c2 0%,#ffd43b 45%,#f59f00 55%,#ffd43b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:3px #7a3e00;filter:drop-shadow(0 6px 0 #3b1d00) drop-shadow(0 0 24px #facc15aa);animation:vSlam .55s cubic-bezier(.2,1.6,.4,1) both,vPulse 1.2s .6s ease-in-out infinite alternate;white-space:nowrap}
+#ovVictory.show .vWord{animation:vSlam .55s cubic-bezier(.2,1.6,.4,1) both,vPulse 1.2s .6s ease-in-out infinite alternate}
+@keyframes vSlam{0%{transform:scale(4) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
+@keyframes vPulse{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.06) rotate(-4deg)}}
+@keyframes vSpin{to{transform:rotate(360deg)}}@keyframes vFade{from{opacity:0}to{opacity:1}}
+#ovNewTank{gap:10px;background:#000c}
+.ntTitle{font:italic 900 min(8vw,34px) Impact,"Arial Black",sans-serif;color:#ffd34d;text-shadow:0 3px 0 #7a3e00,0 0 18px #facc1588;text-align:center}
+.ntCard{display:block!important;width:min(52vw,220px)}.ntCard .card{width:100%;margin:0;cursor:pointer;box-shadow:0 0 30px #facc1588}
+.ntCard.zoom{animation:ntZoom .9s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes ntZoom{0%{transform:scale(3.2);opacity:0;filter:brightness(3)}40%{opacity:1}100%{transform:scale(1);filter:none}}
+.ntName{font:900 22px sans-serif;color:#fff}.ntSub{opacity:.75;font-size:13px;text-align:center;max-width:300px}
+/* uniform tank cards */
+.tanks{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.card{padding:4px 4px 5px;border-radius:11px;display:flex;flex-direction:column;align-items:stretch;gap:2px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.card.avail{filter:none}.card.locked{filter:none}
+.card .cimg{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#4a5a80,#1e263a)}
+.card .cimg img{width:100%;height:100%;object-fit:contain;border-radius:0}
+.card.locked .cimg img{filter:grayscale(.9) brightness(.5)}.card.avail .cimg img{filter:grayscale(.3) brightness(.85)}
+.card .cnm{font-weight:900;font-size:11px;line-height:1.15;text-align:center;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;margin-top:2px}
+.card .cst{display:flex;justify-content:space-between;font-weight:800;font-size:9.5px;letter-spacing:-.2px;color:#e2e8f0;padding:0 1px}
+.card .cst span{display:flex;align-items:center;gap:1px;white-space:nowrap}.card .cst i{font-style:normal;font-size:7.5px;opacity:.9}
+.card .cwp{font-size:9px;opacity:.7;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cft{margin-top:2px;border-radius:7px;padding:4px 1px;font-weight:900;font-size:10px;text-align:center;white-space:nowrap;line-height:1.1}
+.card .cft.lk{background:#0008;color:#cbd5e1}
+.card .cft.buy{background:#0009;color:#facc15}.card .cft.buy small{font-size:10px;opacity:.85}
+.card .cft.cup{border:0;width:100%;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;box-shadow:0 2px 0 #075985;cursor:pointer;font-family:inherit}
+.card .cft.cup:active{transform:translateY(1px);box-shadow:none}
+@media (min-width:700px){.tanks{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.card .cnm{font-size:13px}.card .cst{font-size:11.5px}}
+.tmName{font:900 24px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.5px;text-align:center;margin:4px 0 6px;color:#fff}
+.tm img{background:radial-gradient(circle at 50% 45%,#4a5a80,#1e263a);max-height:38vh}@media (orientation:landscape){.tm img{max-height:62vh;height:auto;width:min(40vw,300px)}}
+.adspin{width:54px;height:54px;border-radius:50%;border:6px solid #ffffff22;border-top-color:#facc15;animation:adspin .8s linear infinite}@keyframes adspin{to{transform:rotate(360deg)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .tm img{width:100%;max-height:52vh;object-fit:contain;border-radius:12px}
 @media (orientation:landscape){.tm{width:min(94vw,760px);flex-direction:row;flex-wrap:wrap;gap:12px;justify-content:center}.tm img{width:auto;height:min(70vh,420px)}#tmInfo{flex:1 1 240px}.tm .row{width:100%}}
@@ -312,6 +346,8 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
     <button class="btn gray small" id="mHost">Wi-Fi Host</button>
     <button class="btn gray small" id="mJoin">Wi-Fi Join</button>
   </div>
+  <div class="section">Your Team Name</div>
+  <div class="row"><input id="teamName" class="tnInput" maxlength="12" placeholder="BLUE" autocomplete="off" spellcheck="false"></div>
   <div class="section">Choose Arena</div>
   <div class="maps" id="mapGrid"></div>
   <div class="row" style="margin:14px 0 20px"><button class="btn green" id="multiNext">Choose Tank ▶</button></div>
@@ -367,6 +403,14 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
   <div class="tanks" id="garageGrid"></div>
 </div>
 
+<div class="overlay" id="adLoad" style="z-index:31">
+  <div class="pm">
+    <div class="pmt">📺 LOADING AD…</div>
+    <div class="adspin"></div>
+    <div style="opacity:.8;font-size:14px;text-align:center">Please wait, your ad is getting ready</div>
+    <button class="btn gray small" id="adLoadCancel">Cancel</button>
+  </div>
+</div>
 <div class="overlay" id="adModal" style="z-index:30">
   <div class="pm">
     <div class="pmt">ADVERTISEMENT</div>
@@ -419,6 +463,14 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
   <button class="btn blue" id="pRetry">Restart</button>
   <button class="btn gray" id="pQuit">Quit</button>
 </div>
+<div class="overlay" id="ovVictory"><div class="vRays"></div><div class="vWord">VICTORY!!!</div></div>
+<div class="overlay" id="ovNewTank" style="z-index:25">
+  <div class="ntTitle">🎉 NEW TANK UNLOCKED!</div>
+  <div id="ntCard" class="tanks ntCard"></div>
+  <div id="ntName" class="ntName"></div>
+  <div class="ntSub">Tap the card to buy it, or watch an ad to try it in battle</div>
+  <button class="btn green" id="ntNext">Awesome!</button>
+</div>
 <div class="overlay" id="ovEnd">
   <h1 id="endTitle">VICTORY</h1>
   <div class="stars" id="endStars"></div>
@@ -432,7 +484,7 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
   </div>
 </div>
 
-<script>window.SPRITES={"t01": {"top": "art/t01-top.webp", "card": "art/t01-card.webp", "side": "art/t01-side.webp"}, "t02": {"top": "art/t02-top.webp", "card": "art/t02-card.webp", "side": "art/t02-side.webp"}, "t03": {"top": "art/t03-top.webp", "card": "art/t03-card.webp", "side": "art/t03-side.webp"}, "t04": {"top": "art/t04-top.webp", "card": "art/t04-card.webp", "side": "art/t04-side.webp"}, "t05": {"top": "art/t05-top.webp", "card": "art/t05-card.webp", "side": "art/t05-side.webp"}, "t06": {"top": "art/t06-top.webp", "card": "art/t06-card.webp", "side": "art/t06-side.webp"}, "t07": {"top": "art/t07-top.webp", "card": "art/t07-card.webp", "side": "art/t07-side.webp"}, "t08": {"top": "art/t08-top.webp", "card": "art/t08-card.webp", "side": "art/t08-side.webp"}, "t09": {"top": "art/t09-top.webp", "card": "art/t09-card.webp", "side": "art/t09-side.webp"}, "t10": {"top": "art/t10-top.webp", "card": "art/t10-card.webp", "side": "art/t10-side.webp"}, "t11": {"top": "art/t11-top.webp", "card": "art/t11-card.webp", "side": "art/t11-side.webp"}, "t12": {"top": "art/t12-top.webp", "card": "art/t12-card.webp", "side": "art/t12-side.webp"}, "t13": {"top": "art/t13-top.webp", "card": "art/t13-card.webp", "side": "art/t13-side.webp"}, "t14": {"top": "art/t14-top.webp", "card": "art/t14-card.webp", "side": "art/t14-side.webp"}, "t15": {"top": "art/t15-top.webp", "card": "art/t15-card.webp", "side": "art/t15-side.webp"}, "t16": {"top": "art/t16-top.webp", "card": "art/t16-card.webp", "side": "art/t16-side.webp"}, "t17": {"top": "art/t17-top.webp", "card": "art/t17-card.webp", "side": "art/t17-side.webp"}, "t18": {"top": "art/t18-top.webp", "card": "art/t18-card.webp", "side": "art/t18-side.webp"}, "t19": {"top": "art/t19-top.webp", "card": "art/t19-card.webp", "side": "art/t19-side.webp"}, "t20": {"top": "art/t20-top.webp", "card": "art/t20-card.webp", "side": "art/t20-side.webp"}, "t21": {"top": "art/t21-top.webp", "card": "art/t21-card.webp", "side": "art/t21-side.webp"}, "t22": {"top": "art/t22-top.webp", "card": "art/t22-card.webp", "side": "art/t22-side.webp"}, "t23": {"top": "art/t23-top.webp", "card": "art/t23-card.webp", "side": "art/t23-side.webp"}, "t24": {"top": "art/t24-top.webp", "card": "art/t24-card.webp", "side": "art/t24-side.webp"}, "t25": {"top": "art/t25-top.webp", "card": "art/t25-card.webp", "side": "art/t25-side.webp"}, "t26": {"top": "art/t26-top.webp", "card": "art/t26-card.webp", "side": "art/t26-side.webp"}, "t27": {"top": "art/t27-top.webp", "card": "art/t27-card.webp", "side": "art/t27-side.webp"}, "t28": {"top": "art/t28-top.webp", "card": "art/t28-card.webp", "side": "art/t28-side.webp"}, "t29": {"top": "art/t29-top.webp", "card": "art/t29-card.webp", "side": "art/t29-side.webp"}, "t30": {"top": "art/t30-top.webp", "card": "art/t30-card.webp", "side": "art/t30-side.webp"}, "t31": {"top": "art/t31-top.webp", "card": "art/t31-card.webp", "side": "art/t31-side.webp"}, "t32": {"top": "art/t32-top.webp", "card": "art/t32-card.webp", "side": "art/t32-side.webp"}, "t33": {"top": "art/t33-top.webp", "card": "art/t33-card.webp", "side": "art/t33-side.webp"}, "t34": {"top": "art/t34-top.webp", "card": "art/t34-card.webp", "side": "art/t34-side.webp"}, "t35": {"top": "art/t35-top.webp", "card": "art/t35-card.webp", "side": "art/t35-side.webp"}, "t36": {"top": "art/t36-top.webp", "card": "art/t36-card.webp", "side": "art/t36-side.webp"}, "t37": {"top": "art/t37-top.webp", "card": "art/t37-card.webp", "side": "art/t37-side.webp"}, "t38": {"top": "art/t38-top.webp", "card": "art/t38-card.webp", "side": "art/t38-side.webp"}, "t39": {"top": "art/t39-top.webp", "card": "art/t39-card.webp", "side": "art/t39-side.webp"}, "t40": {"top": "art/t40-top.webp", "card": "art/t40-card.webp", "side": "art/t40-side.webp"}, "t41": {"top": "art/t41-top.webp", "card": "art/t41-card.webp", "side": "art/t41-side.webp"}, "t42": {"top": "art/t42-top.webp", "card": "art/t42-card.webp", "side": "art/t42-side.webp"}, "t43": {"top": "art/t43-top.webp", "card": "art/t43-card.webp", "side": "art/t43-side.webp"}, "t44": {"top": "art/t44-top.webp", "card": "art/t44-card.webp", "side": "art/t44-side.webp"}, "t45": {"top": "art/t45-top.webp", "card": "art/t45-card.webp", "side": "art/t45-side.webp"}, "t46": {"top": "art/t46-top.webp", "card": "art/t46-card.webp", "side": "art/t46-side.webp"}, "t47": {"top": "art/t47-top.webp", "card": "art/t47-card.webp", "side": "art/t47-side.webp"}, "t48": {"top": "art/t48-top.webp", "card": "art/t48-card.webp", "side": "art/t48-side.webp"}, "t49": {"top": "art/t49-top.webp", "card": "art/t49-card.webp", "side": "art/t49-side.webp"}, "t50": {"top": "art/t50-top.webp", "card": "art/t50-card.webp", "side": "art/t50-side.webp"}, "t51": {"top": "art/t51-top.webp", "card": "art/t51-card.webp", "side": "art/t51-side.webp"}, "t52": {"top": "art/t52-top.webp", "card": "art/t52-card.webp", "side": "art/t52-side.webp"}, "t53": {"top": "art/t53-top.webp", "card": "art/t53-card.webp", "side": "art/t53-side.webp"}, "t54": {"top": "art/t54-top.webp", "card": "art/t54-card.webp", "side": "art/t54-side.webp"}, "t55": {"top": "art/t55-top.webp", "card": "art/t55-card.webp", "side": "art/t55-side.webp"}, "t56": {"top": "art/t56-top.webp", "card": "art/t56-card.webp", "side": "art/t56-side.webp"}, "t57": {"top": "art/t57-top.webp", "card": "art/t57-card.webp", "side": "art/t57-side.webp"}, "t58": {"top": "art/t58-top.webp", "card": "art/t58-card.webp", "side": "art/t58-side.webp"}, "t59": {"top": "art/t59-top.webp", "card": "art/t59-card.webp", "side": "art/t59-side.webp"}, "t60": {"top": "art/t60-top.webp", "card": "art/t60-card.webp", "side": "art/t60-side.webp"}, "t61": {"top": "art/t61-top.webp", "card": "art/t61-card.webp", "side": "art/t61-side.webp"}, "t62": {"top": "art/t62-top.webp", "card": "art/t62-card.webp", "side": "art/t62-side.webp"}, "t63": {"top": "art/t63-top.webp", "card": "art/t63-card.webp", "side": "art/t63-side.webp"}, "t64": {"top": "art/t64-top.webp", "card": "art/t64-card.webp", "side": "art/t64-side.webp"}, "t65": {"top": "art/t65-top.webp", "card": "art/t65-card.webp", "side": "art/t65-side.webp"}, "t66": {"top": "art/t66-top.webp", "card": "art/t66-card.webp", "side": "art/t66-side.webp"}, "t67": {"top": "art/t67-top.webp", "card": "art/t67-card.webp", "side": "art/t67-side.webp"}, "t68": {"top": "art/t68-top.webp", "card": "art/t68-card.webp", "side": "art/t68-side.webp"}, "t69": {"top": "art/t69-top.webp", "card": "art/t69-card.webp", "side": "art/t69-side.webp"}, "t70": {"top": "art/t70-top.webp", "card": "art/t70-card.webp", "side": "art/t70-side.webp"}, "t71": {"top": "art/t71-top.webp", "card": "art/t71-card.webp", "side": "art/t71-side.webp"}, "t72": {"top": "art/t72-top.webp", "card": "art/t72-card.webp", "side": "art/t72-side.webp"}, "t73": {"top": "art/t73-top.webp", "card": "art/t73-card.webp", "side": "art/t73-side.webp"}, "t74": {"top": "art/t74-top.webp", "card": "art/t74-card.webp", "side": "art/t74-side.webp"}, "t75": {"top": "art/t75-top.webp", "card": "art/t75-card.webp", "side": "art/t75-side.webp"}, "t76": {"top": "art/t76-top.webp", "card": "art/t76-card.webp", "side": "art/t76-side.webp"}, "t77": {"top": "art/t77-top.webp", "card": "art/t77-card.webp", "side": "art/t77-side.webp"}, "t78": {"top": "art/t78-top.webp", "card": "art/t78-card.webp", "side": "art/t78-side.webp"}, "t79": {"top": "art/t79-top.webp", "card": "art/t79-card.webp", "side": "art/t79-side.webp"}, "t80": {"top": "art/t80-top.webp", "card": "art/t80-card.webp", "side": "art/t80-side.webp"}, "t81": {"top": "art/t81-top.webp", "card": "art/t81-card.webp", "side": "art/t81-side.webp"}, "t82": {"top": "art/t82-top.webp", "card": "art/t82-card.webp", "side": "art/t82-side.webp"}, "t83": {"top": "art/t83-top.webp", "card": "art/t83-card.webp", "side": "art/t83-side.webp"}, "t84": {"top": "art/t84-top.webp", "card": "art/t84-card.webp", "side": "art/t84-side.webp"}, "t85": {"top": "art/t85-top.webp", "card": "art/t85-card.webp", "side": "art/t85-side.webp"}, "t86": {"top": "art/t86-top.webp", "card": "art/t86-card.webp", "side": "art/t86-side.webp"}, "t87": {"top": "art/t87-top.webp", "card": "art/t87-card.webp", "side": "art/t87-side.webp"}, "t88": {"top": "art/t88-top.webp", "card": "art/t88-card.webp", "side": "art/t88-side.webp"}, "t89": {"top": "art/t89-top.webp", "card": "art/t89-card.webp", "side": "art/t89-side.webp"}, "t90": {"top": "art/t90-top.webp", "card": "art/t90-card.webp", "side": "art/t90-side.webp"}, "t91": {"top": "art/t91-top.webp", "card": "art/t91-card.webp", "side": "art/t91-side.webp"}, "t92": {"top": "art/t92-top.webp", "card": "art/t92-card.webp", "side": "art/t92-side.webp"}, "t93": {"top": "art/t93-top.webp", "card": "art/t93-card.webp", "side": "art/t93-side.webp"}, "t94": {"top": "art/t94-top.webp", "card": "art/t94-card.webp", "side": "art/t94-side.webp"}, "t95": {"top": "art/t95-top.webp", "card": "art/t95-card.webp", "side": "art/t95-side.webp"}, "t96": {"top": "art/t96-top.webp", "card": "art/t96-card.webp", "side": "art/t96-side.webp"}, "t97": {"top": "art/t97-top.webp", "card": "art/t97-card.webp", "side": "art/t97-side.webp"}, "t98": {"top": "art/t98-top.webp", "card": "art/t98-card.webp", "side": "art/t98-side.webp"}, "t99": {"top": "art/t99-top.webp", "card": "art/t99-card.webp", "side": "art/t99-side.webp"}, "t100": {"top": "art/t100-top.webp", "card": "art/t100-card.webp", "side": "art/t100-side.webp"}};window.ASSETS={"clip_attack": "art/clip_attack.mp3", "clip_champion": "art/clip_champion.mp3", "clip_champion2": "art/clip_champion2.mp3", "clip_champion3": "art/clip_champion3.mp3", "clip_incoming": "art/clip_incoming.mp3", "clip_lose": "art/clip_lose.mp3", "clip_oneminute": "art/clip_oneminute.mp3", "clip_reveal": "art/clip_reveal.mp3", "clip_rollout": "art/clip_rollout.mp3", "clip_timelose": "art/clip_timelose.mp3", "clip_win": "art/clip_win.mp3", "fx_b_t01": "art/fx_b_t01.webp", "fx_b_t02": "art/fx_b_t02.webp", "fx_b_t03": "art/fx_b_t03.webp", "fx_b_t04": "art/fx_b_t04.webp", "fx_b_t05": "art/fx_b_t05.webp", "fx_b_t06": "art/fx_b_t06.webp", "fx_b_t07": "art/fx_b_t07.webp", "fx_b_t08": "art/fx_b_t08.webp", "fx_b_t09": "art/fx_b_t09.webp", "fx_b_t10": "art/fx_b_t10.webp", "fx_b_t100": "art/fx_b_t100.webp", "fx_b_t11": "art/fx_b_t11.webp", "fx_b_t12": "art/fx_b_t12.webp", "fx_b_t13": "art/fx_b_t13.webp", "fx_b_t14": "art/fx_b_t14.webp", "fx_b_t15": "art/fx_b_t15.webp", "fx_b_t16": "art/fx_b_t16.webp", "fx_b_t17": "art/fx_b_t17.webp", "fx_b_t18": "art/fx_b_t18.webp", "fx_b_t19": "art/fx_b_t19.webp", "fx_b_t20": "art/fx_b_t20.webp", "fx_b_t21": "art/fx_b_t21.webp", "fx_b_t22": "art/fx_b_t22.webp", "fx_b_t23": "art/fx_b_t23.webp", "fx_b_t24": "art/fx_b_t24.webp", "fx_b_t25": "art/fx_b_t25.webp", "fx_b_t26": "art/fx_b_t26.webp", "fx_b_t27": "art/fx_b_t27.webp", "fx_b_t28": "art/fx_b_t28.webp", "fx_b_t29": "art/fx_b_t29.webp", "fx_b_t30": "art/fx_b_t30.webp", "fx_b_t31": "art/fx_b_t31.webp", "fx_b_t32": "art/fx_b_t32.webp", "fx_b_t33": "art/fx_b_t33.webp", "fx_b_t34": "art/fx_b_t34.webp", "fx_b_t35": "art/fx_b_t35.webp", "fx_b_t36": "art/fx_b_t36.webp", "fx_b_t37": "art/fx_b_t37.webp", "fx_b_t38": "art/fx_b_t38.webp", "fx_b_t39": "art/fx_b_t39.webp", "fx_b_t40": "art/fx_b_t40.webp", "fx_b_t41": "art/fx_b_t41.webp", "fx_b_t42": "art/fx_b_t42.webp", "fx_b_t43": "art/fx_b_t43.webp", "fx_b_t44": "art/fx_b_t44.webp", "fx_b_t45": "art/fx_b_t45.webp", "fx_b_t46": "art/fx_b_t46.webp", "fx_b_t47": "art/fx_b_t47.webp", "fx_b_t48": "art/fx_b_t48.webp", "fx_b_t49": "art/fx_b_t49.webp", "fx_b_t50": "art/fx_b_t50.webp", "fx_b_t51": "art/fx_b_t51.webp", "fx_b_t52": "art/fx_b_t52.webp", "fx_b_t53": "art/fx_b_t53.webp", "fx_b_t54": "art/fx_b_t54.webp", "fx_b_t55": "art/fx_b_t55.webp", "fx_b_t56": "art/fx_b_t56.webp", "fx_b_t57": "art/fx_b_t57.webp", "fx_b_t58": "art/fx_b_t58.webp", "fx_b_t59": "art/fx_b_t59.webp", "fx_b_t60": "art/fx_b_t60.webp", "fx_b_t61": "art/fx_b_t61.webp", "fx_b_t62": "art/fx_b_t62.webp", "fx_b_t63": "art/fx_b_t63.webp", "fx_b_t64": "art/fx_b_t64.webp", "fx_b_t65": "art/fx_b_t65.webp", "fx_b_t66": "art/fx_b_t66.webp", "fx_b_t67": "art/fx_b_t67.webp", "fx_b_t68": "art/fx_b_t68.webp", "fx_b_t69": "art/fx_b_t69.webp", "fx_b_t70": "art/fx_b_t70.webp", "fx_b_t71": "art/fx_b_t71.webp", "fx_b_t72": "art/fx_b_t72.webp", "fx_b_t73": "art/fx_b_t73.webp", "fx_b_t74": "art/fx_b_t74.webp", "fx_b_t75": "art/fx_b_t75.webp", "fx_b_t76": "art/fx_b_t76.webp", "fx_b_t77": "art/fx_b_t77.webp", "fx_b_t78": "art/fx_b_t78.webp", "fx_b_t79": "art/fx_b_t79.webp", "fx_b_t80": "art/fx_b_t80.webp", "fx_b_t81": "art/fx_b_t81.webp", "fx_b_t82": "art/fx_b_t82.webp", "fx_b_t83": "art/fx_b_t83.webp", "fx_b_t84": "art/fx_b_t84.webp", "fx_b_t85": "art/fx_b_t85.webp", "fx_b_t86": "art/fx_b_t86.webp", "fx_b_t87": "art/fx_b_t87.webp", "fx_b_t88": "art/fx_b_t88.webp", "fx_b_t89": "art/fx_b_t89.webp", "fx_b_t90": "art/fx_b_t90.webp", "fx_b_t91": "art/fx_b_t91.webp", "fx_b_t92": "art/fx_b_t92.webp", "fx_b_t93": "art/fx_b_t93.webp", "fx_b_t94": "art/fx_b_t94.webp", "fx_b_t95": "art/fx_b_t95.webp", "fx_b_t96": "art/fx_b_t96.webp", "fx_b_t97": "art/fx_b_t97.webp", "fx_b_t98": "art/fx_b_t98.webp", "fx_b_t99": "art/fx_b_t99.webp", "fx_p_t01": "art/fx_p_t01.webp", "fx_p_t02": "art/fx_p_t02.webp", "fx_p_t03": "art/fx_p_t03.webp", "fx_p_t04": "art/fx_p_t04.webp", "fx_p_t05": "art/fx_p_t05.webp", "fx_p_t06": "art/fx_p_t06.webp", "fx_p_t07": "art/fx_p_t07.webp", "fx_p_t08": "art/fx_p_t08.webp", "fx_p_t09": "art/fx_p_t09.webp", "fx_p_t10": "art/fx_p_t10.webp", "fx_p_t100": "art/fx_p_t100.webp", "fx_p_t11": "art/fx_p_t11.webp", "fx_p_t12": "art/fx_p_t12.webp", "fx_p_t13": "art/fx_p_t13.webp", "fx_p_t14": "art/fx_p_t14.webp", "fx_p_t15": "art/fx_p_t15.webp", "fx_p_t16": "art/fx_p_t16.webp", "fx_p_t17": "art/fx_p_t17.webp", "fx_p_t18": "art/fx_p_t18.webp", "fx_p_t19": "art/fx_p_t19.webp", "fx_p_t20": "art/fx_p_t20.webp", "fx_p_t21": "art/fx_p_t21.webp", "fx_p_t22": "art/fx_p_t22.webp", "fx_p_t23": "art/fx_p_t23.webp", "fx_p_t24": "art/fx_p_t24.webp", "fx_p_t25": "art/fx_p_t25.webp", "fx_p_t26": "art/fx_p_t26.webp", "fx_p_t27": "art/fx_p_t27.webp", "fx_p_t28": "art/fx_p_t28.webp", "fx_p_t29": "art/fx_p_t29.webp", "fx_p_t30": "art/fx_p_t30.webp", "fx_p_t31": "art/fx_p_t31.webp", "fx_p_t32": "art/fx_p_t32.webp", "fx_p_t33": "art/fx_p_t33.webp", "fx_p_t34": "art/fx_p_t34.webp", "fx_p_t35": "art/fx_p_t35.webp", "fx_p_t36": "art/fx_p_t36.webp", "fx_p_t37": "art/fx_p_t37.webp", "fx_p_t38": "art/fx_p_t38.webp", "fx_p_t39": "art/fx_p_t39.webp", "fx_p_t40": "art/fx_p_t40.webp", "fx_p_t41": "art/fx_p_t41.webp", "fx_p_t42": "art/fx_p_t42.webp", "fx_p_t43": "art/fx_p_t43.webp", "fx_p_t44": "art/fx_p_t44.webp", "fx_p_t45": "art/fx_p_t45.webp", "fx_p_t46": "art/fx_p_t46.webp", "fx_p_t47": "art/fx_p_t47.webp", "fx_p_t48": "art/fx_p_t48.webp", "fx_p_t49": "art/fx_p_t49.webp", "fx_p_t50": "art/fx_p_t50.webp", "fx_p_t51": "art/fx_p_t51.webp", "fx_p_t52": "art/fx_p_t52.webp", "fx_p_t53": "art/fx_p_t53.webp", "fx_p_t54": "art/fx_p_t54.webp", "fx_p_t55": "art/fx_p_t55.webp", "fx_p_t56": "art/fx_p_t56.webp", "fx_p_t57": "art/fx_p_t57.webp", "fx_p_t58": "art/fx_p_t58.webp", "fx_p_t59": "art/fx_p_t59.webp", "fx_p_t60": "art/fx_p_t60.webp", "fx_p_t61": "art/fx_p_t61.webp", "fx_p_t62": "art/fx_p_t62.webp", "fx_p_t63": "art/fx_p_t63.webp", "fx_p_t64": "art/fx_p_t64.webp", "fx_p_t65": "art/fx_p_t65.webp", "fx_p_t66": "art/fx_p_t66.webp", "fx_p_t67": "art/fx_p_t67.webp", "fx_p_t68": "art/fx_p_t68.webp", "fx_p_t69": "art/fx_p_t69.webp", "fx_p_t70": "art/fx_p_t70.webp", "fx_p_t71": "art/fx_p_t71.webp", "fx_p_t72": "art/fx_p_t72.webp", "fx_p_t73": "art/fx_p_t73.webp", "fx_p_t74": "art/fx_p_t74.webp", "fx_p_t75": "art/fx_p_t75.webp", "fx_p_t76": "art/fx_p_t76.webp", "fx_p_t77": "art/fx_p_t77.webp", "fx_p_t78": "art/fx_p_t78.webp", "fx_p_t79": "art/fx_p_t79.webp", "fx_p_t80": "art/fx_p_t80.webp", "fx_p_t81": "art/fx_p_t81.webp", "fx_p_t82": "art/fx_p_t82.webp", "fx_p_t83": "art/fx_p_t83.webp", "fx_p_t84": "art/fx_p_t84.webp", "fx_p_t85": "art/fx_p_t85.webp", "fx_p_t86": "art/fx_p_t86.webp", "fx_p_t87": "art/fx_p_t87.webp", "fx_p_t88": "art/fx_p_t88.webp", "fx_p_t89": "art/fx_p_t89.webp", "fx_p_t90": "art/fx_p_t90.webp", "fx_p_t91": "art/fx_p_t91.webp", "fx_p_t92": "art/fx_p_t92.webp", "fx_p_t93": "art/fx_p_t93.webp", "fx_p_t94": "art/fx_p_t94.webp", "fx_p_t95": "art/fx_p_t95.webp", "fx_p_t96": "art/fx_p_t96.webp", "fx_p_t97": "art/fx_p_t97.webp", "fx_p_t98": "art/fx_p_t98.webp", "fx_p_t99": "art/fx_p_t99.webp", "home": "art/home.webp", "homehero": "art/homehero.webp", "homelogo": "art/homelogo.webp", "incoming_anim": "art/incoming_anim.webp", "up_air1": "art/up_air1.webp", "up_air2": "art/up_air2.webp", "up_air3": "art/up_air3.webp", "up_calls": "art/up_calls.webp", "up_dur": "art/up_dur.webp", "up_hp": "art/up_hp.webp", "up_invis": "art/up_invis.webp", "up_mine": "art/up_mine.webp", "up_pow": "art/up_pow.webp", "up_resp": "art/up_resp.webp", "up_spd": "art/up_spd.webp", "up_star": "art/up_star.webp", "worldmap": "art/worldmap.webp", "worldmap2": "art/worldmap2.webp", "worldmap3": "art/worldmap3.webp"};window.WORLDMAP=ASSETS.worldmap;</script>
+<script>window.SPRITES={"t01": {"top": "art/t01-top.webp", "card": "art/t01-card.webp", "side": "art/t01-side.webp", "thumb": "art/t01-thumb.webp"}, "t02": {"top": "art/t02-top.webp", "card": "art/t02-card.webp", "side": "art/t02-side.webp", "thumb": "art/t02-thumb.webp"}, "t03": {"top": "art/t03-top.webp", "card": "art/t03-card.webp", "side": "art/t03-side.webp", "thumb": "art/t03-thumb.webp"}, "t04": {"top": "art/t04-top.webp", "card": "art/t04-card.webp", "side": "art/t04-side.webp", "thumb": "art/t04-thumb.webp"}, "t05": {"top": "art/t05-top.webp", "card": "art/t05-card.webp", "side": "art/t05-side.webp", "thumb": "art/t05-thumb.webp"}, "t06": {"top": "art/t06-top.webp", "card": "art/t06-card.webp", "side": "art/t06-side.webp", "thumb": "art/t06-thumb.webp"}, "t07": {"top": "art/t07-top.webp", "card": "art/t07-card.webp", "side": "art/t07-side.webp", "thumb": "art/t07-thumb.webp"}, "t08": {"top": "art/t08-top.webp", "card": "art/t08-card.webp", "side": "art/t08-side.webp", "thumb": "art/t08-thumb.webp"}, "t09": {"top": "art/t09-top.webp", "card": "art/t09-card.webp", "side": "art/t09-side.webp", "thumb": "art/t09-thumb.webp"}, "t10": {"top": "art/t10-top.webp", "card": "art/t10-card.webp", "side": "art/t10-side.webp", "thumb": "art/t10-thumb.webp"}, "t11": {"top": "art/t11-top.webp", "card": "art/t11-card.webp", "side": "art/t11-side.webp", "thumb": "art/t11-thumb.webp"}, "t12": {"top": "art/t12-top.webp", "card": "art/t12-card.webp", "side": "art/t12-side.webp", "thumb": "art/t12-thumb.webp"}, "t13": {"top": "art/t13-top.webp", "card": "art/t13-card.webp", "side": "art/t13-side.webp", "thumb": "art/t13-thumb.webp"}, "t14": {"top": "art/t14-top.webp", "card": "art/t14-card.webp", "side": "art/t14-side.webp", "thumb": "art/t14-thumb.webp"}, "t15": {"top": "art/t15-top.webp", "card": "art/t15-card.webp", "side": "art/t15-side.webp", "thumb": "art/t15-thumb.webp"}, "t16": {"top": "art/t16-top.webp", "card": "art/t16-card.webp", "side": "art/t16-side.webp", "thumb": "art/t16-thumb.webp"}, "t17": {"top": "art/t17-top.webp", "card": "art/t17-card.webp", "side": "art/t17-side.webp", "thumb": "art/t17-thumb.webp"}, "t18": {"top": "art/t18-top.webp", "card": "art/t18-card.webp", "side": "art/t18-side.webp", "thumb": "art/t18-thumb.webp"}, "t19": {"top": "art/t19-top.webp", "card": "art/t19-card.webp", "side": "art/t19-side.webp", "thumb": "art/t19-thumb.webp"}, "t20": {"top": "art/t20-top.webp", "card": "art/t20-card.webp", "side": "art/t20-side.webp", "thumb": "art/t20-thumb.webp"}, "t21": {"top": "art/t21-top.webp", "card": "art/t21-card.webp", "side": "art/t21-side.webp", "thumb": "art/t21-thumb.webp"}, "t22": {"top": "art/t22-top.webp", "card": "art/t22-card.webp", "side": "art/t22-side.webp", "thumb": "art/t22-thumb.webp"}, "t23": {"top": "art/t23-top.webp", "card": "art/t23-card.webp", "side": "art/t23-side.webp", "thumb": "art/t23-thumb.webp"}, "t24": {"top": "art/t24-top.webp", "card": "art/t24-card.webp", "side": "art/t24-side.webp", "thumb": "art/t24-thumb.webp"}, "t25": {"top": "art/t25-top.webp", "card": "art/t25-card.webp", "side": "art/t25-side.webp", "thumb": "art/t25-thumb.webp"}, "t26": {"top": "art/t26-top.webp", "card": "art/t26-card.webp", "side": "art/t26-side.webp", "thumb": "art/t26-thumb.webp"}, "t27": {"top": "art/t27-top.webp", "card": "art/t27-card.webp", "side": "art/t27-side.webp", "thumb": "art/t27-thumb.webp"}, "t28": {"top": "art/t28-top.webp", "card": "art/t28-card.webp", "side": "art/t28-side.webp", "thumb": "art/t28-thumb.webp"}, "t29": {"top": "art/t29-top.webp", "card": "art/t29-card.webp", "side": "art/t29-side.webp", "thumb": "art/t29-thumb.webp"}, "t30": {"top": "art/t30-top.webp", "card": "art/t30-card.webp", "side": "art/t30-side.webp", "thumb": "art/t30-thumb.webp"}, "t31": {"top": "art/t31-top.webp", "card": "art/t31-card.webp", "side": "art/t31-side.webp", "thumb": "art/t31-thumb.webp"}, "t32": {"top": "art/t32-top.webp", "card": "art/t32-card.webp", "side": "art/t32-side.webp", "thumb": "art/t32-thumb.webp"}, "t33": {"top": "art/t33-top.webp", "card": "art/t33-card.webp", "side": "art/t33-side.webp", "thumb": "art/t33-thumb.webp"}, "t34": {"top": "art/t34-top.webp", "card": "art/t34-card.webp", "side": "art/t34-side.webp", "thumb": "art/t34-thumb.webp"}, "t35": {"top": "art/t35-top.webp", "card": "art/t35-card.webp", "side": "art/t35-side.webp", "thumb": "art/t35-thumb.webp"}, "t36": {"top": "art/t36-top.webp", "card": "art/t36-card.webp", "side": "art/t36-side.webp", "thumb": "art/t36-thumb.webp"}, "t37": {"top": "art/t37-top.webp", "card": "art/t37-card.webp", "side": "art/t37-side.webp", "thumb": "art/t37-thumb.webp"}, "t38": {"top": "art/t38-top.webp", "card": "art/t38-card.webp", "side": "art/t38-side.webp", "thumb": "art/t38-thumb.webp"}, "t39": {"top": "art/t39-top.webp", "card": "art/t39-card.webp", "side": "art/t39-side.webp", "thumb": "art/t39-thumb.webp"}, "t40": {"top": "art/t40-top.webp", "card": "art/t40-card.webp", "side": "art/t40-side.webp", "thumb": "art/t40-thumb.webp"}, "t41": {"top": "art/t41-top.webp", "card": "art/t41-card.webp", "side": "art/t41-side.webp", "thumb": "art/t41-thumb.webp"}, "t42": {"top": "art/t42-top.webp", "card": "art/t42-card.webp", "side": "art/t42-side.webp", "thumb": "art/t42-thumb.webp"}, "t43": {"top": "art/t43-top.webp", "card": "art/t43-card.webp", "side": "art/t43-side.webp", "thumb": "art/t43-thumb.webp"}, "t44": {"top": "art/t44-top.webp", "card": "art/t44-card.webp", "side": "art/t44-side.webp", "thumb": "art/t44-thumb.webp"}, "t45": {"top": "art/t45-top.webp", "card": "art/t45-card.webp", "side": "art/t45-side.webp", "thumb": "art/t45-thumb.webp"}, "t46": {"top": "art/t46-top.webp", "card": "art/t46-card.webp", "side": "art/t46-side.webp", "thumb": "art/t46-thumb.webp"}, "t47": {"top": "art/t47-top.webp", "card": "art/t47-card.webp", "side": "art/t47-side.webp", "thumb": "art/t47-thumb.webp"}, "t48": {"top": "art/t48-top.webp", "card": "art/t48-card.webp", "side": "art/t48-side.webp", "thumb": "art/t48-thumb.webp"}, "t49": {"top": "art/t49-top.webp", "card": "art/t49-card.webp", "side": "art/t49-side.webp", "thumb": "art/t49-thumb.webp"}, "t50": {"top": "art/t50-top.webp", "card": "art/t50-card.webp", "side": "art/t50-side.webp", "thumb": "art/t50-thumb.webp"}, "t51": {"top": "art/t51-top.webp", "card": "art/t51-card.webp", "side": "art/t51-side.webp", "thumb": "art/t51-thumb.webp"}, "t52": {"top": "art/t52-top.webp", "card": "art/t52-card.webp", "side": "art/t52-side.webp", "thumb": "art/t52-thumb.webp"}, "t53": {"top": "art/t53-top.webp", "card": "art/t53-card.webp", "side": "art/t53-side.webp", "thumb": "art/t53-thumb.webp"}, "t54": {"top": "art/t54-top.webp", "card": "art/t54-card.webp", "side": "art/t54-side.webp", "thumb": "art/t54-thumb.webp"}, "t55": {"top": "art/t55-top.webp", "card": "art/t55-card.webp", "side": "art/t55-side.webp", "thumb": "art/t55-thumb.webp"}, "t56": {"top": "art/t56-top.webp", "card": "art/t56-card.webp", "side": "art/t56-side.webp", "thumb": "art/t56-thumb.webp"}, "t57": {"top": "art/t57-top.webp", "card": "art/t57-card.webp", "side": "art/t57-side.webp", "thumb": "art/t57-thumb.webp"}, "t58": {"top": "art/t58-top.webp", "card": "art/t58-card.webp", "side": "art/t58-side.webp", "thumb": "art/t58-thumb.webp"}, "t59": {"top": "art/t59-top.webp", "card": "art/t59-card.webp", "side": "art/t59-side.webp", "thumb": "art/t59-thumb.webp"}, "t60": {"top": "art/t60-top.webp", "card": "art/t60-card.webp", "side": "art/t60-side.webp", "thumb": "art/t60-thumb.webp"}, "t61": {"top": "art/t61-top.webp", "card": "art/t61-card.webp", "side": "art/t61-side.webp", "thumb": "art/t61-thumb.webp"}, "t62": {"top": "art/t62-top.webp", "card": "art/t62-card.webp", "side": "art/t62-side.webp", "thumb": "art/t62-thumb.webp"}, "t63": {"top": "art/t63-top.webp", "card": "art/t63-card.webp", "side": "art/t63-side.webp", "thumb": "art/t63-thumb.webp"}, "t64": {"top": "art/t64-top.webp", "card": "art/t64-card.webp", "side": "art/t64-side.webp", "thumb": "art/t64-thumb.webp"}, "t65": {"top": "art/t65-top.webp", "card": "art/t65-card.webp", "side": "art/t65-side.webp", "thumb": "art/t65-thumb.webp"}, "t66": {"top": "art/t66-top.webp", "card": "art/t66-card.webp", "side": "art/t66-side.webp", "thumb": "art/t66-thumb.webp"}, "t67": {"top": "art/t67-top.webp", "card": "art/t67-card.webp", "side": "art/t67-side.webp", "thumb": "art/t67-thumb.webp"}, "t68": {"top": "art/t68-top.webp", "card": "art/t68-card.webp", "side": "art/t68-side.webp", "thumb": "art/t68-thumb.webp"}, "t69": {"top": "art/t69-top.webp", "card": "art/t69-card.webp", "side": "art/t69-side.webp", "thumb": "art/t69-thumb.webp"}, "t70": {"top": "art/t70-top.webp", "card": "art/t70-card.webp", "side": "art/t70-side.webp", "thumb": "art/t70-thumb.webp"}, "t71": {"top": "art/t71-top.webp", "card": "art/t71-card.webp", "side": "art/t71-side.webp", "thumb": "art/t71-thumb.webp"}, "t72": {"top": "art/t72-top.webp", "card": "art/t72-card.webp", "side": "art/t72-side.webp", "thumb": "art/t72-thumb.webp"}, "t73": {"top": "art/t73-top.webp", "card": "art/t73-card.webp", "side": "art/t73-side.webp", "thumb": "art/t73-thumb.webp"}, "t74": {"top": "art/t74-top.webp", "card": "art/t74-card.webp", "side": "art/t74-side.webp", "thumb": "art/t74-thumb.webp"}, "t75": {"top": "art/t75-top.webp", "card": "art/t75-card.webp", "side": "art/t75-side.webp", "thumb": "art/t75-thumb.webp"}, "t76": {"top": "art/t76-top.webp", "card": "art/t76-card.webp", "side": "art/t76-side.webp", "thumb": "art/t76-thumb.webp"}, "t77": {"top": "art/t77-top.webp", "card": "art/t77-card.webp", "side": "art/t77-side.webp", "thumb": "art/t77-thumb.webp"}, "t78": {"top": "art/t78-top.webp", "card": "art/t78-card.webp", "side": "art/t78-side.webp", "thumb": "art/t78-thumb.webp"}, "t79": {"top": "art/t79-top.webp", "card": "art/t79-card.webp", "side": "art/t79-side.webp", "thumb": "art/t79-thumb.webp"}, "t80": {"top": "art/t80-top.webp", "card": "art/t80-card.webp", "side": "art/t80-side.webp", "thumb": "art/t80-thumb.webp"}, "t81": {"top": "art/t81-top.webp", "card": "art/t81-card.webp", "side": "art/t81-side.webp", "thumb": "art/t81-thumb.webp"}, "t82": {"top": "art/t82-top.webp", "card": "art/t82-card.webp", "side": "art/t82-side.webp", "thumb": "art/t82-thumb.webp"}, "t83": {"top": "art/t83-top.webp", "card": "art/t83-card.webp", "side": "art/t83-side.webp", "thumb": "art/t83-thumb.webp"}, "t84": {"top": "art/t84-top.webp", "card": "art/t84-card.webp", "side": "art/t84-side.webp", "thumb": "art/t84-thumb.webp"}, "t85": {"top": "art/t85-top.webp", "card": "art/t85-card.webp", "side": "art/t85-side.webp", "thumb": "art/t85-thumb.webp"}, "t86": {"top": "art/t86-top.webp", "card": "art/t86-card.webp", "side": "art/t86-side.webp", "thumb": "art/t86-thumb.webp"}, "t87": {"top": "art/t87-top.webp", "card": "art/t87-card.webp", "side": "art/t87-side.webp", "thumb": "art/t87-thumb.webp"}, "t88": {"top": "art/t88-top.webp", "card": "art/t88-card.webp", "side": "art/t88-side.webp", "thumb": "art/t88-thumb.webp"}, "t89": {"top": "art/t89-top.webp", "card": "art/t89-card.webp", "side": "art/t89-side.webp", "thumb": "art/t89-thumb.webp"}, "t90": {"top": "art/t90-top.webp", "card": "art/t90-card.webp", "side": "art/t90-side.webp", "thumb": "art/t90-thumb.webp"}, "t91": {"top": "art/t91-top.webp", "card": "art/t91-card.webp", "side": "art/t91-side.webp", "thumb": "art/t91-thumb.webp"}, "t92": {"top": "art/t92-top.webp", "card": "art/t92-card.webp", "side": "art/t92-side.webp", "thumb": "art/t92-thumb.webp"}, "t93": {"top": "art/t93-top.webp", "card": "art/t93-card.webp", "side": "art/t93-side.webp", "thumb": "art/t93-thumb.webp"}, "t94": {"top": "art/t94-top.webp", "card": "art/t94-card.webp", "side": "art/t94-side.webp", "thumb": "art/t94-thumb.webp"}, "t95": {"top": "art/t95-top.webp", "card": "art/t95-card.webp", "side": "art/t95-side.webp", "thumb": "art/t95-thumb.webp"}, "t96": {"top": "art/t96-top.webp", "card": "art/t96-card.webp", "side": "art/t96-side.webp", "thumb": "art/t96-thumb.webp"}, "t97": {"top": "art/t97-top.webp", "card": "art/t97-card.webp", "side": "art/t97-side.webp", "thumb": "art/t97-thumb.webp"}, "t98": {"top": "art/t98-top.webp", "card": "art/t98-card.webp", "side": "art/t98-side.webp", "thumb": "art/t98-thumb.webp"}, "t99": {"top": "art/t99-top.webp", "card": "art/t99-card.webp", "side": "art/t99-side.webp", "thumb": "art/t99-thumb.webp"}, "t100": {"top": "art/t100-top.webp", "card": "art/t100-card.webp", "side": "art/t100-side.webp", "thumb": "art/t100-thumb.webp"}};window.ASSETS={"clip_attack": "art/clip_attack.mp3", "clip_champion": "art/clip_champion.mp3", "clip_champion2": "art/clip_champion2.mp3", "clip_champion3": "art/clip_champion3.mp3", "clip_incoming": "art/clip_incoming.mp3", "clip_lose": "art/clip_lose.mp3", "clip_oneminute": "art/clip_oneminute.mp3", "clip_reveal": "art/clip_reveal.mp3", "clip_rollout": "art/clip_rollout.mp3", "clip_timelose": "art/clip_timelose.mp3", "clip_victory": "art/clip_victory.mp3", "clip_win": "art/clip_win.mp3", "fx_b_t01": "art/fx_b_t01.webp", "fx_b_t02": "art/fx_b_t02.webp", "fx_b_t03": "art/fx_b_t03.webp", "fx_b_t04": "art/fx_b_t04.webp", "fx_b_t05": "art/fx_b_t05.webp", "fx_b_t06": "art/fx_b_t06.webp", "fx_b_t07": "art/fx_b_t07.webp", "fx_b_t08": "art/fx_b_t08.webp", "fx_b_t09": "art/fx_b_t09.webp", "fx_b_t10": "art/fx_b_t10.webp", "fx_b_t100": "art/fx_b_t100.webp", "fx_b_t11": "art/fx_b_t11.webp", "fx_b_t12": "art/fx_b_t12.webp", "fx_b_t13": "art/fx_b_t13.webp", "fx_b_t14": "art/fx_b_t14.webp", "fx_b_t15": "art/fx_b_t15.webp", "fx_b_t16": "art/fx_b_t16.webp", "fx_b_t17": "art/fx_b_t17.webp", "fx_b_t18": "art/fx_b_t18.webp", "fx_b_t19": "art/fx_b_t19.webp", "fx_b_t20": "art/fx_b_t20.webp", "fx_b_t21": "art/fx_b_t21.webp", "fx_b_t22": "art/fx_b_t22.webp", "fx_b_t23": "art/fx_b_t23.webp", "fx_b_t24": "art/fx_b_t24.webp", "fx_b_t25": "art/fx_b_t25.webp", "fx_b_t26": "art/fx_b_t26.webp", "fx_b_t27": "art/fx_b_t27.webp", "fx_b_t28": "art/fx_b_t28.webp", "fx_b_t29": "art/fx_b_t29.webp", "fx_b_t30": "art/fx_b_t30.webp", "fx_b_t31": "art/fx_b_t31.webp", "fx_b_t32": "art/fx_b_t32.webp", "fx_b_t33": "art/fx_b_t33.webp", "fx_b_t34": "art/fx_b_t34.webp", "fx_b_t35": "art/fx_b_t35.webp", "fx_b_t36": "art/fx_b_t36.webp", "fx_b_t37": "art/fx_b_t37.webp", "fx_b_t38": "art/fx_b_t38.webp", "fx_b_t39": "art/fx_b_t39.webp", "fx_b_t40": "art/fx_b_t40.webp", "fx_b_t41": "art/fx_b_t41.webp", "fx_b_t42": "art/fx_b_t42.webp", "fx_b_t43": "art/fx_b_t43.webp", "fx_b_t44": "art/fx_b_t44.webp", "fx_b_t45": "art/fx_b_t45.webp", "fx_b_t46": "art/fx_b_t46.webp", "fx_b_t47": "art/fx_b_t47.webp", "fx_b_t48": "art/fx_b_t48.webp", "fx_b_t49": "art/fx_b_t49.webp", "fx_b_t50": "art/fx_b_t50.webp", "fx_b_t51": "art/fx_b_t51.webp", "fx_b_t52": "art/fx_b_t52.webp", "fx_b_t53": "art/fx_b_t53.webp", "fx_b_t54": "art/fx_b_t54.webp", "fx_b_t55": "art/fx_b_t55.webp", "fx_b_t56": "art/fx_b_t56.webp", "fx_b_t57": "art/fx_b_t57.webp", "fx_b_t58": "art/fx_b_t58.webp", "fx_b_t59": "art/fx_b_t59.webp", "fx_b_t60": "art/fx_b_t60.webp", "fx_b_t61": "art/fx_b_t61.webp", "fx_b_t62": "art/fx_b_t62.webp", "fx_b_t63": "art/fx_b_t63.webp", "fx_b_t64": "art/fx_b_t64.webp", "fx_b_t65": "art/fx_b_t65.webp", "fx_b_t66": "art/fx_b_t66.webp", "fx_b_t67": "art/fx_b_t67.webp", "fx_b_t68": "art/fx_b_t68.webp", "fx_b_t69": "art/fx_b_t69.webp", "fx_b_t70": "art/fx_b_t70.webp", "fx_b_t71": "art/fx_b_t71.webp", "fx_b_t72": "art/fx_b_t72.webp", "fx_b_t73": "art/fx_b_t73.webp", "fx_b_t74": "art/fx_b_t74.webp", "fx_b_t75": "art/fx_b_t75.webp", "fx_b_t76": "art/fx_b_t76.webp", "fx_b_t77": "art/fx_b_t77.webp", "fx_b_t78": "art/fx_b_t78.webp", "fx_b_t79": "art/fx_b_t79.webp", "fx_b_t80": "art/fx_b_t80.webp", "fx_b_t81": "art/fx_b_t81.webp", "fx_b_t82": "art/fx_b_t82.webp", "fx_b_t83": "art/fx_b_t83.webp", "fx_b_t84": "art/fx_b_t84.webp", "fx_b_t85": "art/fx_b_t85.webp", "fx_b_t86": "art/fx_b_t86.webp", "fx_b_t87": "art/fx_b_t87.webp", "fx_b_t88": "art/fx_b_t88.webp", "fx_b_t89": "art/fx_b_t89.webp", "fx_b_t90": "art/fx_b_t90.webp", "fx_b_t91": "art/fx_b_t91.webp", "fx_b_t92": "art/fx_b_t92.webp", "fx_b_t93": "art/fx_b_t93.webp", "fx_b_t94": "art/fx_b_t94.webp", "fx_b_t95": "art/fx_b_t95.webp", "fx_b_t96": "art/fx_b_t96.webp", "fx_b_t97": "art/fx_b_t97.webp", "fx_b_t98": "art/fx_b_t98.webp", "fx_b_t99": "art/fx_b_t99.webp", "fx_p_t01": "art/fx_p_t01.webp", "fx_p_t02": "art/fx_p_t02.webp", "fx_p_t03": "art/fx_p_t03.webp", "fx_p_t04": "art/fx_p_t04.webp", "fx_p_t05": "art/fx_p_t05.webp", "fx_p_t06": "art/fx_p_t06.webp", "fx_p_t07": "art/fx_p_t07.webp", "fx_p_t08": "art/fx_p_t08.webp", "fx_p_t09": "art/fx_p_t09.webp", "fx_p_t10": "art/fx_p_t10.webp", "fx_p_t100": "art/fx_p_t100.webp", "fx_p_t11": "art/fx_p_t11.webp", "fx_p_t12": "art/fx_p_t12.webp", "fx_p_t13": "art/fx_p_t13.webp", "fx_p_t14": "art/fx_p_t14.webp", "fx_p_t15": "art/fx_p_t15.webp", "fx_p_t16": "art/fx_p_t16.webp", "fx_p_t17": "art/fx_p_t17.webp", "fx_p_t18": "art/fx_p_t18.webp", "fx_p_t19": "art/fx_p_t19.webp", "fx_p_t20": "art/fx_p_t20.webp", "fx_p_t21": "art/fx_p_t21.webp", "fx_p_t22": "art/fx_p_t22.webp", "fx_p_t23": "art/fx_p_t23.webp", "fx_p_t24": "art/fx_p_t24.webp", "fx_p_t25": "art/fx_p_t25.webp", "fx_p_t26": "art/fx_p_t26.webp", "fx_p_t27": "art/fx_p_t27.webp", "fx_p_t28": "art/fx_p_t28.webp", "fx_p_t29": "art/fx_p_t29.webp", "fx_p_t30": "art/fx_p_t30.webp", "fx_p_t31": "art/fx_p_t31.webp", "fx_p_t32": "art/fx_p_t32.webp", "fx_p_t33": "art/fx_p_t33.webp", "fx_p_t34": "art/fx_p_t34.webp", "fx_p_t35": "art/fx_p_t35.webp", "fx_p_t36": "art/fx_p_t36.webp", "fx_p_t37": "art/fx_p_t37.webp", "fx_p_t38": "art/fx_p_t38.webp", "fx_p_t39": "art/fx_p_t39.webp", "fx_p_t40": "art/fx_p_t40.webp", "fx_p_t41": "art/fx_p_t41.webp", "fx_p_t42": "art/fx_p_t42.webp", "fx_p_t43": "art/fx_p_t43.webp", "fx_p_t44": "art/fx_p_t44.webp", "fx_p_t45": "art/fx_p_t45.webp", "fx_p_t46": "art/fx_p_t46.webp", "fx_p_t47": "art/fx_p_t47.webp", "fx_p_t48": "art/fx_p_t48.webp", "fx_p_t49": "art/fx_p_t49.webp", "fx_p_t50": "art/fx_p_t50.webp", "fx_p_t51": "art/fx_p_t51.webp", "fx_p_t52": "art/fx_p_t52.webp", "fx_p_t53": "art/fx_p_t53.webp", "fx_p_t54": "art/fx_p_t54.webp", "fx_p_t55": "art/fx_p_t55.webp", "fx_p_t56": "art/fx_p_t56.webp", "fx_p_t57": "art/fx_p_t57.webp", "fx_p_t58": "art/fx_p_t58.webp", "fx_p_t59": "art/fx_p_t59.webp", "fx_p_t60": "art/fx_p_t60.webp", "fx_p_t61": "art/fx_p_t61.webp", "fx_p_t62": "art/fx_p_t62.webp", "fx_p_t63": "art/fx_p_t63.webp", "fx_p_t64": "art/fx_p_t64.webp", "fx_p_t65": "art/fx_p_t65.webp", "fx_p_t66": "art/fx_p_t66.webp", "fx_p_t67": "art/fx_p_t67.webp", "fx_p_t68": "art/fx_p_t68.webp", "fx_p_t69": "art/fx_p_t69.webp", "fx_p_t70": "art/fx_p_t70.webp", "fx_p_t71": "art/fx_p_t71.webp", "fx_p_t72": "art/fx_p_t72.webp", "fx_p_t73": "art/fx_p_t73.webp", "fx_p_t74": "art/fx_p_t74.webp", "fx_p_t75": "art/fx_p_t75.webp", "fx_p_t76": "art/fx_p_t76.webp", "fx_p_t77": "art/fx_p_t77.webp", "fx_p_t78": "art/fx_p_t78.webp", "fx_p_t79": "art/fx_p_t79.webp", "fx_p_t80": "art/fx_p_t80.webp", "fx_p_t81": "art/fx_p_t81.webp", "fx_p_t82": "art/fx_p_t82.webp", "fx_p_t83": "art/fx_p_t83.webp", "fx_p_t84": "art/fx_p_t84.webp", "fx_p_t85": "art/fx_p_t85.webp", "fx_p_t86": "art/fx_p_t86.webp", "fx_p_t87": "art/fx_p_t87.webp", "fx_p_t88": "art/fx_p_t88.webp", "fx_p_t89": "art/fx_p_t89.webp", "fx_p_t90": "art/fx_p_t90.webp", "fx_p_t91": "art/fx_p_t91.webp", "fx_p_t92": "art/fx_p_t92.webp", "fx_p_t93": "art/fx_p_t93.webp", "fx_p_t94": "art/fx_p_t94.webp", "fx_p_t95": "art/fx_p_t95.webp", "fx_p_t96": "art/fx_p_t96.webp", "fx_p_t97": "art/fx_p_t97.webp", "fx_p_t98": "art/fx_p_t98.webp", "fx_p_t99": "art/fx_p_t99.webp", "home": "art/home.webp", "homehero": "art/homehero.webp", "homelogo": "art/homelogo.webp", "incoming_anim": "art/incoming_anim.webp", "up_air1": "art/up_air1.webp", "up_air2": "art/up_air2.webp", "up_air3": "art/up_air3.webp", "up_calls": "art/up_calls.webp", "up_dur": "art/up_dur.webp", "up_hp": "art/up_hp.webp", "up_invis": "art/up_invis.webp", "up_mine": "art/up_mine.webp", "up_pow": "art/up_pow.webp", "up_resp": "art/up_resp.webp", "up_spd": "art/up_spd.webp", "up_star": "art/up_star.webp", "worldmap": "art/worldmap.webp", "worldmap2": "art/worldmap2.webp", "worldmap3": "art/worldmap3.webp"};window.WORLDMAP=ASSETS.worldmap;</script>
 <script>
 (()=>{
 'use strict';
@@ -445,13 +497,15 @@ const E=0, BR=1, ST=2, WA=3, BU=4, SH=5, BASE=9;
 const DX=[0,1,0,-1], DY=[-1,0,1,0];
 const TEAM_COL=['#22d3ee','#ff3b5c'];
 const TEAM_NAME=['BLUE','RED'];
+// Challenge: the player's own team can carry a custom name (Settings is per device; other Wi-Fi players see BLUE/RED)
+const teamLabel=tm=>tm===0&&G&&G.cfg.mode==='mp'&&save.teamName?save.teamName:TEAM_NAME[tm];
 const $=id=>document.getElementById(id);
 
 // ================= SAVE =================
 let save={cleared:0,stars:{},sound:true,ai:'veteran',inv:{air:0,mine:0}};
 try{const s=JSON.parse(localStorage.getItem('tankcity_v1'));if(s)save=Object.assign(save,s);}catch(e){}
 save.coins=save.coins||0;save.diamonds=save.diamonds||0;if(!save.gift0){save.gift0=1;save.coins+=100;save.diamonds+=5;} // welcome gift: 100 coins + 5 diamonds
-if(!save.aiSet){save.ai='veteran';} /* Veteran is the default bot level until the player picks one */
+if(!save.aiSet){save.ai='elite';} /* Elite is the default bot level until the player picks one */
 save.name=save.name||'Commander';save.avatar=save.avatar||'t01';save.tup=save.tup||{}; // every upgrade belongs to one tank: save.tup[tankId][key]=level
 function persist(){try{localStorage.setItem('tankcity_v1',JSON.stringify(save));}catch(e){}}
 
@@ -676,6 +730,47 @@ const MP_MAPS=[
 ['Twin Lakes',[
 '.............','..GG....BB...','..GG.WWWBB...','.....WWW.....','.BB..WWW..S..','.BB.......S..','.....BBGG....',
 '.....BBGG....','.BB.......S..','.BB..WWW..S..','.....WWW.....','..GG.WWWBB...','..GG....BB...','.............']],
+// ---- 20 more arenas (Dec 2026)
+['Canyon',[
+'.............','.SSS....SSS..','.....BB......','.B...BB...B..','.B.SSSSSS.B..','.B........B..','...GG...GG...','...GG...GG...','.B........B..','.B.SSSSSS.B..','.B...BB...B..','.....BB......','.SSS....SSS..','.............']],
+['Crossfire',[
+'.............','.B.B.B.B.B.B.','.............','..S.......S..','..S.BBBBB.S..','..S.B...B....','....B.G.B....','....B.G.B....','..S.B...B....','..S.BBBBB.S..','..S.......S..','.............','.B.B.B.B.B.B.','.............']],
+['Delta',[
+'.............','..WW....WW...','..WW.BB.WW...','.....BB......','.BB.......WW.','.BB..SS...WW.','.....SS......','.....SS......','.BB..SS...WW.','.BB.......WW.','.....BB......','..WW.BB.WW...','..WW....WW...','.............']],
+['Forest Run',[
+'..GGG...GGG..','..GGG.B.GGG..','......B......','.GG.BBBBB.GG.','.GG.......GG.','....GG.GG....','.B..GG.GG..B.','.B..GG.GG..B.','....GG.GG....','.GG.......GG.','.GG.BBBBB.GG.','......B......','..GGG.B.GGG..','..GGG...GGG..']],
+['Bunkers',[
+'.............','.BBB..BBB....','.B.B..B.B..S.','...........S.','..BBB..BBB...','..B.B..B.B...','.............','.............','..B.B..B.B...','..BBB..BBB...','...........S.','.B.B..B.B..S.','.BBB..BBB....','.............']],
+['Moat',[
+'.............','....WWWWW....','....W...W....','..B.W.S.W.B..','..B.......B..','..B.BBBBB.B..','.............','.............','..B.BBBBB.B..','..B.......B..','..B.W.S.W.B..','....W...W....','....WWWWW....','.............']],
+['Pillars',[
+'.............','..S..S..S..S.','.............','.B..B..B..B..','.............','..S..S..S..S.','.............','.............','..S..S..S..S.','.............','.B..B..B..B..','.............','..S..S..S..S.','.............']],
+['Labyrinth',[
+'.............','.BBBBB.BBBBB.','.B.........B.','.B.BBB.BBB.B.','.....B.B.....','.SSS.B.B.SSS.','.............','.............','.SSS.B.B.SSS.','.....B.B.....','.B.BBB.BBB.B.','.B.........B.','.BBBBB.BBBBB.','.............']],
+['Oasis',[
+'.............','.GG.......GG.','.GG..WWW..GG.','....WWWWW....','..B.WWWWW.B..','..B..WWW..B..','.............','.............','..B..WWW..B..','..B.WWWWW.B..','....WWWWW....','.GG..WWW..GG.','.GG.......GG.','.............']],
+['Railway',[
+'.............','.SSSSSS.SSSS.','.............','.BBBBBB.BBBB.','.............','.GGGGGG.GGGG.','.............','.............','.GGGGGG.GGGG.','.............','.BBBBBB.BBBB.','.............','.SSSSSS.SSSS.','.............']],
+['Swamp',[
+'...WW...WW...','.G.WW.G.WW.G.','.G....G....G.','...BB...BB...','.W.BB.W.BB.W.','.W....W....W.','.....GGG.....','.....GGG.....','.W....W....W.','.W.BB.W.BB.W.','...BB...BB...','.G....G....G.','.G.WW.G.WW.G.','...WW...WW...']],
+['Citadel',[
+'.............','.......BBBB..','.......B..B..','..SS...B..B..','..SS.......S.','......BBB..S.','......B......','......B......','......BBB..S.','..SS.......S.','..SS...B..B..','.......B..B..','.......BBBB..','.............']],
+['Spiral',[
+'.............','.BBBBBBBB....','........B....','.SSSSS..B.BB.','.S...S..B..B.','.S.B.S.....B.','...B....BBBB.','...B....BBBB.','.S.B.S.....B.','.S...S..B..B.','.SSSSS..B.BB.','........B....','.BBBBBBBB....','.............']],
+['Archipelago',[
+'.............','.WW...WW...W.','.WW.B.WW.B.W.','.....B...B...','...WW...WW...','.B.WW.B.WW.B.','.............','.............','.B.WW.B.WW.B.','...WW...WW...','.....B...B...','.WW.B.WW.B.W.','.WW...WW...W.','.............']],
+['Gauntlet',[
+'.............','.SSSSSSSSSS..','.............','..BB..BB..BB.','..BB..BB..BB.','.............','.GG..GG..GG..','.GG..GG..GG..','.............','..BB..BB..BB.','..BB..BB..BB.','.............','.SSSSSSSSSS..','.............']],
+['Fork',[
+'.............','......B......','.....BBB.....','.B..BB.BB..B.','.B.BB...BB.B.','...B.....B...','.............','.............','...B.....B...','.B.BB...BB.B.','.B..BB.BB..B.','.....BBB.....','......B......','.............']],
+['Hedgerow',[
+'.............','.GGGGG.GGGGG.','.............','..BBB.S.BBB..','.............','.GGGGG.GGGGG.','.............','.............','.GGGGG.GGGGG.','.............','..BBB.S.BBB..','.............','.GGGGG.GGGGG.','.............']],
+['Quarry',[
+'.............','..SS..BB..SS.','..SS..BB..SS.','.............','.BB..SS..BB..','.BB..SS..BB..','.............','.............','.BB..SS..BB..','.BB..SS..BB..','.............','..SS..BB..SS.','..SS..BB..SS.','.............']],
+['Twin Towers',[
+'.............','..BBB...BBB..','..BSB...BSB..','..BBB...BBB..','.............','....GG.GG....','....GG.GG....','....GG.GG....','....GG.GG....','.............','..BBB...BBB..','..BSB...BSB..','..BBB...BBB..','.............']],
+['Last Stand',[
+'.............','.S.S.S.......','.......BB.WW.','.B.B...BB.WW.','.B.B.........','.......SS.GG.','.......SS.GG.','.......SS.GG.','.......SS.GG.','.B.B.........','.B.B...BB.WW.','.......BB.WW.','.S.S.S.......','.............']],
 ];
 const CH={'.':E,'B':BR,'S':ST,'W':WA,'G':BU};
 
@@ -824,10 +919,10 @@ function playMusic(k){
 addEventListener('pointerdown',()=>{if(musicEl&&musicEl.paused&&save.music!==false&&!document.hidden)playMusic();}); // browsers only start audio after a tap
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(musicEl)musicEl.pause();}else playMusic();});
 // INCOMING!!! warning: first 3 seconds of the tactical-nuke clip (falls back to the synth siren)
-const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3'),champion2:new Audio('music/v_champion2.mp3'),champion3:new Audio('music/v_champion3.mp3'),oneminute:new Audio('music/v_oneminute.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
+const CLIPS={incoming:new Audio('music/incoming.mp3'),rollout:new Audio('music/roundstart.mp3'),reveal:new Audio('music/v_reveal.mp3'),win:new Audio('music/v_win.mp3'),attack:new Audio('music/v_attack.mp3'),lose:new Audio('music/v_lose.mp3'),timelose:new Audio('music/v_timelose.mp3'),champion:new Audio('music/v_champion.mp3'),champion2:new Audio('music/v_champion2.mp3'),champion3:new Audio('music/v_champion3.mp3'),oneminute:new Audio('music/v_oneminute.mp3'),victory:new Audio('music/v_victory.mp3')}; // <audio> fallback uses the real files (data: audio can be blocked by the page's security policy)for(const k in CLIPS)CLIPS[k].preload='auto';
 // clips are also decoded into WebAudio: an <audio> element started from game code (not from a tap) is blocked on phones,
 // but the WebAudio context, once unlocked by a tap, can play any time (bot airstrikes, end of the intro, ...)
-const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion,champion2:ASSETS.clip_champion2,champion3:ASSETS.clip_champion3,oneminute:ASSETS.clip_oneminute};
+const CLIPBUF={},CLIPURL={incoming:ASSETS.clip_incoming,rollout:ASSETS.clip_rollout,reveal:ASSETS.clip_reveal,win:ASSETS.clip_win,attack:ASSETS.clip_attack,lose:ASSETS.clip_lose,timelose:ASSETS.clip_timelose,champion:ASSETS.clip_champion,champion2:ASSETS.clip_champion2,champion3:ASSETS.clip_champion3,oneminute:ASSETS.clip_oneminute,victory:ASSETS.clip_victory};
 function loadClips(){if(!AC)return;for(const k in CLIPURL){if(CLIPBUF[k])continue;CLIPBUF[k]=1;
   fetch(CLIPURL[k]).then(response=>{
     if(!response.ok)throw Error('Audio unavailable');
@@ -1101,6 +1196,13 @@ function updateFx(dt){
 }
 // energy bubble soaks damage first, recharges after 6s without hits.
 // 5+ hits within 6s puts that team's AI into defensive mode until 3s after the last hit.
+// 🛡 a base can't be damaged while one of its own tanks is near it (inside one screen, 9x9 tiles): kill the defenders first
+const GUARD_R=4.5;
+const guardsOf=tm=>{const b=G.bases[tm];return G.tanks.filter(o=>o.alive&&o.team===tm&&Math.abs(o.x-b.cx)<=GUARD_R&&Math.abs(o.y-b.cy)<=GUARD_R);};
+const baseGuarded=tm=>G.revealed&&guardsOf(tm).length>0;
+function guardedHit(b){ // shot bounced off the guard shield
+  sfx('steel');const o=b.owner;
+  if(o&&o.isPlayer&&!(G.guardNoteT>G.time)){G.guardNoteT=G.time+3;toastGame('🛡 Kill nearby enemy tanks first!','C');}}
 function hitBase(bs,dmg){
   bs.hp=Math.max(0,bs.hp-dmg);bs.flash=.2; // no bubble, no healing (never below 0)
   if(bs.team===0){G.alert=.9;if(!G.over&&!(G.attackVoiceT>G.time)){G.attackVoiceT=G.time+15;playClip('attack');}} // voice warning, max once per 15 s
@@ -1137,7 +1239,7 @@ function updateBullets(dt){
         if(v===BR){hitBrick(cc,rr,b.brick);hitWall=true;sfx('brick');}
         else if(v===ST){if(b.steel){hitBrick(cc,rr,1);}else sfx('steel');hitWall=true;}
         else if(v===SH){sfx('steel');hitWall=true;G.shieldHit.push({c:cc,r:rr,t:.25});}
-        else if(v===BASE){const bt=baseTeamAt(cc);hitWall=true;if(bt!==b.team){const bs=G.bases[bt];if(b.owner)b.owner.baseDmg=(b.owner.baseDmg||0)+Math.min(Math.max(0,bs.hp),b.dmg*.4);hitBase(bs,b.dmg*.4);G.shake=.25;boom(b.x,b.y,.6);if(bs.hp<=0&&!G.over){bs.hp=0;bs.sh=0;startBaseBoom(bt);endGame(1-bt,'base');}}}
+        else if(v===BASE){const bt=baseTeamAt(cc);hitWall=true;if(bt!==b.team&&baseGuarded(bt)){guardedHit(b);}else if(bt!==b.team){const bs=G.bases[bt];if(b.owner)b.owner.baseDmg=(b.owner.baseDmg||0)+Math.min(Math.max(0,bs.hp),b.dmg*.4);hitBase(bs,b.dmg*.4);G.shake=.25;boom(b.x,b.y,.6);if(bs.hp<=0&&!G.over){bs.hp=0;bs.sh=0;startBaseBoom(bt);endGame(1-bt,'base');}}}
       }
       if(hitWall){b.dead=1;if(b.splash)explodeSplash(b,b.x,b.y);else if(b.kind!=='flame')boom(b.x,b.y,.3);break;}
       for(const o of G.tanks){if(!o.alive||o.team===b.team)continue;
@@ -1269,7 +1371,7 @@ function updateMines(dt){
   G.mines=G.mines.filter(m=>!m.dead);
 }
 function drawMines(){
-  for(const m of G.mines){if(m.team!==0)continue; // enemy mines stay invisible
+  for(const m of G.mines){if(m.team!==0&&m.arm<=-.2)continue; // a new mine shows to everyone for 1 s after it is dropped (arm starts at .8), then enemy mines go invisible
     const x=m.x*T,y=m.y*T,r=T*.24;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(x-T*.04,y+T*.03,r,0,6.3);ctx.fill();
     ctx.fillStyle='#374151';ctx.beginPath();ctx.arc(x,y,r,0,6.3);ctx.fill();ctx.strokeStyle='#9ca3af';ctx.lineWidth=Math.max(1,T*.04);ctx.stroke();
     for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.fillStyle='#4b5563';ctx.fillRect(x+Math.cos(a)*r-T*.03,y+Math.sin(a)*r-T*.03,T*.06,T*.06);}
@@ -1366,13 +1468,14 @@ function botUpdate(t,dt){
     for(let k=0;k<20;k++){const c=t.team?3+Math.floor(Math.random()*(HALF-3)):COLS-1-(3+Math.floor(Math.random()*(HALF-3))),r=Math.floor(Math.random()*ROWS);if(G.m.g[idx(c,r)]===E){ai.wp=[c,r];break;}}}
   const enemyBase=G.revealed?baseTiles(1-t.team):[ai.wp||[HALF,10]];
   const ebx=G.revealed?BX(1-t.team):-99,eby=G.revealed?BYt(1-t.team):-99;
+  const eGuard=baseGuarded(1-t.team); // enemy base shielded by a nearby defender: go for the defenders, not the base
   // 1) shoot at aligned enemies
   const detect=3.5+ai.skill*2+(t.w.kind==='rail'?2:0);
   let seen=false;ai.ignoreT=(ai.ignoreT||0)-dt;
   if(ai.ignoreT<=0)for(const o of foes){
     const dd=Math.hypot(o.x-t.x,o.y-t.y);
     if(dd>(o.def.stealth?3:detect)||dd>t.w.range+.5)continue;
-    if(roleOf(t)==='base'&&dd>3.2)continue;
+    if(roleOf(t)==='base'&&dd>3.2&&!eGuard)continue;
     let dir=-1;const al=ai.tgt===o&&ai.aimHold>0?.6:.4; // keep aiming a moment at the same target (no shaking on the edge of the line)
     if(Math.abs(o.y-t.y)<al)dir=o.x>t.x?1:3;else if(Math.abs(o.x-t.x)<al)dir=o.y>t.y?2:0;
     if(dir<0)continue;
@@ -1385,7 +1488,7 @@ function botUpdate(t,dt){
   }
   if(!seen){ai.seeT=0;ai.need=.25+(1-ai.skill)*(.6+.4*Math.random());}
   // 2) shoot at enemy base if aligned
-  {if(Math.abs(t.y-eby)<1.0&&Math.abs(t.x-ebx)<9&&lineClear(t.x,t.y,ebx+(ebx>t.x?-.5:1.5),t.y,t.w.steel)>=0&&lineClear(t.x,t.y,ebx+(ebx>t.x?-.5:1.5),t.y,t.w.steel)<=2){t.dir=ebx>t.x?1:3;t.wantFire=true;return;}}
+  if(!eGuard){if(Math.abs(t.y-eby)<1.0&&Math.abs(t.x-ebx)<9&&lineClear(t.x,t.y,ebx+(ebx>t.x?-.5:1.5),t.y,t.w.steel)>=0&&lineClear(t.x,t.y,ebx+(ebx>t.x?-.5:1.5),t.y,t.w.steel)<=2){t.dir=ebx>t.x?1:3;t.wantFire=true;return;}}
   // stuck / wander
   if(ai.wander>0){ai.wander-=dt;t.wantDir=ai.wdir;if(Math.random()<.04)t.wantFire=true;return;}
   // 3) plan
@@ -1402,7 +1505,7 @@ function botUpdate(t,dt){
     for(const job of PRIO[myRole]){
       if(job==='def'&&threats.length){goals=[[Math.floor(threats[0].x),Math.floor(threats[0].y)]];break;}
       if(job==='kill'&&known.length){goals=[[Math.floor(known[0].x),Math.floor(known[0].y)]];break;}
-      if(job==='base'){goals=enemyBase;break;}
+      if(job==='base'){if(eGuard){const gs=guardsOf(1-t.team).sort((a,b)=>dist(a,t.x,t.y)-dist(b,t.x,t.y));goals=[[Math.floor(gs[0].x),Math.floor(gs[0].y)]];}else goals=enemyBase;break;}
     }
     if(ai.elite&&(goals===enemyBase||ai.lowHp)){ // Elite detours for a close power-up (repair first when hurt)
       const full=k=>(k==='air'&&t.air>=capOf(t,'calls'))||(k==='invis'&&(t.invis||0)>=capOf(t,'invis'))||(k==='mine'&&t.mines>=capOf(t,'mine'))||(k==='star'&&t.stars>=capOf(t,'star'))||(k==='fort'&&!G.revealed)||(k==='homefix'&&(!G.revealed||G.bases[t.team].hp>=G.bases[t.team].max*.9));
@@ -1424,7 +1527,7 @@ function botUpdate(t,dt){
       if(hx>=0&&vy>=0&&(ai.lastDir===hx||ai.lastDir===vy))dir=ai.lastDir;}
     ai.lastDir=dir;
     const adjacent=Math.abs(ddx)+Math.abs(ddy)<1.25;
-    if(adjacent&&(v===BR||(v===ST&&t.w.steel)||(v===BASE&&baseTeamAt(nc)!==t.team))){t.dir=dir;t.wantFire=true;return;}
+    if(adjacent&&(v===BR||(v===ST&&t.w.steel)||(v===BASE&&baseTeamAt(nc)!==t.team&&!eGuard))){t.dir=dir;t.wantFire=true;return;}
     if(v===BASE){ai.path=[];break;}
     t.wantDir=dir;break;
   }
@@ -1700,6 +1803,15 @@ function zap(x1,y1,x2,y2,a){ // jagged lightning line
   ctx.restore();
 }
 const roleCol=t=>t.isPlayer?'#facc15':t.team?'#ff3b5c':'#22d3ee';
+function drawElecShield(x,y,R,big){const pulse=.5+.5*Math.sin(G.time*18);ctx.save();
+    const g=ctx.createRadialGradient(x,y,R*.4,x,y,R*1.25);g.addColorStop(0,'rgba(59,130,246,0)');g.addColorStop(.7,`rgba(59,130,246,${(big?.35:.22)+.12*pulse})`);g.addColorStop(1,'rgba(147,197,253,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R*1.25,0,6.3);ctx.fill();
+    ctx.shadowColor='#3b82f6';ctx.shadowBlur=big?22:14;ctx.strokeStyle=`rgba(191,219,254,${.55+.35*pulse})`;ctx.lineWidth=Math.max(2,T*(big?.07:.05));ctx.beginPath();ctx.arc(x,y,R,0,6.3);ctx.stroke();
+    for(let k=0;k<(big?7:5);k++){const a0=Math.random()*6.28,len=.7+Math.random()*1.3;ctx.strokeStyle=k%2?'#ffffff':'#60a5fa';ctx.lineWidth=Math.max(1.5,T*(big?.06:.045));ctx.beginPath();
+      for(let i=0;i<=8;i++){const a=a0+len*i/8,rr=R+(Math.random()-.5)*T*.22;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.stroke();}
+    for(let k=0;k<(big?3:1);k++)if(Math.random()<.6){const a=Math.random()*6.28;ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);
+      ctx.lineTo(x+Math.cos(a)*(R+T*.3)+(Math.random()-.5)*T*.25,y+Math.sin(a)*(R+T*.3)+(Math.random()-.5)*T*.25);ctx.stroke();}
+    ctx.restore();}
 function drawTank(t){
   const x=t.x*T,y=t.y*T,s=T*1.3;
   ctx.save();ctx.translate(x,y);
@@ -1715,16 +1827,7 @@ function drawTank(t){
   const im=battleImage(SPRITES[t.def.id].top);if(fxOk(im)){ctx.shadowColor=rc;ctx.shadowBlur=lowGraphics?0:T*.35;const S=s*(im.naturalWidth>128?im.naturalWidth/128:1);ctx.drawImage(im,-S/2,-S/2,S,S);ctx.shadowBlur=0;} /* tanks 51-100: bigger canvas so the hull matches the others */
   if(t.flash>0&&fxOk(im)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6;ctx.drawImage(im,-s/2,-s/2,s,s);}
   ctx.restore();
-  if(t.shieldT>0){ // glowing blue electric shield (stronger when it comes from the power-up)
-    const big=t.bigShield>0,R=T*(big?.74:.66),pulse=.5+.5*Math.sin(G.time*18);ctx.save();
-    const g=ctx.createRadialGradient(x,y,R*.4,x,y,R*1.25);g.addColorStop(0,'rgba(59,130,246,0)');g.addColorStop(.7,`rgba(59,130,246,${(big?.35:.22)+.12*pulse})`);g.addColorStop(1,'rgba(147,197,253,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R*1.25,0,6.3);ctx.fill();
-    ctx.shadowColor='#3b82f6';ctx.shadowBlur=big?22:14;ctx.strokeStyle=`rgba(191,219,254,${.55+.35*pulse})`;ctx.lineWidth=Math.max(2,T*(big?.07:.05));ctx.beginPath();ctx.arc(x,y,R,0,6.3);ctx.stroke();
-    for(let k=0;k<(big?7:5);k++){const a0=Math.random()*6.28,len=.7+Math.random()*1.3;ctx.strokeStyle=k%2?'#ffffff':'#60a5fa';ctx.lineWidth=Math.max(1.5,T*(big?.06:.045));ctx.beginPath();
-      for(let i=0;i<=8;i++){const a=a0+len*i/8,rr=R+(Math.random()-.5)*T*.22;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}ctx.stroke();}
-    for(let k=0;k<(big?3:1);k++)if(Math.random()<.6){const a=Math.random()*6.28;ctx.strokeStyle='#e0f2fe';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R);
-      ctx.lineTo(x+Math.cos(a)*(R+T*.3)+(Math.random()-.5)*T*.25,y+Math.sin(a)*(R+T*.3)+(Math.random()-.5)*T*.25);ctx.stroke();}
-    ctx.restore();}
+  if(t.shieldT>0){const big=t.bigShield>0;drawElecShield(x,y,T*(big?.74:.66),big);} // glowing blue electric shield (stronger when it comes from the power-up)
   if(isCharging(t)){ctx.save();ctx.strokeStyle=`rgba(239,68,68,${.55+.4*Math.sin(G.time*18)})`;ctx.lineWidth=Math.max(2,T*.07);ctx.setLineDash([T*.1,T*.07]);ctx.beginPath();ctx.arc(x,y,T*.7,0,6.3);ctx.stroke();ctx.restore();}
   if(t.frozenT>0){ctx.fillStyle='rgba(148,163,184,.5)';ctx.beginPath();ctx.arc(x,y,T*.55,0,6.3);ctx.fill();ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);}
   if(t.stunT>0){ctx.strokeStyle='#bae6fd';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<6;i++){ctx.lineTo(x+(Math.random()-.5)*T,y+(Math.random()-.5)*T);}ctx.stroke();}
@@ -1865,6 +1968,7 @@ function render(){
   ctx.drawImage(G.layer,0,0,T*COLS,T*ROWS);
   drawWater();
   drawBase(0);drawBase(1);
+  if(G.revealed&&!G.over)for(let tm=0;tm<2;tm++)if(G.bases[tm].hp>0&&baseGuarded(tm))drawElecShield(G.bases[tm].cx*T,G.bases[tm].cy*T,T*1.5,true); // 🛡 a defender is near: base can't be hurt
   if(G.revealed)for(const bs of G.bases){if(bs.sh<=0)continue;const cx=bs.cx*T,cy=bs.cy*T,R=T*1.45;const k=bs.sh/bs.shMax;
     const g=ctx.createRadialGradient(cx,cy,R*.55,cx,cy,R);const col=bs.team?'255,120,150':'120,210,255';
     g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.75,`rgba(${col},${.2+.2*k+bs.flash})`);g.addColorStop(1,`rgba(255,255,255,${.35+.3*k+bs.flash*2})`);
@@ -2037,8 +2141,8 @@ function updateHud(){
     H._p=portrait;
     for(const tm of [0,1])$('hpl'+tm).innerHTML=G.tanks.map((t,i)=>t.team!==tm?'':`<i class="pc" id="pc${i}" style="border-color:${TEAM_COL[tm]}"><img src="${SPRITES[t.def.id].top}" alt=""><b id="pb${i}"></b><s class="php"><u id="ph${i}"></u></s></i>`).join('');
     }
-  $('hs0').innerHTML=`<span style="color:${TEAM_COL[0]}">BLUE ${bar(0)} 💀${kills(0)}</span>`;$('hmid').textContent=mid;
-  $('hs1').innerHTML=`<span style="color:${TEAM_COL[1]}">💀${kills(1)} ${bar(1)} RED</span>`;
+  $('hs0').innerHTML=`<span style="color:${TEAM_COL[0]}">${esc(teamLabel(0))} ${bar(0)} 💀${kills(0)}</span>`;$('hmid').textContent=mid;
+  $('hs1').innerHTML=`<span style="color:${TEAM_COL[1]}">💀${kills(1)} ${bar(1)} ${teamLabel(1)}</span>`;
   G.tanks.forEach((t,i)=>{const el=$('pc'+i);if(!el)return;
     el.classList.toggle('dead',!t.alive);el.classList.toggle('me',!!t.isPlayer);
     const img=el.firstChild;if(img.dataset.id!==t.def.id){img.src=SPRITES[t.def.id].top;img.dataset.id=t.def.id;}
@@ -2057,7 +2161,7 @@ function renderPauseScore(){
   if(!G)return;const el=$('pScore');
   const kills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
   el.innerHTML=[0,1].map(tm=>{const bs=G.bases[tm];
-    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${tm?'RED':'BLUE'} <b>${kills(tm)}</b><small>${G.revealed?`Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}%`:'Base hidden'}</small></div>`+
+    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${esc(teamLabel(tm))} <b>${kills(tm)}</b><small>${G.revealed?`Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}%`:'Base hidden'}</small></div>`+
       G.tanks.filter(t=>t.team===tm).map(t=>`<div class="psR ${t.isPlayer?'me':''}"><img src="${SPRITES[t.def.id].top}" alt=""><span><b>${esc(pName(t))}</b><small>${esc(t.def.name)} ${playerBadges(t)}</small></span><em>${t.kills}<small>K</small> ${t.deaths}<small>D</small></em></div>`).join('')+'</div>';}).join('');
 }
 
@@ -2067,9 +2171,12 @@ let lastEarned=0;
 function finishMatch(w,why){if(G.over)return;if(!G.revealed){G.revealPending=true;revealBases();}const bs=G.bases[1-w];bs.hp=0;bs.sh=0;startBaseBoom(1-w);endGame(w,why);}
 function endGame(winner,why){
   if(G.over)return;G.over=true;
-  setTimeout(()=>{
+  const g0=G;
+  // a win: after the enemy base blows up, a big VICTORY!!! with its voice line, then the result screen
+  setTimeout(()=>{if(G!==g0)return;if(winner===0){showVictory(()=>{if(G===g0)showResult();});}else showResult();},why==='base'?2900:1100);
+  function showResult(){
     const sp=G.cfg.mode==='sp';const won=winner===0,draw=winner===-1;G.won=won;
-    if(won)playClip('win');else if(!draw)playClip(why==='time'?'timelose':'lose');else sfx('lose'); // lost on time: its own voice line
+    if(!won&&!draw)playClip(why==='time'?'timelose':'lose');else if(draw)sfx('lose'); // lost on time: its own voice line
     $('endTitle').textContent=won?'VICTORY!':draw?'DRAW':'DEFEAT';
     $('endTitle').style.color=won?'#4ade80':draw?'#facc15':'#ff4d6d';
     let stars=0;
@@ -2085,7 +2192,7 @@ function endGame(winner,why){
       save.cleared=Math.max(save.cleared,L);save.stars[L]=Math.max(save.stars[L]||0,stars);
       for(let k=10;k<=300;k+=10)if(before<k&&save.cleared>=k)dia+=5; // every 10 levels cleared: +5 💎
       save.diamonds+=dia;persist();
-      const nu=TANKS.filter(t=>t.unlock>before&&t.unlock<=save.cleared);if(nu.length)msg+=`<br><b style="color:#ffd34d">NEW TANK UNLOCKED: ${nu.map(t=>t.name).join(', ')}!</b><br><small>Buy it with coins or watch an ad to use it.</small>`;}
+      const nu=TANKS.filter(t=>t.unlock>before&&t.unlock<=save.cleared);G.newTanks=nu;if(nu.length)msg+=`<br><b style="color:#ffd34d">NEW TANK UNLOCKED: ${nu.map(t=>t.name).join(', ')}!</b><br><small>Buy it with coins or watch an ad to use it.</small>`;}
     dmTrack('play');if(won)dmTrack('win');if(sp&&won)dmTrack('star',stars);
     const L0=sp?G.cfg.level:0;
     // pay: win 60+Level, +10 per NEW star (only the first time you earn it), replays of a cleared level pay half; loss 10+Level/10; Challenge 100 / 20
@@ -2099,7 +2206,22 @@ function endGame(winner,why){
     $('eNext').style.display=sp&&won&&G.cfg.level<300?'inline-block':'none';
     $('eRetry').textContent=G.cfg.lan?'📶 Lobby':'Retry';$('eUp').style.display=G.cfg.lan?'none':'';
     $('ovEnd').classList.add('show');playMusic('map'); // result screen: back to the map music
-  },why==='base'?2900:1100);
+    if(G.newTanks&&G.newTanks.length)setTimeout(()=>{if(G===g0&&$('ovEnd').classList.contains('show'))showNewTanks(G.newTanks);},1400);
+  }
+}
+function showVictory(next){
+  const v=$('ovVictory');v.classList.remove('show');void v.offsetWidth;v.classList.add('show');playClip('victory','win');
+  setTimeout(()=>{v.classList.remove('show');next();},3000);
+}
+// NEW TANK UNLOCKED: the card zooms out from full screen into place
+function showNewTanks(list){
+  let i=0;const m=$('ovNewTank');
+  const one=()=>{const t=list[i];$('ntCard').innerHTML=tankCard(t);$('ntName').textContent=t.name;
+    const c=$('ntCard');c.classList.remove('zoom');void c.offsetWidth;c.classList.add('zoom');
+    $('ntNext').textContent=i<list.length-1?'Next ▶':'Awesome!';m.classList.add('show');sfx('pw_star');};
+  $('ntNext').onclick=()=>{i++;if(i<list.length)one();else m.classList.remove('show');};
+  $('ntCard').onclick=()=>{m.classList.remove('show');openTankModal(list[i],'view');};
+  one();
 }
 // MVP of the winning team: 10 pts per kill, 0.5 pt per 1% of the enemy base destroyed, 3 pts per power-up picked up
 function mvpPts(t){const eb=G.bases[1-t.team];return t.kills*10+Math.round((t.baseDmg||0)/(eb.max||1)*100)*.5+(t.pups||0)*3;}
@@ -2108,7 +2230,7 @@ function renderEndScore(mvp){
   const kills=tm=>G.tanks.filter(t=>t.team===tm).reduce((a,t)=>a+t.kills,0);
   const pct=t=>Math.round((t.baseDmg||0)/(G.bases[1-t.team].max||1)*100);
   $('eScore').innerHTML=[0,1].map(tm=>{const bs=G.bases[tm];
-    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${tm?'RED':'BLUE'} <b>${kills(tm)}</b><small>Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}% left</small></div>`+
+    return `<div class="psT" style="border-color:${TEAM_COL[tm]}"><div class="psH" style="color:${TEAM_COL[tm]}">${esc(teamLabel(tm))} <b>${kills(tm)}</b><small>Base ${Math.max(0,Math.round(bs.hp/bs.max*100))}% left</small></div>`+
       `<div class="psC"><span></span><i>K</i><i>D</i><i>🏰</i><i>⚡</i></div>`+
       G.tanks.filter(t=>t.team===tm).map(t=>`<div class="psR ${t.isPlayer?'me':''} ${t===mvp?'mvp':''}"><img src="${SPRITES[t.def.id].top}" alt=""><span><b>${t===mvp?'🏅 ':''}${esc(pName(t))}</b><small>${esc(t.def.name)}${t===mvp?' · MVP':''}</small></span><i>${t.kills}</i><i>${t.deaths}</i><i>${pct(t)}%</i><i>${t.pups||0}</i></div>`).join('')+'</div>';}).join('')
     +`<div class="psNote">🏰 enemy base destroyed · ⚡ power-ups · 🏅 MVP of the winning team: kills ×10 + base% ×0.5 + power-ups ×3 · real-player MVP +100 coins</div>`;
@@ -2136,15 +2258,19 @@ const WNAME={shell:'Cannon',rail:'Railgun · pierces',rocket:'Rockets · splash'
 const RNAME={def:'🛡 Defense first',kill:'⚔ Kill first',base:'💥 Destroy base first'};
 const CNAME={fast:'Fast',normal:'Balanced',heavy:'Heavy',flame:'Close-range'};
 function tankCard(t,_l,sel){
-  const locked=!isUnlocked(t)&&!isOwned(t),avail=!locked&&!isOwned(t);
-  return `<div class="card ${locked?'locked':''} ${avail?'avail':''} ${sel?'sel':''}" data-id="${t.id}"><img src="${SPRITES[t.id].card}" alt="${t.name}" loading="lazy"><div class="rl">${RNAME[t.roleKey].split(' ')[0]} ${WNAME[t.kind].split(' · ')[0]}</div>${locked?`<div class="lockmsg">🔒 Level ${t.unlock}</div>`:avail?`<div class="buymsg">🪙 ${t.price.toLocaleString()} · 📺</div>`:''}</div>`;
+  // one uniform card for every tank: art (tank only), name, the REAL battle stats, then lock / price / upgrade
+  const locked=!isUnlocked(t)&&!isOwned(t),own=isOwned(t),avail=!locked&&!own,u=upDef(t),w=weapon(u);
+  const foot=locked?`<div class="cft lk">🔒 Level ${t.unlock}</div>`:avail?`<div class="cft buy">🪙 ${t.price.toLocaleString()} <small>· 📺</small></div>`:`<button class="cft cup" data-up="${t.id}">⬆ UPGRADE</button>`;
+  return `<div class="card ${locked?'locked':''} ${avail?'avail':''} ${sel?'sel':''}" data-id="${t.id}"><div class="cimg"><img src="${SPRITES[t.id].thumb}" alt="${t.name}" loading="lazy"></div><div class="cnm"${t.name.length>12?' style="font-size:8.5px"':t.name.length>9?' style="font-size:9.5px"':''}>${t.name}</div><div class="cst"><span><i>❤</i>${u.gHP}</span><span><i>💥</i>${Math.round(w.dmg)}</span><span><i>»</i>${u.gSpd.toFixed(1)}</span></div><div class="cwp">${WNAME[t.kind].split(' · ')[0]}</div>${foot}</div>`;
 }
+// ⬆ UPGRADE on a card: open that tank's upgrades, Back returns to the screen the card was on
+function openUpgradeFor(id,back){upTank=id;renderUpgrades();const bk=$('scrUpgrade').querySelector('[data-back]');if(bk)bk.dataset.back=back;showScreen('scrUpgrade');}
 // tap a card -> big card with details, then OK / Cancel
 function openTankModal(t0,mode){
   const t=upDef(t0),w=weapon(t),locked=!isUnlocked(t0)&&!isOwned(t0);
-  $('tmImg').src=SPRITES[t0.id].card;
+  $('tmImg').src=SPRITES[t0.id].thumb;
   const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
-  $('tmInfo').innerHTML=`<div class="tmTags"><span>${RNAME[t.roleKey]}</span><span>${CNAME[t.cls]}</span>${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
+  $('tmInfo').innerHTML=`<div class="tmName">${t0.name}</div><div class="tmTags"><span>${RNAME[t.roleKey]}</span><span>${CNAME[t.cls]}</span>${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
     <div class="tmW">${WNAME[t.kind]}</div>
     <div class="tmStats">${row('HP in battle',t.gHP)}${row('Damage / shot',Math.round(w.dmg))}${row('Shots / sec',(1/w.cd).toFixed(1))}${row('Speed',t.gSpd.toFixed(1)+' tiles/s')}</div>
     ${locked?`<div class="tmLock">🔒 Clear Level ${t.unlock} to unlock, or unlock it now with 💎</div>`:!isOwned(t0)?`<div class="tmBuyInfo">Unlocked! Buy it to keep it forever, or watch an ad to use it for 1 battle.</div>`:''}`;
@@ -2221,7 +2347,7 @@ function openTankSelect(){
     const list=ORDER.filter(id=>{const t=TBY[id];return !f||t.name.toLowerCase().includes(f)||String(t.no).padStart(2,'0').includes(f)||WNAME[t.kind].toLowerCase().includes(f)||RNAME[t.roleKey].toLowerCase().includes(f);});
     g.innerHTML=list.length?list.map(id=>tankCard(TBY[id],!isUnlocked(TBY[id]),id===selTank)).join(''):'<div style="opacity:.7;padding:20px">No tank matches "'+f.replace(/[<>&"]/g,'')+'"</div>';};
   q.oninput=draw;draw();
-  g.onclick=e=>{const c=e.target.closest('.card');if(!c)return;openTankModal(TBY[c.dataset.id],'pick');};
+  g.onclick=e=>{const up=e.target.closest('[data-up]');if(up){openUpgradeFor(up.dataset.up,'scrTank');return;}const c=e.target.closest('.card');if(!c)return;openTankModal(TBY[c.dataset.id],'pick');};
   showScreen('scrTank');
 }
 function drawMini(cv2,m){
@@ -2236,10 +2362,10 @@ function renderMaps(){
 }
 function renderGarage(){
   $('garageGrid').innerHTML=ORDER.map(id=>tankCard(TBY[id],!isUnlocked(TBY[id]),false)).join('');
-  $('garageGrid').onclick=e=>{const c=e.target.closest('.card');if(c)openTankModal(TBY[c.dataset.id],'view');};
+  $('garageGrid').onclick=e=>{const up=e.target.closest('[data-up]');if(up){openUpgradeFor(up.dataset.up,'scrGarage');return;}const c=e.target.closest('.card');if(c)openTankModal(TBY[c.dataset.id],'view');};
   $('garageCount').textContent=`${TANKS.filter(isOwned).length}/${NT} owned`;
 }
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showScreen(b.dataset.back));
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const to=b.dataset.back;showScreen(to);if(to==='scrGarage')renderGarage();else if(to==='scrTank'&&$('tankSearch').oninput)$('tankSearch').oninput();});
 // ================= DAILY REWARD + DAILY MISSIONS =================
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
 const dayNum=n=>{const y=Math.floor(n/10000),m=Math.floor(n/100)%100,d=n%100;return Math.round(Date.UTC(y,m-1,d)/864e5);};
@@ -2342,6 +2468,7 @@ $('playModal').onclick=e=>{if(e.target.id==='playModal')$('playModal').classList
 $('bPlaySP').onclick=()=>{$('playModal').classList.remove('show');audioInit();renderLevels();showScreen('scrLevels');};
 $('bUpgrade').onclick=()=>{{const bk=$('scrUpgrade').querySelector('[data-back]');if(bk)bk.dataset.back='scrMenu';}upTank=upTank||selTank||'t01';renderUpgrades();showScreen('scrUpgrade');};
 $('bMulti').onclick=()=>{$('playModal').classList.remove('show');audioInit();renderMaps();showScreen('scrMulti');};
+$('teamName').value=save.teamName||'';$('teamName').oninput=()=>{const v=$('teamName').value.toUpperCase().replace(/[^A-Z0-9 _-]/g,'').slice(0,12);if($('teamName').value!==v)$('teamName').value=v;save.teamName=v.trim();persist();};
 $('bGarage').onclick=()=>{renderGarage();showScreen('scrGarage');};
 function renderSettings(){
   document.querySelectorAll('#aiSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ai===save.ai));
@@ -2384,26 +2511,38 @@ function loop(now){
 }
 resize();requestAnimationFrame(loop);
 // test hooks
-window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),buildSP,buildMP,reachable,update,MP_MAPS,save};
+window.TC={isCharging:t=>isCharging(t),revealTest:()=>revealBases(),tileStuck:(x,y)=>tileStuck(x,y),get G(){return G},get clips(){return Object.fromEntries(Object.entries(CLIPBUF).map(([k,v])=>[k,!!(v&&v.duration)]))},get music(){return musicKey+(musicEl&&!musicEl.paused?":playing":":paused")},endGame,capOf,readPlayer,get input(){return input},startGame,sfx,audioInit,useAirTest:(i)=>useAir(i===undefined?G.player:G.tanks[i]),plantTest:()=>plantMine(G.player),finishMatch:(w,why)=>finishMatch(w,why),hitBrick:(c,r,a)=>hitBrick(c,r,a),render:()=>render(),showNewTanks:l=>showNewTanks(l),buildSP,buildMP,reachable,update,MP_MAPS,save};
 // ================= REWARDED ADS =================
 // In the app: AdMob rewarded ad via @capacitor-community/admob. Replace these Google TEST ids with your own Rewarded ad unit ids.
 const ADMOB_REWARDED_ID={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-3940256099942544/1712485313'};
 let adReady=false;
 async function showRewardedAd(done){
   const C=window.Capacitor,AdMob=C&&C.Plugins&&C.Plugins.AdMob;
+  // "Loading ad" window while the ad is fetched; Cancel gives up (no reward, nothing starts)
+  let cancelled=false;const L=$('adLoad');L.classList.add('show');$('adLoadCancel').onclick=()=>{cancelled=true;L.classList.remove('show');};
   if(AdMob&&C.isNativePlatform&&C.isNativePlatform()){
-    let got=false,h=null;
+    let got=false,shown=false;const hs=[];
     try{if(!adReady){await AdMob.initialize({});
         try{const ci=await AdMob.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await AdMob.showConsentForm();}catch(e){} // Google consent form where the law requires it (EEA/UK/CH)
         adReady=true;}
-      h=await AdMob.addListener('onRewardedVideoAdReward',()=>{got=true;});
+      if(cancelled)return;
+      // the reward can arrive while the ad is still on screen: only continue once the ad is CLOSED
+      let closed;const closedP=new Promise(r=>closed=r);
+      hs.push(await AdMob.addListener('onRewardedVideoAdReward',()=>{got=true;}));
+      hs.push(await AdMob.addListener('onRewardedVideoAdDismissed',()=>closed()));
+      hs.push(await AdMob.addListener('onRewardedVideoAdFailedToShow',()=>closed()));
       await AdMob.prepareRewardVideoAd({adId:ADMOB_REWARDED_ID[C.getPlatform()]||ADMOB_REWARDED_ID.android});
+      if(cancelled){hs.forEach(h=>{try{h.remove()}catch(e){}});return;}
+      L.classList.remove('show');shown=true;
       const r=await AdMob.showRewardVideoAd();if(r&&r.amount!=null)got=true;
-    }catch(e){toast('📺 No ad available right now, try again later');}
-    try{h&&h.remove&&h.remove();}catch(e){}
-    if(!got)toast('📺 Watch the whole ad to get the tank');
+      await closedP;
+    }catch(e){L.classList.remove('show');if(!cancelled&&!shown)toast('📺 No ad available right now, try again later');}
+    hs.forEach(h=>{try{h.remove()}catch(e){}});
+    if(cancelled)return;
+    if(!got&&shown)toast('📺 Watch the whole ad to get the reward');
     done(got);return;}
-  // web / test build: a 5-second stand-in ad
+  // web / test build: a short "loading", then a 5-second stand-in ad
+  await new Promise(r=>setTimeout(r,800));if(cancelled)return;L.classList.remove('show');
   const m=$('adModal');let n=5;$('adCount').textContent=n;$('adClaim').disabled=true;m.classList.add('show');
   const iv=setInterval(()=>{n--;$('adCount').textContent=Math.max(0,n);if(n<=0){clearInterval(iv);$('adClaim').disabled=false;}},1000);
   $('adClaim').onclick=()=>{m.classList.remove('show');done(true);};
@@ -2428,7 +2567,7 @@ function renderUpgrades(){
   const list=ORDER.map(id=>TBY[id]).sort((a,b)=>isOwned(b)-isOwned(a));if(!TBY[upTank])upTank=list[0].id;
   const d0=TBY[upTank],d=upDef(d0),mine=isOwned(d0);
   $('upTanks').innerHTML=list.map(t=>`<button class="upTk${t.id===upTank?' sel':''}${isOwned(t)?'':' lk'}" data-id="${t.id}"><img src="${SPRITES[t.id].top}" alt="${t.name}">${isOwned(t)?'':'<i>🔒</i>'}</button>`).join('');
-  $('upTankInfo').innerHTML=`<img class="upSide" src="${SPRITES[d0.id].side}" alt=""><b>${d0.name}</b><span>HP ${d.hp.toLocaleString()} · Power ${d.pow.toLocaleString()} · Speed ${d.spd.toLocaleString()}</span>`;
+  $('upTankInfo').innerHTML=`<img class="upSide" src="${SPRITES[d0.id].side}" alt=""><b>${d0.name}</b><span>❤ HP ${d.gHP} · 💥 Damage ${Math.round(weapon(d).dmg)} · » Speed ${d.gSpd.toFixed(1)}</span>`;
   if(!mine){const lv=isUnlocked(d0),dp=diaPrice(d0);
     $('upTankInfo').innerHTML+=`<div class="upLock">🔒 ${lv?'Unlocked at your level · buy it to upgrade':`Unlocks at Level ${d0.unlock}`}</div><div class="upLockBtns">
       <button class="btn small gray" data-upspec="1">Specs</button>${lv?`<button class="btn small tmbuy" data-upbuy="c" ${save.coins<d0.price?'disabled':''}>🪙 Buy · ${d0.price.toLocaleString()}</button>`:`<button class="btn small tmbuy dia" data-upbuy="d" ${save.diamonds<dp?'disabled':''}>💎 Unlock now · ${dp}</button>`}</div>`;}
