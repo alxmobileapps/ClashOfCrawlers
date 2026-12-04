@@ -1795,6 +1795,10 @@ function openTankModal(t0,mode){
   $('tmDia').onclick=()=>{if(save.diamonds<dp||isOwned(t0))return;save.diamonds-=dp;save.owned.push(t0.id);persist();sfx('pw_star');toast(`🎉 ${t0.name} is yours!`);
     if($('scrTank').classList.contains('show'))$('tankSearch').oninput();renderGarage();if($('scrStore').classList.contains('show'))renderStore();if($('scrUpgrade').classList.contains('show'))renderUpgrades();openTankModal(t0,mode);};
   $('tmCancel').textContent=mode==='pick'&&!locked?'Cancel':'Close';
+  // ⬆ Upgrade straight from the big card (Garage, Store, pre-round picker); Back returns to that screen
+  const scr=document.querySelector('.screen.show'),back=scr?scr.id:'scrMenu';
+  $('tmUp').style.display=$('ovEnd').classList.contains('show')?'none':'inline-block';
+  $('tmUp').onclick=()=>{$('tankModal').classList.remove('show');openUpgradeFor(t0.id,back);};
   $('tmBuy').onclick=()=>{if(save.coins<t0.price||own)return;save.coins-=t0.price;save.owned.push(t0.id);persist();sfx('pw_star');toast(`🎉 ${t0.name} is yours!`);
     if($('scrTank').classList.contains('show'))$('tankSearch').oninput();renderGarage();if($('scrUpgrade').classList.contains('show'))renderUpgrades();openTankModal(t0,mode);};
   $('tmAd').onclick=()=>showRewardedAd(ok=>{if(!ok)return;selTank=t0.id;$('tankModal').classList.remove('show');audioInit();if(pending.mode==='lanpick'){lanSetTank(t0.id);return;}startGame(Object.assign({},pending,{tank:t0.id}));});

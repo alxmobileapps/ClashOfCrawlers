@@ -205,6 +205,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#141a2e;font-family:"T
 @media (min-width:700px){.tanks{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.card .cnm{font-size:13px}.card .cst{font-size:11.5px}}
 .tmName{font:900 24px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:uppercase;letter-spacing:.5px;text-align:center;margin:4px 0 6px;color:#fff}
 .tm img{background:radial-gradient(circle at 50% 45%,#4a5a80,#1e263a);max-height:38vh}@media (orientation:landscape){.tm img{max-height:62vh;height:auto;width:min(40vw,300px)}}
+
 .adspin{width:54px;height:54px;border-radius:50%;border:6px solid #ffffff22;border-top-color:#facc15;animation:adspin .8s linear infinite}@keyframes adspin{to{transform:rotate(360deg)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .tm img{width:100%;max-height:52vh;object-fit:contain;border-radius:12px}
@@ -299,6 +300,9 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 .hbrk{display:none}
 .lslot.botEdit{cursor:pointer}.lslot .botLv{display:inline-block;font-style:normal;font-weight:900;font-size:11px;border-radius:8px;padding:1px 7px;margin-top:3px;background:#334155}
 .lslot .botLv.rookie{background:#15803d}.lslot .botLv.veteran{background:#b45309}.lslot .botLv.elite{background:#b91c1c}
+@media (orientation:portrait){.tm{padding:10px}.tm img{max-height:27vh;width:auto;max-width:100%;aspect-ratio:auto}.tmName{font-size:20px;margin:4px 0 4px}.tmW{margin:5px 0}
+ .tmStats div{padding:4px 8px}.tmStats b{font-size:15px}.tmBuyInfo,.tmLock{margin-top:5px;font-size:12px}.tm .row{gap:7px;margin-top:8px}.tm .row .btn{padding-top:10px;padding-bottom:10px;margin:0}}
+.btn.tmup{background:linear-gradient(180deg,#38bdf8,#0284c7)}
 </style>
 </head>
 <body>
@@ -453,7 +457,7 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
   <div class="tm">
     <img id="tmImg" alt="">
     <div id="tmInfo"></div>
-    <div class="row"><button class="btn green" id="tmOk">OK · Battle!</button><button class="btn tmbuy" id="tmBuy"></button><button class="btn tmbuy dia" id="tmDia"></button><button class="btn blue" id="tmAd">📺 Watch ad · 1 battle</button><button class="btn gray" id="tmCancel">Cancel</button></div>
+    <div class="row"><button class="btn green" id="tmOk">OK · Battle!</button><button class="btn tmbuy" id="tmBuy"></button><button class="btn tmbuy dia" id="tmDia"></button><button class="btn blue" id="tmAd">📺 Watch ad · 1 battle</button><button class="btn blue tmup" id="tmUp">⬆ Upgrade</button><button class="btn gray" id="tmCancel">Cancel</button></div>
   </div>
 </div>
 <div class="overlay" id="ovPause">
