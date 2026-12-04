@@ -1,0 +1,779 @@
+[
+ {
+  "id": "dia_50",
+  "type": "CONSUMABLE",
+  "price": "0.99",
+  "name": "50 Diamonds",
+  "desc": "50 diamonds for early tanks and coins."
+ },
+ {
+  "id": "dia_120",
+  "type": "CONSUMABLE",
+  "price": "1.99",
+  "name": "120 Diamonds",
+  "desc": "120 diamonds for early tanks and coins."
+ },
+ {
+  "id": "dia_300",
+  "type": "CONSUMABLE",
+  "price": "4.99",
+  "name": "300 Diamonds",
+  "desc": "300 diamonds for early tanks and coins."
+ },
+ {
+  "id": "dia_700",
+  "type": "CONSUMABLE",
+  "price": "9.99",
+  "name": "700 Diamonds",
+  "desc": "700 diamonds for early tanks and coins."
+ },
+ {
+  "id": "tanks_tier1",
+  "type": "NON_CONSUMABLE",
+  "price": "2.99",
+  "name": "Tier 1 Tanks",
+  "desc": "Unlocks all 12 Tier 1 tanks forever."
+ },
+ {
+  "id": "tanks_tier2",
+  "type": "NON_CONSUMABLE",
+  "price": "4.99",
+  "name": "Tier 2 Tanks",
+  "desc": "Unlocks all 12 Tier 2 tanks forever."
+ },
+ {
+  "id": "tanks_tier3",
+  "type": "NON_CONSUMABLE",
+  "price": "6.99",
+  "name": "Tier 3 Tanks",
+  "desc": "Unlocks all 12 Tier 3 tanks forever."
+ },
+ {
+  "id": "tanks_tier4",
+  "type": "NON_CONSUMABLE",
+  "price": "8.99",
+  "name": "Tier 4 Tanks",
+  "desc": "Unlocks all Tier 4 tanks forever."
+ },
+ {
+  "id": "tanks_tier5",
+  "type": "NON_CONSUMABLE",
+  "price": "9.99",
+  "name": "Tier 5 Tanks",
+  "desc": "Unlocks all Tier 5 tanks forever."
+ },
+ {
+  "id": "tanks_tier6",
+  "type": "NON_CONSUMABLE",
+  "price": "12.99",
+  "name": "Tier 6 Tanks",
+  "desc": "Unlocks all Tier 6 tanks forever."
+ },
+ {
+  "id": "tanks_all",
+  "type": "NON_CONSUMABLE",
+  "price": "29.99",
+  "name": "ALL Tanks",
+  "desc": "Unlocks every tank in the game forever."
+ },
+ {
+  "id": "fullup_t01",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Falcon",
+  "desc": "Maxes all 10 upgrades of Falcon."
+ },
+ {
+  "id": "fullup_t02",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Bastion",
+  "desc": "Maxes all 10 upgrades of Bastion."
+ },
+ {
+  "id": "fullup_t03",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Longshot",
+  "desc": "Maxes all 10 upgrades of Longshot."
+ },
+ {
+  "id": "fullup_t04",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Scrapjaw",
+  "desc": "Maxes all 10 upgrades of Scrapjaw."
+ },
+ {
+  "id": "fullup_t05",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Dune Strike",
+  "desc": "Maxes all 10 upgrades of Dune Strike."
+ },
+ {
+  "id": "fullup_t06",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Skylance",
+  "desc": "Maxes all 10 upgrades of Skylance."
+ },
+ {
+  "id": "fullup_t07",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Thundermaul",
+  "desc": "Maxes all 10 upgrades of Thundermaul."
+ },
+ {
+  "id": "fullup_t08",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Venom Drill",
+  "desc": "Maxes all 10 upgrades of Venom Drill."
+ },
+ {
+  "id": "fullup_t09",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Nightshade",
+  "desc": "Maxes all 10 upgrades of Nightshade."
+ },
+ {
+  "id": "fullup_t10",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Colossus",
+  "desc": "Maxes all 10 upgrades of Colossus."
+ },
+ {
+  "id": "fullup_t11",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Copperhead",
+  "desc": "Maxes all 10 upgrades of Copperhead."
+ },
+ {
+  "id": "fullup_t12",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Tidepool",
+  "desc": "Maxes all 10 upgrades of Tidepool."
+ },
+ {
+  "id": "fullup_t13",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Kilnback",
+  "desc": "Maxes all 10 upgrades of Kilnback."
+ },
+ {
+  "id": "fullup_t14",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Snowcap",
+  "desc": "Maxes all 10 upgrades of Snowcap."
+ },
+ {
+  "id": "fullup_t15",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Relay",
+  "desc": "Maxes all 10 upgrades of Relay."
+ },
+ {
+  "id": "fullup_t16",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Hourglass",
+  "desc": "Maxes all 10 upgrades of Hourglass."
+ },
+ {
+  "id": "fullup_t17",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Inkjet",
+  "desc": "Maxes all 10 upgrades of Inkjet."
+ },
+ {
+  "id": "fullup_t18",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Rivet King",
+  "desc": "Maxes all 10 upgrades of Rivet King."
+ },
+ {
+  "id": "fullup_t19",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Sunspoke",
+  "desc": "Maxes all 10 upgrades of Sunspoke."
+ },
+ {
+  "id": "fullup_t20",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Switchback",
+  "desc": "Maxes all 10 upgrades of Switchback."
+ },
+ {
+  "id": "fullup_t21",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Glasswing",
+  "desc": "Maxes all 10 upgrades of Glasswing."
+ },
+ {
+  "id": "fullup_t22",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Bellfounder",
+  "desc": "Maxes all 10 upgrades of Bellfounder."
+ },
+ {
+  "id": "fullup_t23",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Undertow",
+  "desc": "Maxes all 10 upgrades of Undertow."
+ },
+ {
+  "id": "fullup_t24",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Jackknife",
+  "desc": "Maxes all 10 upgrades of Jackknife."
+ },
+ {
+  "id": "fullup_t25",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Beacon",
+  "desc": "Maxes all 10 upgrades of Beacon."
+ },
+ {
+  "id": "fullup_t26",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Mothlight",
+  "desc": "Maxes all 10 upgrades of Mothlight."
+ },
+ {
+  "id": "fullup_t27",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Redoubt",
+  "desc": "Maxes all 10 upgrades of Redoubt."
+ },
+ {
+  "id": "fullup_t28",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Geode",
+  "desc": "Maxes all 10 upgrades of Geode."
+ },
+ {
+  "id": "fullup_t29",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Stampede",
+  "desc": "Maxes all 10 upgrades of Stampede."
+ },
+ {
+  "id": "fullup_t30",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Slipstream",
+  "desc": "Maxes all 10 upgrades of Slipstream."
+ },
+ {
+  "id": "fullup_t31",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Marigold",
+  "desc": "Maxes all 10 upgrades of Marigold."
+ },
+ {
+  "id": "fullup_t32",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Cathedral",
+  "desc": "Maxes all 10 upgrades of Cathedral."
+ },
+ {
+  "id": "fullup_t33",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Pinwheel",
+  "desc": "Maxes all 10 upgrades of Pinwheel."
+ },
+ {
+  "id": "fullup_t34",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Locksmith",
+  "desc": "Maxes all 10 upgrades of Locksmith."
+ },
+ {
+  "id": "fullup_t35",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Iceblink",
+  "desc": "Maxes all 10 upgrades of Iceblink."
+ },
+ {
+  "id": "fullup_t36",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Kettle",
+  "desc": "Maxes all 10 upgrades of Kettle."
+ },
+ {
+  "id": "fullup_t37",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Firecrest",
+  "desc": "Maxes all 10 upgrades of Firecrest."
+ },
+ {
+  "id": "fullup_t38",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Monolith",
+  "desc": "Maxes all 10 upgrades of Monolith."
+ },
+ {
+  "id": "fullup_t39",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Atlas",
+  "desc": "Maxes all 10 upgrades of Atlas."
+ },
+ {
+  "id": "fullup_t40",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Needlefish",
+  "desc": "Maxes all 10 upgrades of Needlefish."
+ },
+ {
+  "id": "fullup_t41",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Carousel",
+  "desc": "Maxes all 10 upgrades of Carousel."
+ },
+ {
+  "id": "fullup_t42",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Anvil",
+  "desc": "Maxes all 10 upgrades of Anvil."
+ },
+ {
+  "id": "fullup_t43",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Kingfisher",
+  "desc": "Maxes all 10 upgrades of Kingfisher."
+ },
+ {
+  "id": "fullup_t44",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Moonwell",
+  "desc": "Maxes all 10 upgrades of Moonwell."
+ },
+ {
+  "id": "fullup_t45",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Rustleaf",
+  "desc": "Maxes all 10 upgrades of Rustleaf."
+ },
+ {
+  "id": "fullup_t46",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Resonator",
+  "desc": "Maxes all 10 upgrades of Resonator."
+ },
+ {
+  "id": "fullup_t47",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Tortoise",
+  "desc": "Maxes all 10 upgrades of Tortoise."
+ },
+ {
+  "id": "fullup_t48",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Comet Tail",
+  "desc": "Maxes all 10 upgrades of Comet Tail."
+ },
+ {
+  "id": "fullup_t49",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Clocksmith",
+  "desc": "Maxes all 10 upgrades of Clocksmith."
+ },
+ {
+  "id": "fullup_t50",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Starwarden",
+  "desc": "Maxes all 10 upgrades of Starwarden."
+ },
+ {
+  "id": "fullup_t51",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Verdigris Bell",
+  "desc": "Maxes all 10 upgrades of Verdigris Bell."
+ },
+ {
+  "id": "fullup_t52",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Blood Orange",
+  "desc": "Maxes all 10 upgrades of Blood Orange."
+ },
+ {
+  "id": "fullup_t53",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Glacier Step",
+  "desc": "Maxes all 10 upgrades of Glacier Step."
+ },
+ {
+  "id": "fullup_t54",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Velvet Ant",
+  "desc": "Maxes all 10 upgrades of Velvet Ant."
+ },
+ {
+  "id": "fullup_t55",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Tealwing",
+  "desc": "Maxes all 10 upgrades of Tealwing."
+ },
+ {
+  "id": "fullup_t56",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Moon Gate",
+  "desc": "Maxes all 10 upgrades of Moon Gate."
+ },
+ {
+  "id": "fullup_t57",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Magpie",
+  "desc": "Maxes all 10 upgrades of Magpie."
+ },
+ {
+  "id": "fullup_t58",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Scarab Vault",
+  "desc": "Maxes all 10 upgrades of Scarab Vault."
+ },
+ {
+  "id": "fullup_t59",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Brickhouse",
+  "desc": "Maxes all 10 upgrades of Brickhouse."
+ },
+ {
+  "id": "fullup_t60",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Silver Needle",
+  "desc": "Maxes all 10 upgrades of Silver Needle."
+ },
+ {
+  "id": "fullup_t61",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Amber Reel",
+  "desc": "Maxes all 10 upgrades of Amber Reel."
+ },
+ {
+  "id": "fullup_t62",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Cobalt Crab",
+  "desc": "Maxes all 10 upgrades of Cobalt Crab."
+ },
+ {
+  "id": "fullup_t63",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Lanternfish",
+  "desc": "Maxes all 10 upgrades of Lanternfish."
+ },
+ {
+  "id": "fullup_t64",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Salt Flats",
+  "desc": "Maxes all 10 upgrades of Salt Flats."
+ },
+ {
+  "id": "fullup_t65",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Amethyst Crown",
+  "desc": "Maxes all 10 upgrades of Amethyst Crown."
+ },
+ {
+  "id": "fullup_t66",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Verdant Fan",
+  "desc": "Maxes all 10 upgrades of Verdant Fan."
+ },
+ {
+  "id": "fullup_t67",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Rose Rivet",
+  "desc": "Maxes all 10 upgrades of Rose Rivet."
+ },
+ {
+  "id": "fullup_t68",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Polar Tusk",
+  "desc": "Maxes all 10 upgrades of Polar Tusk."
+ },
+ {
+  "id": "fullup_t69",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Sidewinder Rail",
+  "desc": "Maxes all 10 upgrades of Sidewinder Rail."
+ },
+ {
+  "id": "fullup_t70",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Night Organ",
+  "desc": "Maxes all 10 upgrades of Night Organ."
+ },
+ {
+  "id": "fullup_t71",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Sun Dial",
+  "desc": "Maxes all 10 upgrades of Sun Dial."
+ },
+ {
+  "id": "fullup_t72",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Koi Current",
+  "desc": "Maxes all 10 upgrades of Koi Current."
+ },
+ {
+  "id": "fullup_t73",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Iron Accordion",
+  "desc": "Maxes all 10 upgrades of Iron Accordion."
+ },
+ {
+  "id": "fullup_t74",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Blue Hour",
+  "desc": "Maxes all 10 upgrades of Blue Hour."
+ },
+ {
+  "id": "fullup_t75",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Jade Domino",
+  "desc": "Maxes all 10 upgrades of Jade Domino."
+ },
+ {
+  "id": "fullup_t76",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Rust Cicada",
+  "desc": "Maxes all 10 upgrades of Rust Cicada."
+ },
+ {
+  "id": "fullup_t77",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Snowshoe",
+  "desc": "Maxes all 10 upgrades of Snowshoe."
+ },
+ {
+  "id": "fullup_t78",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Cinder Kiln",
+  "desc": "Maxes all 10 upgrades of Cinder Kiln."
+ },
+ {
+  "id": "fullup_t79",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Orchid Blade",
+  "desc": "Maxes all 10 upgrades of Orchid Blade."
+ },
+ {
+  "id": "fullup_t80",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Nautilus",
+  "desc": "Maxes all 10 upgrades of Nautilus."
+ },
+ {
+  "id": "fullup_t81",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Red Kite",
+  "desc": "Maxes all 10 upgrades of Red Kite."
+ },
+ {
+  "id": "fullup_t82",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Boreal Glass",
+  "desc": "Maxes all 10 upgrades of Boreal Glass."
+ },
+ {
+  "id": "fullup_t83",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Quarry King",
+  "desc": "Maxes all 10 upgrades of Quarry King."
+ },
+ {
+  "id": "fullup_t84",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Chess Rook",
+  "desc": "Maxes all 10 upgrades of Chess Rook."
+ },
+ {
+  "id": "fullup_t85",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Firefly",
+  "desc": "Maxes all 10 upgrades of Firefly."
+ },
+ {
+  "id": "fullup_t86",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Bronze Compass",
+  "desc": "Maxes all 10 upgrades of Bronze Compass."
+ },
+ {
+  "id": "fullup_t87",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Black Pearl",
+  "desc": "Maxes all 10 upgrades of Black Pearl."
+ },
+ {
+  "id": "fullup_t88",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Coral Fork",
+  "desc": "Maxes all 10 upgrades of Coral Fork."
+ },
+ {
+  "id": "fullup_t89",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Alpine Cable",
+  "desc": "Maxes all 10 upgrades of Alpine Cable."
+ },
+ {
+  "id": "fullup_t90",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Blue Marlin",
+  "desc": "Maxes all 10 upgrades of Blue Marlin."
+ },
+ {
+  "id": "fullup_t91",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Honeycomb",
+  "desc": "Maxes all 10 upgrades of Honeycomb."
+ },
+ {
+  "id": "fullup_t92",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Plum Beetle",
+  "desc": "Maxes all 10 upgrades of Plum Beetle."
+ },
+ {
+  "id": "fullup_t93",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Dune Sail",
+  "desc": "Maxes all 10 upgrades of Dune Sail."
+ },
+ {
+  "id": "fullup_t94",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Mint Circuit",
+  "desc": "Maxes all 10 upgrades of Mint Circuit."
+ },
+ {
+  "id": "fullup_t95",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Red Ox",
+  "desc": "Maxes all 10 upgrades of Red Ox."
+ },
+ {
+  "id": "fullup_t96",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Porcelain Wave",
+  "desc": "Maxes all 10 upgrades of Porcelain Wave."
+ },
+ {
+  "id": "fullup_t97",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Magnetar",
+  "desc": "Maxes all 10 upgrades of Magnetar."
+ },
+ {
+  "id": "fullup_t98",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Golden Loom",
+  "desc": "Maxes all 10 upgrades of Golden Loom."
+ },
+ {
+  "id": "fullup_t99",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Axolotl",
+  "desc": "Maxes all 10 upgrades of Axolotl."
+ },
+ {
+  "id": "fullup_t100",
+  "type": "NON_CONSUMABLE",
+  "price": "0.99",
+  "name": "Full Upgrade: Eclipse Engine",
+  "desc": "Maxes all 10 upgrades of Eclipse Engine."
+ }
+]
