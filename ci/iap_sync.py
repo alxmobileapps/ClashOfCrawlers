@@ -17,6 +17,7 @@ problems = []
 
 
 # ---------------------------------------------------------------- Google Play
+# Uses the new monetization API (onetimeproducts); the old inappproducts API is shut off for this app.
 def play():
     from google.oauth2 import service_account
     from google.auth.transport.requests import Request
@@ -24,28 +25,58 @@ def play():
         json.loads(os.environ['PLAY_SERVICE_ACCOUNT_JSON']), scopes=['https://www.googleapis.com/auth/androidpublisher'])
     cred.refresh(Request())
     H = {'Authorization': 'Bearer ' + cred.token, 'Content-Type': 'application/json'}
-    base = f'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PKG}/inappproducts'
-    r = requests.get(base + '?maxResults=500', headers=H, timeout=60)
-    print('Play list:', r.status_code, r.text[:300] if r.status_code >= 400 else '')
-    have = {p['sku'] for p in r.json().get('inappproduct', [])} if r.ok else set()
+    app = f'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{PKG}'
+    conv = {}
+
+    def money(cur, val):
+        units = int(val); nanos = int(round((float(val) - units) * 1e9))
+        return {'currencyCode': cur, 'units': str(units), 'nanos': nanos}
+
+    def regions(price):
+        if price not in conv:
+            u = float(price)
+            r = requests.post(f'{app}/pricing:convertRegionPrices', headers=H, json={'price': money('USD', u)}, timeout=60)
+            if not r.ok:
+                raise RuntimeError(f'convertRegionPrices {price}: {r.status_code} {r.text[:300]}')
+            j = r.json()
+            cfg = [{'regionCode': rc, 'price': v['price'], 'availability': 'AVAILABLE'}
+                   for rc, v in j.get('convertedRegionPrices', {}).items()]
+            other = j.get('convertedOtherRegionsPrice', {})
+            conv[price] = (cfg, other)
+            print(f'Play price {price} USD -> {len(cfg)} regions')
+        return conv[price]
+
     ok = 0
     for p in CAT:
-        body = {'packageName': PKG, 'sku': p['id'], 'status': 'active', 'purchaseType': 'managedUser',
-                'defaultLanguage': 'en-US',
-                'defaultPrice': {'priceMicros': str(int(round(float(p['price']) * 1_000_000))), 'currency': 'USD'},
-                'listings': {'en-US': {'title': p['name'], 'description': p['desc']}}}
-        if p['id'] in have:
-            r = requests.put(f"{base}/{p['id']}?autoConvertMissingPrices=true", headers=H, json=body, timeout=60)
-        else:
-            r = requests.post(f"{base}?autoConvertMissingPrices=true", headers=H, json=body, timeout=60)
+        cfg, other = regions(p['price'])
+        opt = {'purchaseOptionId': 'buy', 'buyOption': {'legacyCompatible': True},
+               'regionalPricingAndAvailabilityConfigs': cfg}
+        if other.get('usdPrice') and other.get('eurPrice'):
+            opt['newRegionsConfig'] = {'usdPrice': other['usdPrice'], 'eurPrice': other['eurPrice'], 'availability': 'AVAILABLE'}
+        body = {'packageName': PKG, 'productId': p['id'],
+                'listings': [{'languageCode': 'en-US', 'title': p['name'][:55], 'description': p['desc'][:200]}],
+                'purchaseOptions': [opt]}
+        r = requests.patch(f"{app}/onetimeproducts/{p['id']}", headers=H, json=body, timeout=90,
+                           params={'allowMissing': 'true', 'updateMask': 'listings,purchaseOptions',
+                                   'regionsVersion.version': '2022/02',
+                                   'latencyTolerance': 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT'})
         if r.ok:
+            st = [o.get('state') for o in r.json().get('purchaseOptions', [])]
+            if 'ACTIVE' not in st:
+                a = requests.post(f"{app}/onetimeproducts/{p['id']}/purchaseOptions:batchUpdateStates", headers=H, timeout=60,
+                                  json={'requests': [{'activatePurchaseOptionRequest': {
+                                      'packageName': PKG, 'productId': p['id'], 'purchaseOptionId': 'buy',
+                                      'latencyTolerance': 'PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT'}}]})
+                if not a.ok:
+                    problems.append(f"Play activate {p['id']}: {a.status_code} {a.text[:300]}")
+                    print('!!', problems[-1]); continue
             ok += 1
         else:
-            problems.append(f"Play {p['id']}: {r.status_code} {r.text[:300]}")
+            problems.append(f"Play {p['id']}: {r.status_code} {r.text[:400]}")
             print('!!', problems[-1])
-            if r.status_code in (401, 403):
-                break  # no permission: no point trying the rest
-    print(f'Play: {ok}/{len(CAT)} products created or updated')
+            if r.status_code in (401, 403) or len(problems) > 5:
+                break
+    print(f'Play: {ok}/{len(CAT)} products created or updated (active)')
 
 
 # ---------------------------------------------------------------- App Store Connect
