@@ -711,10 +711,12 @@ function updateFx(dt){
 // 🛡 a base can't be damaged while one of its own tanks is near it (inside one screen, 9x9 tiles): kill the defenders first
 const GUARD_R=4.5;
 const guardsOf=tm=>{const b=G.bases[tm];return G.tanks.filter(o=>o.alive&&o.team===tm&&Math.abs(o.x-b.cx)<=GUARD_R&&Math.abs(o.y-b.cy)<=GUARD_R);};
-const baseGuarded=tm=>G.revealed&&guardsOf(tm).length>0;
+const baseGuarded=tm=>false; // (base guard removed: tanks inside their own base shield get a spawn-style shield instead)
 function guardedHit(b){ // shot bounced off the guard shield
   sfx('steel');const o=b.owner;
   if(o&&o.isPlayer&&!(G.guardNoteT>G.time)){G.guardNoteT=G.time+3;toastGame('🛡 Kill nearby enemy tanks first!','C');}}
+// the area inside a base's impenetrable shield ring (the shield tiles stand 3 tiles out from the 2x2 base)
+function inHomeShield(t){const b=G.bases[t.team];if(!b||b.hp<=0)return false;return t.x>=b.bx-3&&t.x<b.bx+5&&t.y>=b.by-3&&t.y<b.by+5;}
 function hitBase(bs,dmg){
   bs.hp=Math.max(0,bs.hp-dmg);bs.flash=.2; // no bubble, no healing (never below 0)
   if(bs.team===0){G.alert=.9;if(!G.over&&!(G.attackVoiceT>G.time)){G.attackVoiceT=G.time+15;playClip('attack');}} // voice warning, max once per 15 s
@@ -1169,6 +1171,7 @@ function update(dt){
       if(tankBlocked(t,t.x,t.y)){ /* nowhere free yet: try again shortly */ t.respawnT=.3;} else {if(t.nextDef){t.def=t.nextDef;t.w=weapon(t.def);t.nextDef=null;t.ai.path=[];}t.stars=0;t.maxHp=Math.round(t.def.gHP*(t.team===1?G.eMul:1));if(t.isPlayer)sfx('spawn');t.ai.defRoll=Math.random()<.75;t.alive=true;t.hp=t.maxHp;t.shieldT=3;t.dir=t.team?3:1;t.ang=t.dir*Math.PI/2;t.vel=0;t.ai.path=[];}}}continue;}
     {const tg=t.dir*Math.PI/2;t.ang=t.ang===undefined?tg:t.ang;let df=((tg-t.ang)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;t.ang+=df*Math.min(1,dt*22);}
     if(t.puff>0)t.puff=Math.max(0,t.puff-dt*5.5);
+    if(G.revealed&&t.alive&&inHomeShield(t))t.shieldT=Math.max(t.shieldT,.3); // 🛡 inside your own base's shield ring: protected like after a respawn
     t.cool-=dt;t.shieldT-=dt;t.rapidT-=dt;t.slowT-=dt;t.stunT-=dt;t.frozenT-=dt;t.speedT-=dt;t.invisT-=dt;t.bigShield-=dt;t.revealT=(t.revealT||0)-dt;t.flash-=dt;
     if(tileStuck(t.x,t.y)){t.stuckT=(t.stuckT||0)+dt;if(t.stuckT>.4){unstick(t);t.stuckT=0;}}else t.stuckT=0; // never stay trapped inside a wall/shield
     if(t.speedT>0&&t.moving&&Math.random()<.5)G.parts.push({x:t.x-DX[t.dir]*.45,y:t.y-DY[t.dir]*.45,vx:0,vy:0,life:.3,max:.3,c:'rgba(103,232,249,.55)',s:.18});
@@ -1480,7 +1483,6 @@ function render(){
   ctx.drawImage(G.layer,0,0,T*COLS,T*ROWS);
   drawWater();
   drawBase(0);drawBase(1);
-  if(G.revealed&&!G.over)for(let tm=0;tm<2;tm++)if(G.bases[tm].hp>0&&baseGuarded(tm))drawElecShield(G.bases[tm].cx*T,G.bases[tm].cy*T,T*1.5,true); // 🛡 a defender is near: base can't be hurt
   if(G.revealed)for(const bs of G.bases){if(bs.sh<=0)continue;const cx=bs.cx*T,cy=bs.cy*T,R=T*1.45;const k=bs.sh/bs.shMax;
     const g=ctx.createRadialGradient(cx,cy,R*.55,cx,cy,R);const col=bs.team?'255,120,150':'120,210,255';
     g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.75,`rgba(${col},${.2+.2*k+bs.flash})`);g.addColorStop(1,`rgba(255,255,255,${.35+.3*k+bs.flash*2})`);
@@ -1688,7 +1690,7 @@ function endGame(winner,why){
   setTimeout(()=>{if(G!==g0)return;if(winner===0){showVictory(()=>{if(G===g0)showResult();});}else showResult();},why==='base'?2900:1100);
   function showResult(){
     const sp=G.cfg.mode==='sp';const won=winner===0,draw=winner===-1;G.won=won;
-    if(!won&&!draw)playClip(why==='time'?'timelose':'lose');else if(draw)sfx('lose'); // lost on time: its own voice line
+    if(won)playClip('win');else if(!draw)playClip(why==='time'?'timelose':'lose');else sfx('lose'); // lost on time: its own voice line
     $('endTitle').textContent=won?'VICTORY!':draw?'DRAW':'DEFEAT';
     $('endTitle').style.color=won?'#4ade80':draw?'#facc15':'#ff4d6d';
     let stars=0;
