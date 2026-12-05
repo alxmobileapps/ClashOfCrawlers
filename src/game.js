@@ -107,7 +107,7 @@ function warmBattleArt(tanks,wave){
 //      secondary damage is 20%: rail pierce = Power x1.10 (20% to a 2nd tank, ~half the time); splash = Power x(.85 + .85*.2*min(1,radius/2)); shell speed: shell 10, heavy 11, rail 20, rocket 7.5, flame 8, shock 12, toxic 9, ice 10
 //  card stats drive the game directly, so upgrades that raise a stat raise X:
 //  speed (tiles/s) = 1.7 + cardSpeed/2590*2.2      HP = cardHP*0.755      DPS = cardPower*0.222
-//  shots/s by class: fast 3.3, normal 2, heavy 1.2, flame 8.3;  damage per shot = DPS * cooldown
+//  shots/s by class: fast 2, normal 2, heavy 1.2, flame 8.3;  damage per shot = DPS * cooldown
 const balX=d=>d.spd+1.5*d.hp+3*d.pow;
 function derive(d,cls){
   d.gSpd=1.7+d.spd/2590*2.2;
@@ -144,7 +144,7 @@ const UPG={
 };
 const upIcon=(k,l)=>ASSETS['up_'+(k==='air'?'air'+Math.max(1,Math.min(3,l)):k)];
 function weapon(d){
-  const cd={fast:.3,normal:.5,heavy:.8,flame:.12}[d.cls];
+  const cd={fast:.5,normal:.5,heavy:.8,flame:.12}[d.cls]; // max 2 shots per second for any gun (flame is a continuous stream); damage per second unchanged
   const w={dmg:d.gDPS*cd,cd,bs:10,range:40,splash:d.splash||0,steel:!!d.steel,brick:d.pow>=1200?2:1,kind:d.kind};
   if(d.cls==='heavy')w.bs=11;
   if(d.kind==='rail'){w.bs=20;}
