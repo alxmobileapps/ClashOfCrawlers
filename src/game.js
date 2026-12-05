@@ -110,7 +110,7 @@ function warmBattleArt(tanks,wave){
 //  shots/s by class: fast 2, normal 2, heavy 1.2, flame 8.3;  damage per shot = DPS * cooldown
 const balX=d=>d.spd+1.5*d.hp+3*d.pow;
 function derive(d,cls){
-  d.gSpd=1.7+d.spd/2590*2.2;
+  d.gSpd=1.7+d.spd/2515*1.5; // 1.9 tiles/s (slowest) .. 3.2 tiles/s (fastest, Falcon); +Speed upgrade adds a little on top
   d.gHP=Math.round(d.hp*.755);d.gDPS=d.pow*.222;
   d.cls=cls||(d.kind==='flame'?'flame':d.spd>=1400?'fast':(d.kind==='rail'||d.kind==='rocket'||d.steel)?'heavy':'normal');
   return d;}
