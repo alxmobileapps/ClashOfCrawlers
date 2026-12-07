@@ -2232,7 +2232,8 @@ const isMaxed=id=>Object.keys(UPG).every(k=>lvOf(id,k)>=UPG[k].max);
 function grantFullUp(id){if(!TBY[id])return;const u=save.tup[id]=save.tup[id]||{};for(const k in UPG)u[k]=UPG[k].max;
   save.fullups=save.fullups||[];if(!save.fullups.includes(id))save.fullups.push(id);}
 function buyFullUp(id){buyIAP('fullup_'+id,()=>{grantFullUp(id);toast(`⚡ ${TBY[id].name} is fully upgraded!`);renderUpgrades();});}
-function renderUpgrades(){
+function renderUpgrades(){const scr=$('scrUpgrade'),keepY=scr.scrollTop;renderUpgrades0();scr.scrollTop=keepY;}
+function renderUpgrades0(){
   $('upCoins').textContent='🪙 '+save.coins.toLocaleString();
   // every tank is listed (in unlock order); ones you don't own are shown locked with a way to unlock them
   const list=ORDER.map(id=>TBY[id]).sort((a,b)=>isOwned(b)-isOwned(a));if(!TBY[upTank])upTank=list[0].id;
@@ -2245,7 +2246,7 @@ function renderUpgrades(){
   if(mine&&!isMaxed(upTank))$('upTankInfo').innerHTML+=`<div class="upLockBtns"><button class="btn small tmbuy dia" data-fullup="1">⚡ Full upgrade · ${FULLUP_PRICE}</button></div>`;
   $('upTankRows').innerHTML=['spd','hp','pow'].map(k=>upRow(k,lvOf(upTank,k),mine?upTank:null,!mine)).join('');
   $('upGearRows').innerHTML=['air','calls','mine','invis','star','dur','resp'].map(k=>upRow(k,lvOf(upTank,k),mine?upTank:null,!mine)).join('');
-  const sel=$('upTanks').querySelector('.sel');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'});
+  {const row=$('upTanks'),sel=row.querySelector('.sel');if(sel){const r=row.getBoundingClientRect(),b=sel.getBoundingClientRect();row.scrollLeft+=b.left-r.left-(r.width-b.width)/2;}} // centre the chosen tank sideways only: buying never jumps the page back to the top
 }
 $('scrUpgrade').addEventListener('click',e=>{
   const tk=e.target.closest('.upTk');if(tk){upTank=tk.dataset.id;renderUpgrades();return;}
