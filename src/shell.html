@@ -309,6 +309,14 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
  .tmStats div{padding:4px 8px}.tmStats b{font-size:15px}.tmBuyInfo,.tmLock{margin-top:5px;font-size:12px}.tm .row{gap:7px;margin-top:8px}.tm .row .btn{padding-top:10px;padding-bottom:10px;margin:0}}
 .tmNoUp{text-align:center;font-size:12px;font-weight:800;color:#93c5fd;margin:-2px 0 6px}
 .btn.tmup{background:linear-gradient(180deg,#38bdf8,#0284c7)}
+.nmQ{margin:6px 0 2px;font:900 22px sans-serif;color:#fff}.nmP{margin:0 0 10px;color:#cbd5e1;font:700 13px sans-serif}
+.nmIn{width:100%;font:800 20px sans-serif;padding:10px 14px;border-radius:12px;border:2px solid #d4a017;background:#0f172a;color:#fff;text-align:center}
+.nmMsg{min-height:16px;margin:6px 0 4px;color:#fca5a5;font:800 13px sans-serif;text-align:center}.nmMsg:empty{min-height:0;margin:2px 0}
+#nmOk{min-width:140px}.nmSign{margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:center}.nmSign:empty{display:none}
+.nmOr{color:#94a3b8;font:700 12px sans-serif}
+.profAcct{margin:8px 0 2px;display:flex;flex-direction:column;gap:6px;align-items:center}.profAcct:empty{display:none}
+.paTxt{color:#cbd5e1;font:700 12px sans-serif;text-align:center}.paIn{color:#86efac;font:800 13px sans-serif;text-align:center}.paIn small{display:block;color:#94a3b8;font-weight:700}
+.profAcct .btn,.nmSign .btn{min-width:230px}
 </style>
 </head>
 <body>
@@ -444,11 +452,24 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 <div class="overlay" id="profModal">
   <div class="pm">
     <div class="pmt">PROFILE</div>
-    <input id="profIn" maxlength="16" placeholder="Your name" autocomplete="off">
+    <input id="profIn" maxlength="16" placeholder="Your name" autocomplete="given-name">
+    <div class="nmMsg" id="profErr"></div>
+    <div id="profAcct" class="profAcct"></div>
     <div class="profSub">Choose your icon</div>
     <div class="avGrid" id="avGrid"></div>
     <div class="profStats" id="profStats"></div>
     <div class="row"><button class="btn green" id="profSave">Save</button><button class="btn gray" id="profCancel">Cancel</button></div>
+  </div>
+</div>
+<div class="overlay" id="nameModal">
+  <div class="pm">
+    <div class="pmt">YOUR NAME</div>
+    <h3 class="nmQ">What's your name?</h3>
+    <p class="nmP">Other players will see this name.</p>
+    <input id="nmIn" class="nmIn" maxlength="16" autocomplete="given-name" aria-label="Your name">
+    <div class="nmMsg" id="nmMsg"></div>
+    <button class="btn green" id="nmOk">OK</button>
+    <div id="nmSign" class="nmSign"></div>
   </div>
 </div>
 <div class="overlay" id="playModal">

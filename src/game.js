@@ -18,7 +18,7 @@ let save={cleared:0,stars:{},sound:true,ai:'veteran',inv:{air:0,mine:0}};
 try{const s=JSON.parse(localStorage.getItem('tankcity_v1'));if(s)save=Object.assign(save,s);}catch(e){}
 save.coins=save.coins||0;save.diamonds=save.diamonds||0;if(!save.gift0){save.gift0=1;save.coins+=100;save.diamonds+=5;} // welcome gift: 100 coins + 5 diamonds
 if(!save.aiSet){save.ai='elite';} /* Elite is the default bot level until the player picks one */
-save.name=save.name||'Commander';save.avatar=save.avatar||'t01';save.tup=save.tup||{}; // every upgrade belongs to one tank: save.tup[tankId][key]=level
+save.name=save.name||'Commander';if(save.nickOk==null&&save.name!=='Commander')save.nickOk=1;save.avatar=save.avatar||'t01';save.tup=save.tup||{}; // every upgrade belongs to one tank: save.tup[tankId][key]=level
 function persist(){try{localStorage.setItem('tankcity_v1',JSON.stringify(save));}catch(e){}}
 
 // ================= TANKS =================
@@ -547,7 +547,7 @@ function makeWave(cfg){
   list.sort((a,b)=>a.w-b.w); // mostly weaker type first, stronger ones show up later
   return{queue:list.map(o=>o.id),types:ix.map((i,k)=>({id:ORDER[i],n:counts[k]}))};
 }
-function startGame(cfg){
+function startGame(cfg){if(cfg&&!cfg.lan&&!cfg.client&&nameDue()){nameWindow(()=>startGame(cfg));return;}
   playMusic('battle');
   const m=cfg.mode==='sp'?buildSP(cfg.level):buildMP(cfg.map);
   const tanks=[];
@@ -1980,15 +1980,48 @@ $('dlyClaim').onclick=claimDaily;
 $('dlyMis').onclick=e=>{const b=e.target.closest('[data-dm]');if(b&&!b.disabled)claimMission(+b.dataset.dm);};
 $('dlyClose').onclick=()=>$('dailyModal').classList.remove('show');
 // ---- HOME: profile (name + icon), coin & diamond balances, store
-function renderHome(){if($('bDaily'))renderDaily();$('profName').textContent=save.name;$('profAv').src=SPRITES[save.avatar].top;
+function renderHome(){if($('bDaily'))renderDaily();$('profName').textContent=profLabel();$('profAv').src=SPRITES[save.avatar].top;
   $('balCoins').textContent='🪙 '+save.coins.toLocaleString();$('balDia').textContent='💎 '+save.diamonds.toLocaleString();}
+
+// ===== PLAYER NAME (same rules as Flower Fever) =====
+// Home shows "Profile" until a name is picked. After Level 10 everyone needs a name before the next battle:
+// signed in with Google/Apple -> their first name is used by itself (no window); otherwise they type one once (no skip). Rude names are refused.
+const NICK_BAD=["fuck","fuk","fck","shit","bitch","cunt","asshole","bastard","whore","slut","nigg","faggot","retard","rapist","porn","penis","vagina","boob","puta","putang","tangina","tanginamo","gago","ulol","tarantado","kantot","kupal","pakyu","pakshet","burat","pokpok","hindot","punyeta","pucha","jakol","bilat","kingina","inamo","motherf","dickhead","pussy"];
+const NICK_BAD_WORD=["sex","dick","cock","tanga","bobo","titi","puke","suso","tae","leche","shet","inutil","kiki","nazi","hitler","kill","die"];
+function nickProblem(v){const t=String(v||'').replace(/\s+/g,' ').trim();
+  if(t.length<2)return 'Please use at least 2 letters.';if(t.length>16)return 'Please use 16 letters or fewer.';
+  if(/https?:|www\.|\.com|@/i.test(t))return "Please don't use links or emails in your name.";
+  const leet=t.toLowerCase().replace(/[4@]/g,'a').replace(/3/g,'e').replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/[5$]/g,'s').replace(/7/g,'t');
+  const joined=leet.replace(/[^a-z]/g,''),words=leet.split(/[^a-z]+/).filter(Boolean);
+  if(NICK_BAD.some(w=>joined.includes(w))||words.some(w=>NICK_BAD_WORD.includes(w)))return 'Please choose a different name.';
+  if(/^commander$/i.test(t))return 'Please type your own name.';return '';}
+function firstName(n){return String(n||'').trim().split(/\s+/)[0]||'';}
+const cleanNick=v=>String(v||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+function profLabel(){return save.nickOk?save.name:'Profile';}
+function autoName(){if(save.nickOk)return true;const fn=cleanNick(firstName(acct&&acct.name));
+  if(!fn||nickProblem(fn))return false;save.name=fn;save.nickOk=1;persist();return true;}
+function nameDue(){return save.cleared>=10&&!save.nickOk&&!autoName();}
+function nameWindow(then){const m=$('nameModal'),inp=$('nmIn'),msg=$('nmMsg');
+  const fn=cleanNick(firstName(acct&&acct.name));inp.value=fn||(save.name!=='Commander'?save.name:'');msg.textContent='';
+  const box=$('nmSign');box.innerHTML=FA()&&!acct?`<div class="nmOr">or sign in, and your first name is used</div>${isIOS()?'<button class="btn asign" id="nmApple"> Sign in with Apple</button>':''}<button class="btn gsign" id="nmGoogle">G&nbsp; Sign in with Google</button>`:'';
+  const reopen=()=>{if(nameDue())nameWindow(then);else{m.classList.remove('show');renderHome();then();}};
+  if($('nmGoogle'))$('nmGoogle').onclick=()=>signIn('google',reopen);if($('nmApple'))$('nmApple').onclick=()=>signIn('apple',reopen);
+  const ok=()=>{const v=cleanNick(inp.value),bad=nickProblem(v);if(bad){msg.textContent=bad;return;}
+    save.name=v;save.nickOk=1;persist();m.classList.remove('show');renderHome();then();};
+  $('nmOk').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok();};
+  m.classList.add('show');if(!inp.value)setTimeout(()=>{try{inp.focus();}catch(e){}},250);}
+function renderProfAcct(){const b=$('profAcct');if(!b)return;if(!FA()){b.innerHTML='';return;}
+  if(acct){b.innerHTML=`<div class="paIn">✅ Signed in${acct.prov==='apple.com'?' with Apple':' with Google'}${acct.name?' · '+esc(firstName(acct.name)):''}<small>Progress is saved to your account</small></div>`;return;}
+  b.innerHTML=`<div class="paTxt">Sign in to save your progress and use your first name</div>${isIOS()?'<button class="btn asign" id="paApple"> Sign in with Apple</button>':''}<button class="btn gsign" id="paGoogle">G&nbsp; Sign in with Google</button>`;
+  const back=()=>{if(save.nickOk&&!$('profIn').dataset.typed)$('profIn').value=save.name;renderProfAcct();};
+  if($('paGoogle'))$('paGoogle').onclick=()=>signIn('google',back);if($('paApple'))$('paApple').onclick=()=>signIn('apple',back);}
 let avPick=null;
-$('bProfile').onclick=()=>{avPick=save.avatar;$('profIn').value=save.name;
+$('bProfile').onclick=()=>{avPick=save.avatar;$('profIn').value=save.nickOk?save.name:'';delete $('profIn').dataset.typed;$('profIn').oninput=()=>{$('profIn').dataset.typed=1;$('profErr').textContent='';};$('profErr').textContent='';renderProfAcct();
   $('avGrid').innerHTML=TANKS.map(t=>`<button data-id="${t.id}" class="${t.id===avPick?'sel':''}"><img src="${SPRITES[t.id].top}" alt="${t.name}"></button>`).join('');
   const st=Object.values(save.stars).reduce((a,b)=>a+b,0);$('profStats').textContent=`Missions cleared: ${save.cleared}/300 · ★ ${st} · Tanks owned: ${save.owned.length}/${NT}`;
   $('profModal').classList.add('show');};
 $('avGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;avPick=b.dataset.id;$('avGrid').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));};
-$('profSave').onclick=()=>{const n=$('profIn').value.trim().replace(/[<>]/g,'').slice(0,16);if(n)save.name=n;if(avPick)save.avatar=avPick;persist();renderHome();$('profModal').classList.remove('show');};
+$('profSave').onclick=()=>{const n=cleanNick($('profIn').value);if(n&&n!==save.name){const bad=nickProblem(n);if(bad){$('profErr').textContent=bad;return;}save.name=n;save.nickOk=1;}if(avPick)save.avatar=avPick;persist();renderHome();$('profModal').classList.remove('show');};
 $('profCancel').onclick=()=>$('profModal').classList.remove('show');
 // ---- STORE: 💎 packs (real money, in the app), coins for 💎, unlock tanks early with 💎
 // prices are placeholders: the app stores show each player's local price
@@ -2114,19 +2147,28 @@ async function afterSignIn(){
     $('cmLocal').onclick=async()=>{$('cloudModal').classList.remove('show');save.cloudAt=c.updated;await cloudPut();toast('☁ This phone\'s progress saved to your account');};
   }catch(e){toast('☁ Could not reach the cloud save, try again later');}}
 function setAcct(u,prov){acct=u?{uid:u.uid,name:u.displayName||'',email:u.email||'',prov:prov||(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||''}:null;}
-async function signIn(which){const P=FA();if(!P)return;try{
-    let r;if(which==='apple')r=await P.signInWithApple();
-    else{try{r=await P.signInWithGoogle();}catch(e){ // Android Credential Manager can report "No credentials available": fall back to the classic Google account picker
-      if(/cancel/i.test(String(e&&e.message)))throw e;r=await P.signInWithGoogle({useCredentialManager:false});}}
-    if(!r||!r.user)return;setAcct(r.user,which==='apple'?'apple.com':'google.com');renderAccount();await afterSignIn();}
-  catch(e){if(!/cancel/i.test(String(e&&e.message)))toast('Sign-in failed: '+String(e&&e.message||e).slice(0,80));}renderAccount();}
+let signing=false;
+async function signIn(which,after){const P=FA();if(!P){toast('Sign-in works in the phone app');return;}if(signing)return;signing=true;
+  toast(which==='apple'?'Opening Apple sign-in…':'Opening Google sign-in…');
+  const slow=setTimeout(()=>{if(signing)toast('Still waiting for sign-in… check your internet');},20000);
+  try{let r;
+    if(which==='apple')r=await P.signInWithApple();
+    else if(!isIOS()){ // Android: the classic account picker always shows a window; Credential Manager only as a fallback
+      try{r=await P.signInWithGoogle({useCredentialManager:false});}
+      catch(e){if(/cancel/i.test(String(e&&e.message)))throw e;r=await P.signInWithGoogle();}}
+    else r=await P.signInWithGoogle();
+    if(!r||!r.user){toast('Sign-in did not finish. Please try again.');return;}
+    setAcct(r.user,which==='apple'?'apple.com':'google.com');autoName();renderAccount();renderHome();await afterSignIn();
+    if(acct)toast('✅ Signed in'+(acct.name?' as '+firstName(acct.name):''));}
+  catch(e){const m=String(e&&e.message||e);if(/cancel/i.test(m))toast('Sign-in cancelled');else toast('Sign-in failed: '+m.slice(0,80));}
+  finally{clearTimeout(slow);signing=false;renderAccount();if(after)after();}}
 async function signOut(){const P=FA();if(acct){clearTimeout(cloudT);for(let i=0;i<25&&cloudBusy;i++)await new Promise(r=>setTimeout(r,200));await cloudPut(true);}try{await P.signOut();}catch(e){}setAcct(null);renderAccount();toast('Signed out · your progress stays on this phone');}
 async function deleteAcct(){if(!acct)return;if(!confirmDel){confirmDel=true;renderAccount();return;}
   try{const tk=await fbToken();await fetch(FS_DOC(acct.uid),{method:'DELETE',headers:{Authorization:'Bearer '+tk}});await FA().deleteUser();}
   catch(e){toast('Could not delete right now: please sign in again, then retry');confirmDel=false;renderAccount();return;}
   confirmDel=false;setAcct(null);renderAccount();toast('🗑 Account and cloud save deleted');}
 let confirmDel=false;
-function renderAccount(){const b=$('acctBox');if(!b)return;
+function renderAccount(){try{renderProfAcct();}catch(e){}const b=$('acctBox');if(!b)return;
   if(!FA()){b.innerHTML='<div class="note">☁ Sign in to keep your progress safe and move it to a new phone. Available in the mobile app.</div>';return;}
   if(!acct){b.innerHTML=`<div class="note">Sign in to save your progress (levels, coins, 💎, tanks, upgrades) in the cloud and get it back on a new phone.</div>
       ${isIOS()?'<button class="btn asign" id="acApple"> Sign in with Apple</button>':''}<button class="btn gsign" id="acGoogle">G&nbsp; Sign in with Google</button>
