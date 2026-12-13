@@ -2015,6 +2015,28 @@ function renderProfAcct(){const b=$('profAcct');if(!b)return;if(!FA()){b.innerHT
   b.innerHTML=`<div class="paTxt">Sign in to save your progress and use your first name</div>${isIOS()?'<button class="btn asign" id="paApple"> Sign in with Apple</button>':''}<button class="btn gsign" id="paGoogle">G&nbsp; Sign in with Google</button>`;
   const back=()=>{if(save.nickOk&&!$('profIn').dataset.typed)$('profIn').value=save.name;renderProfAcct();};
   if($('paGoogle'))$('paGoogle').onclick=()=>signIn('google',back);if($('paApple'))$('paApple').onclick=()=>signIn('apple',back);}
+
+// ===== FORCED UPDATE: when the store has a newer version, it must be installed before playing (same as Flower Fever) =====
+// Android: Google Play's own full-screen update. iPhone: compares with the App Store version and opens the App Store.
+// Not installed from a store (test builds): nothing happens. Never interrupts a battle: checked again after it ends.
+(()=>{const C=window.Capacitor;const AU=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AppUpdate;if(!AU)return;
+  const ios=C.getPlatform&&C.getPlatform()==='ios',APPSTORE_ID='6841827428';
+  const newer=(a,b)=>{const x=String(a||'').split('.').map(Number),y=String(b||'').split('.').map(Number);
+    for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0;}return false;};
+  let shown=false;
+  const goStore=async()=>{try{if(!ios){const i=await AU.getAppUpdateInfo();
+      if(i.immediateUpdateAllowed&&(i.updateAvailability===2||i.updateAvailability===3)){await AU.performImmediateUpdate();return;}
+      await AU.openAppStore();}else await AU.openAppStore({appId:APPSTORE_ID});}catch(e){}};
+  const block=()=>{if(shown)return;shown=true;const d=document.createElement('div');d.id='forceUpd';
+    d.innerHTML='<div class="fuBox"><div class="fuT">UPDATE AVAILABLE</div><div class="fuP">A new version of Clash of Crawlers is ready. Please update to keep playing.</div><button class="btn green" id="fuBtn">Update now</button></div>';
+    ['pointerdown','touchstart','click','keydown'].forEach(ev=>d.addEventListener(ev,e=>{if(e.target.id!=='fuBtn')e.stopPropagation();},true));
+    document.body.appendChild(d);$('fuBtn').onclick=goStore;};
+  const check=async()=>{if(shown)return;if(G&&!G.over){setTimeout(check,20000);return;} // wait until the battle is over
+    try{const i=await AU.getAppUpdateInfo();
+      const has=ios?newer(i.availableVersionName,i.currentVersionName):(i.updateAvailability===2||i.updateAvailability===3);
+      if(!has)return;block();if(!ios&&i.immediateUpdateAllowed){try{await AU.performImmediateUpdate();}catch(e){}}}catch(e){}};
+  setTimeout(check,1500);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,1000);});})();
 let avPick=null;
 $('bProfile').onclick=()=>{avPick=save.avatar;$('profIn').value=save.nickOk?save.name:'';delete $('profIn').dataset.typed;$('profIn').oninput=()=>{$('profIn').dataset.typed=1;$('profErr').textContent='';};$('profErr').textContent='';renderProfAcct();
   $('avGrid').innerHTML=TANKS.map(t=>`<button data-id="${t.id}" class="${t.id===avPick?'sel':''}"><img src="${SPRITES[t.id].top}" alt="${t.name}"></button>`).join('');

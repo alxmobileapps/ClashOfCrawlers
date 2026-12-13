@@ -79,7 +79,7 @@ jobs:
           grep -n "PROVISIONING_PROFILE_SPECIFIER" ios/App/App.xcodeproj/project.pbxproj
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
             -archivePath $RUNNER_TEMP/App.xcarchive -destination 'generic/platform=iOS' \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} archive
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION="$(cat ios-version.txt)" archive
           cat > $RUNNER_TEMP/export.plist <<PL
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
