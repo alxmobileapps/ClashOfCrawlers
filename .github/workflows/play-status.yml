@@ -1,0 +1,12 @@
+name: Play status
+on: workflow_dispatch
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install --quiet google-auth requests
+      - name: Report tracks and dry-run check (read-only, never commits)
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 ci/play_status.py
