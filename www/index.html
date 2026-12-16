@@ -320,6 +320,7 @@ body.incut #hud,body.incut #pauseBtn{visibility:hidden}
 #forceUpd{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .fuBox{width:min(84vw,340px);background:linear-gradient(#1e293b,#0f172a);border:3px solid #d4a017;border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 10px 40px #000}
 .fuT{font:italic 900 24px sans-serif;color:#facc15;letter-spacing:1px;margin-bottom:10px}.fuP{color:#e2e8f0;font:700 15px/1.4 sans-serif;margin-bottom:18px}#fuBtn{min-width:180px}
+.tmTags:empty{display:none}
 </style>
 </head>
 <body>
@@ -2371,7 +2372,7 @@ function openTankModal(t0,mode){
   const t=upDef(t0),w=weapon(t),locked=!isUnlocked(t0)&&!isOwned(t0);
   $('tmImg').src=SPRITES[t0.id].thumb;
   const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
-  $('tmInfo').innerHTML=`<div class="tmName">${t0.name}</div>${isOwned(t0)?'':'<div class="tmNoUp">⬆ Buy this tank to unlock upgrades</div>'}<div class="tmTags"><span>${RNAME[t.roleKey]}</span><span>${CNAME[t.cls]}</span>${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
+  $('tmInfo').innerHTML=`<div class="tmName">${t0.name}</div>${isOwned(t0)?'':`<div class="tmNoUp">${locked?'Unlock':'Buy'} this tank to upgrade it</div>`}<div class="tmTags">${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
     <div class="tmW">${WNAME[t.kind]}</div>
     <div class="tmStats">${row('HP in battle',t.gHP)}${row('Damage / shot',Math.round(w.dmg))}${row('Shots / sec',(1/w.cd).toFixed(1))}${row('Speed',t.gSpd.toFixed(1)+' tiles/s')}</div>
     ${locked?`<div class="tmLock">🔒 Clear Level ${t.unlock} to unlock, or unlock it now with 💎</div>`:!isOwned(t0)?`<div class="tmBuyInfo">Unlocked! Buy it to keep it forever, or watch an ad to use it for 1 battle.</div>`:''}`;
