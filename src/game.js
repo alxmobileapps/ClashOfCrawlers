@@ -1840,7 +1840,7 @@ function openTankModal(t0,mode){
   const t=upDef(t0),w=weapon(t),locked=!isUnlocked(t0)&&!isOwned(t0);
   $('tmImg').src=SPRITES[t0.id].thumb;
   const row=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
-  $('tmInfo').innerHTML=`<div class="tmName">${t0.name}</div>${isOwned(t0)?'':`<div class="tmNoUp">${locked?'Unlock':'Buy'} this tank to upgrade it</div>`}<div class="tmTags">${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
+  $('tmInfo').innerHTML=`<div class="tmName">${t0.name}</div>${isOwned(t0)?'':`<div class="tmNoUp">${locked?'Unlock':'Buy'} this tank to upgrade it</div>`}<div class="tmTags"><span>${RNAME[t.roleKey]}</span>${t.steel?'<span>Breaks steel</span>':''}${t.stealth?'<span>Stealth</span>':''}</div>
     <div class="tmW">${WNAME[t.kind]}</div>
     <div class="tmStats">${row('HP in battle',t.gHP)}${row('Damage / shot',Math.round(w.dmg))}${row('Shots / sec',(1/w.cd).toFixed(1))}${row('Speed',t.gSpd.toFixed(1)+' tiles/s')}</div>
     ${locked?`<div class="tmLock">🔒 Clear Level ${t.unlock} to unlock, or unlock it now with 💎</div>`:!isOwned(t0)?`<div class="tmBuyInfo">Unlocked! Buy it to keep it forever, or watch an ad to use it for 1 battle.</div>`:''}`;
